@@ -45,11 +45,12 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
   return (
     <header
       className={cn(
-        "inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300",
+        "inset-x-0 top-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-300",
         overlay ? "fixed" : "sticky",
         transparent
           ? "bg-transparent"
-          : "bg-white/95 shadow-[0_1px_0_0] shadow-stone-200 backdrop-blur-md",
+          : // Frosted glass: the page shows through, blurred
+            "bg-white/65 shadow-[0_1px_0_0] shadow-stone-900/10 backdrop-blur-xl backdrop-saturate-150",
       )}
     >
       <Container className="flex h-20 items-center justify-between gap-6">

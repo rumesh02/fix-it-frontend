@@ -5,4 +5,8 @@ export type ServiceCategory = {
   description: string;
   /** Path to a photo in /public, e.g. "/images/service-plumbing.jpeg". */
   image: string;
+  /** Common jobs in this category, shown on the services page. */
+  jobs: string[];
+  /** Extra words people may search for, e.g. "plumber" or "fridge". */
+  keywords?: string[];
 };
