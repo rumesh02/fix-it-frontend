@@ -1,62 +1,56 @@
-import {
-  AirVent,
-  BrickWall,
-  Droplets,
-  Hammer,
-  PaintRoller,
-  Sparkles,
-  WashingMachine,
-  Zap,
-} from "lucide-react";
 import type { ServiceCategory } from "@/types/service";
 
+/**
+ * Service categories, in display order. The first four also appear in the
+ * footer's "Popular services" list.
+ */
 export const SERVICE_CATEGORIES: ServiceCategory[] = [
-  {
-    slug: "electrical",
-    name: "Electrical",
-    description: "Wiring, sockets, lighting and safe, reliable power.",
-    icon: Zap,
-  },
   {
     slug: "plumbing",
     name: "Plumbing",
     description: "Leaks, pipes, taps, tanks and everything water.",
-    icon: Droplets,
+    image: "/images/service-plumbing.jpeg",
   },
   {
-    slug: "painting",
-    name: "Painting",
-    description: "A fresh finish for walls, ceilings and exteriors.",
-    icon: PaintRoller,
-  },
-  {
-    slug: "carpentry",
-    name: "Carpentry",
-    description: "Doors, cabinets, shelving and furniture built to last.",
-    icon: Hammer,
+    slug: "electrical",
+    name: "Electrical",
+    description: "Wiring, sockets, lighting and safe, reliable power.",
+    image: "/images/service-electrical.jpeg",
   },
   {
     slug: "air-conditioning",
     name: "Air Conditioning",
     description: "Installation, servicing and repairs to keep you cool.",
-    icon: AirVent,
+    image: "/images/service-airconditioning.jpg",
+  },
+  {
+    slug: "painting",
+    name: "Painting",
+    description: "A fresh finish for walls, ceilings and exteriors.",
+    image: "/images/service-painting.jpg",
+  },
+  {
+    slug: "carpentry",
+    name: "Carpentry",
+    description: "Doors, cabinets, shelving and furniture built to last.",
+    image: "/images/service-carpentry.jpg",
   },
   {
     slug: "cleaning",
     name: "Cleaning",
     description: "Deep cleans for homes, offices and move-ins.",
-    icon: Sparkles,
+    image: "/images/service-cleaning.jpg",
   },
   {
     slug: "construction",
     name: "Construction & Masonry",
     description: "Extensions, walls, tiling and renovation work.",
-    icon: BrickWall,
+    image: "/images/service-masonry.jpeg",
   },
   {
     slug: "appliance-repair",
     name: "Appliance Repair",
     description: "Fridges, washing machines and other home appliances.",
-    icon: WashingMachine,
+    image: "/images/service-appliance.jpeg",
   },
 ];

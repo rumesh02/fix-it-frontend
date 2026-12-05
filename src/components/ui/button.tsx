@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps } from "react";
 import { cn } from "@/lib/cn";
 
-type ButtonVariant = "primary" | "outline" | "outline-light";
+type ButtonVariant = "primary" | "outline" | "outline-light" | "white";
 type ButtonSize = "md" | "lg";
 
 type ButtonStyleProps = {
@@ -22,6 +22,8 @@ const variants: Record<ButtonVariant, string> = {
     "border border-stone-300 bg-white text-stone-900 hover:border-stone-400 hover:bg-stone-50",
   "outline-light":
     "border border-white/50 text-white hover:border-white hover:bg-white/10 focus-visible:outline-white",
+  white:
+    "bg-white text-brand-700 shadow-lg shadow-brand-950/20 hover:bg-brand-50 focus-visible:outline-white",
 };
 
 const sizes: Record<ButtonSize, string> = {

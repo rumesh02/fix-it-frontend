@@ -9,6 +9,8 @@ type SectionHeadingProps = {
   title: ReactNode;
   description?: ReactNode;
   align?: "left" | "center";
+  /** "dark" when the section has a dark background. */
+  tone?: "light" | "dark";
   className?: string;
 };
 
@@ -19,6 +21,7 @@ export function SectionHeading({
   title,
   description,
   align = "left",
+  tone = "light",
   className,
 }: SectionHeadingProps) {
   return (
@@ -29,15 +32,23 @@ export function SectionHeading({
         className,
       )}
     >
-      {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+      {eyebrow && <Eyebrow tone={tone}>{eyebrow}</Eyebrow>}
       <h2
         id={id}
-        className="mt-4 text-3xl font-bold tracking-tight text-balance text-stone-900 sm:text-4xl lg:text-5xl"
+        className={cn(
+          "mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl",
+          tone === "dark" ? "text-white" : "text-stone-900",
+        )}
       >
         {title}
       </h2>
       {description && (
-        <p className="mt-4 text-lg leading-relaxed text-stone-600">
+        <p
+          className={cn(
+            "mt-4 text-lg leading-relaxed",
+            tone === "dark" ? "text-stone-300" : "text-stone-600",
+          )}
+        >
           {description}
         </p>
       )}

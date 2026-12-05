@@ -37,9 +37,9 @@ src/
 │   ├── not-found.tsx   # 404 page
 │   └── globals.css     # Global styles + Tailwind
 ├── components/
-│   ├── ui/             # Reusable, generic UI primitives (Button, Container, Eyebrow…)
+│   ├── ui/             # Reusable, generic UI primitives (Button, Container, Accordion, Reveal…)
 │   ├── layout/         # App chrome: SiteHeader, Logo, Footer…
-│   ├── home/           # Sections used on the home page (HeroSection, TrustBar, ServicesSection…)
+│   ├── home/           # Sections used on the home page (HeroSection, ServicesSection, FaqSection…)
 │   └── services/       # Service-related pieces reused across pages (ServiceCard…)
 ├── config/             # App configuration (site metadata, env access)
 ├── constants/          # Static values: route paths, enums, option lists
@@ -55,4 +55,5 @@ Conventions:
 - Keep `src/app` focused on routing. Put shared code in the folders above and import it with the `@/` alias, e.g. `import { siteConfig } from "@/config/site"`.
 - Code used by only one route can live next to that route in a private folder (e.g. `src/app/dashboard/_components/`), which Next.js won't treat as a route.
 - Use route groups such as `(auth)` or `(dashboard)` to share a layout between routes without changing the URL.
+- Wrap content in `<Reveal>` to fade it in on scroll. It respects the user's reduced-motion setting.
 - Environment variables are read through `src/config/env.ts`. Only variables prefixed with `NEXT_PUBLIC_` are exposed to the browser.

@@ -5,8 +5,14 @@ export const ROUTES = {
   about: "/about",
   contact: "/contact",
   login: "/login",
+  register: "/register",
   postJob: "/post-job",
+  myJobs: "/my-jobs",
   becomeProvider: "/become-a-provider",
+  findJobs: "/jobs",
+  providerDashboard: "/provider",
+  privacy: "/privacy",
+  terms: "/terms",
 } as const;
 
 export const serviceHref = (slug: string) => `${ROUTES.services}/${slug}`;

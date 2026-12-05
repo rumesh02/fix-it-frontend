@@ -5,6 +5,11 @@ export type NavItem = {
   href: string;
 };
 
+export type NavGroup = {
+  title: string;
+  links: NavItem[];
+};
+
 export const MAIN_NAV: NavItem[] = [
   { label: "Home", href: ROUTES.home },
   { label: "Services", href: ROUTES.services },
