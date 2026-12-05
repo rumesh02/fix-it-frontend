@@ -1,9 +1,13 @@
-import { siteConfig } from "@/config/site";
+import { HeroSection } from "@/components/home/hero-section";
+import { ServicesSection } from "@/components/home/services-section";
+import { TrustBar } from "@/components/home/trust-bar";
 
 export default function HomePage() {
   return (
-    <main className="flex flex-1 items-center justify-center p-8">
-      <h1 className="text-3xl font-semibold">{siteConfig.name}</h1>
-    </main>
+    <>
+      <HeroSection />
+      <TrustBar />
+      <ServicesSection />
+    </>
   );
 }

@@ -1,26 +1,45 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Brand palette: warm orange on white.
+ * - brand-600 is the main action colour. White text on it passes WCAG AA (4.6:1).
+ * - brand-400/500 are for accents, icons and text on dark backgrounds.
+ * Neutrals use Tailwind's built-in warm "stone" scale.
+ */
+@theme {
+  --color-brand-50: #fff5ed;
+  --color-brand-100: #ffe8d5;
+  --color-brand-200: #fecdaa;
+  --color-brand-300: #fda974;
+  --color-brand-400: #fb8a4c;
+  --color-brand-500: #f26b2a;
+  --color-brand-600: #cc4a14;
+  --color-brand-700: #a93b10;
+  --color-brand-800: #873114;
+  --color-brand-900: #6e2a13;
+  --color-brand-950: #3b1207;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-white text-stone-900 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brand-500;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }

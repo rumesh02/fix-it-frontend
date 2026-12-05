@@ -1,0 +1,176 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
+import { Container } from "@/components/ui/container";
+import { Logo } from "@/components/layout/logo";
+import { MAIN_NAV, isActivePath } from "@/constants/navigation";
+import { ROUTES } from "@/constants/routes";
+import { useScrolledPast } from "@/hooks/use-scrolled-past";
+import { cn } from "@/lib/cn";
+
+/** Pages whose first section is a full-bleed image the header sits on top of. */
+const OVERLAY_ROUTES: string[] = [ROUTES.home];
+
+export function SiteHeader() {
+  return <SiteHeaderView pathname={usePathname()} />;
+}
+
+/**
+ * Header markup. `pathname` is null while it is unknown (e.g. the Suspense
+ * fallback during prerendering), in which case no link is marked active.
+ */
+export function SiteHeaderView({ pathname }: { pathname: string | null }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const scrolled = useScrolledPast(24);
+
+  const overlay = pathname !== null && OVERLAY_ROUTES.includes(pathname);
+  // Transparent only while sitting on top of a hero image.
+  const transparent = overlay && !scrolled && !menuOpen;
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [menuOpen]);
+
+  const closeMenu = () => setMenuOpen(false);
+
+  return (
+    <header
+      className={cn(
+        "inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-300",
+        overlay ? "fixed" : "sticky",
+        transparent
+          ? "bg-transparent"
+          : "bg-white/95 shadow-[0_1px_0_0] shadow-stone-200 backdrop-blur-md",
+      )}
+    >
+      <Container className="flex h-20 items-center justify-between gap-6">
+        <Logo tone={transparent ? "light" : "dark"} />
+
+        {/* Desktop navigation */}
+        <nav aria-label="Main" className="hidden lg:block">
+          <ul className="flex items-center gap-1">
+            {MAIN_NAV.map((item) => {
+              const active = isActivePath(pathname, item.href);
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors",
+                      active
+                        ? transparent
+                          ? "text-brand-400"
+                          : "text-brand-600"
+                        : transparent
+                          ? "text-white/90 hover:bg-white/10 hover:text-white"
+                          : "text-stone-700 hover:bg-stone-100 hover:text-stone-900",
+                    )}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className="hidden items-center gap-2 lg:flex">
+          <Link
+            href={ROUTES.login}
+            className={cn(
+              "rounded-full px-4 py-2 text-[15px] font-semibold transition-colors",
+              transparent
+                ? "text-white hover:bg-white/10"
+                : "text-stone-800 hover:bg-stone-100",
+            )}
+          >
+            Log in
+          </Link>
+          <ButtonLink href={ROUTES.postJob}>
+            Post a Job
+            <ArrowUpRight aria-hidden />
+          </ButtonLink>
+        </div>
+
+        {/* Mobile menu toggle */}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          className={cn(
+            "grid size-11 place-items-center rounded-full transition-colors lg:hidden",
+            transparent
+              ? "text-white hover:bg-white/10"
+              : "text-stone-900 hover:bg-stone-100",
+          )}
+        >
+          {menuOpen ? (
+            <X className="size-6" aria-hidden />
+          ) : (
+            <Menu className="size-6" aria-hidden />
+          )}
+        </button>
+      </Container>
+
+      {/* Mobile menu panel */}
+      <div
+        id="mobile-menu"
+        hidden={!menuOpen}
+        className="border-t border-stone-200 bg-white lg:hidden"
+      >
+        <Container className="py-4">
+          <nav aria-label="Mobile">
+            <ul className="flex flex-col">
+              {MAIN_NAV.map((item) => {
+                const active = isActivePath(pathname, item.href);
+                return (
+                  <li key={item.href}>
+                    <Link
+                      href={item.href}
+                      onClick={closeMenu}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-12 items-center rounded-xl px-4 text-base font-medium",
+                        active
+                          ? "bg-brand-50 text-brand-700"
+                          : "text-stone-800 hover:bg-stone-100",
+                      )}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+          <div className="mt-4 grid gap-3 border-t border-stone-200 pt-4">
+            <ButtonLink href={ROUTES.postJob} size="lg" onClick={closeMenu}>
+              Post a Job
+              <ArrowUpRight aria-hidden />
+            </ButtonLink>
+            <ButtonLink
+              href={ROUTES.login}
+              size="lg"
+              variant="outline"
+              onClick={closeMenu}
+            >
+              Log in
+            </ButtonLink>
+          </div>
+        </Container>
+      </div>
+    </header>
+  );
+}

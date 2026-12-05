@@ -21,6 +21,11 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm start`     | Run the production build         |
 | `npm run lint`  | Lint with ESLint                 |
 
+## Design tokens
+
+- **Font:** Plus Jakarta Sans (loaded with `next/font` in `src/app/layout.tsx`).
+- **Colours:** a `brand` orange scale (`brand-50` … `brand-950`) defined in `src/app/globals.css`, with Tailwind's warm `stone` greys for text and surfaces. Use `bg-brand-600` for buttons with white text: it meets WCAG AA contrast. Use `brand-400`/`brand-500` for accents and for text on dark backgrounds.
+
 ## Project structure
 
 ```
@@ -32,15 +37,17 @@ src/
 │   ├── not-found.tsx   # 404 page
 │   └── globals.css     # Global styles + Tailwind
 ├── components/
-│   ├── ui/             # Reusable, generic UI primitives (Button, Input, Modal…)
-│   └── layout/         # App chrome: Header, Footer, Sidebar, Navbar…
+│   ├── ui/             # Reusable, generic UI primitives (Button, Container, Eyebrow…)
+│   ├── layout/         # App chrome: SiteHeader, Logo, Footer…
+│   ├── home/           # Sections used on the home page (HeroSection, TrustBar, ServicesSection…)
+│   └── services/       # Service-related pieces reused across pages (ServiceCard…)
 ├── config/             # App configuration (site metadata, env access)
 ├── constants/          # Static values: route paths, enums, option lists
 ├── hooks/              # Custom React hooks (useXxx)
 ├── lib/                # Framework-agnostic helpers and utilities
 ├── services/           # API calls to the backend, grouped by resource
 └── types/              # Shared TypeScript types and interfaces
-public/                 # Static assets served from /
+public/                 # Static assets served from / (e.g. public/images/hero.jpg → /images/hero.jpg)
 ```
 
 Conventions:
