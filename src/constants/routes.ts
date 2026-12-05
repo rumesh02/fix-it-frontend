@@ -6,6 +6,7 @@ export const ROUTES = {
   contact: "/contact",
   login: "/login",
   register: "/register",
+  profile: "/profile",
   postJob: "/post-job",
   myJobs: "/my-jobs",
   becomeProvider: "/become-a-provider",

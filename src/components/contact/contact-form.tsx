@@ -1,8 +1,14 @@
 "use client";
 
-import { useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { CircleAlert, CircleCheckBig, LoaderCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldError,
+  inputBase,
+  inputState,
+} from "@/components/ui/form-field";
 import { cn } from "@/lib/cn";
 import {
   CONTACT_TOPICS,
@@ -31,13 +37,6 @@ function validate(values: Record<FieldName, string>): Errors {
     errors.message = `Please tell us a little more (at least ${MESSAGE_MIN} characters).`;
   return errors;
 }
-
-const inputBase =
-  "w-full rounded-xl border bg-white px-4 text-base text-stone-900 shadow-sm shadow-stone-900/5 transition-colors outline-none placeholder:text-stone-400 focus:ring-4";
-const inputState = (invalid: boolean) =>
-  invalid
-    ? "border-red-500 focus:border-red-500 focus:ring-red-500/15"
-    : "border-stone-300 hover:border-stone-400 focus:border-brand-500 focus:ring-brand-500/15";
 
 /** Contact form. Validates in the browser, then sends to the API. */
 export function ContactForm() {
@@ -308,53 +307,3 @@ export function ContactForm() {
   );
 }
 
-function Field({
-  label,
-  htmlFor,
-  optional,
-  error,
-  errorId,
-  aside,
-  className,
-  children,
-}: {
-  label: string;
-  htmlFor: string;
-  optional?: boolean;
-  error?: string;
-  errorId: string;
-  aside?: ReactNode;
-  className?: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className={className}>
-      <div className="mb-2 flex items-baseline justify-between gap-4">
-        <label
-          htmlFor={htmlFor}
-          className="text-[15px] font-semibold text-stone-900"
-        >
-          {label}
-          {optional && (
-            <span className="ml-1.5 font-normal text-stone-500">
-              (optional)
-            </span>
-          )}
-        </label>
-        {aside}
-      </div>
-      {children}
-      <FieldError id={errorId} message={error} />
-    </div>
-  );
-}
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-  if (!message) return null;
-  return (
-    <p id={id} className="mt-2 flex items-center gap-1.5 text-sm text-red-700">
-      <CircleAlert className="size-4 shrink-0" aria-hidden />
-      {message}
-    </p>
-  );
-}

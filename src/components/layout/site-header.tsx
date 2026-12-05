@@ -3,13 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, UserRound, X } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/layout/logo";
 import { MAIN_NAV, isActivePath } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
 import { useScrolledPast } from "@/hooks/use-scrolled-past";
+import { useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/cn";
 
 /** Pages whose first section is a full-bleed image the header sits on top of. */
@@ -26,6 +27,10 @@ export function SiteHeader() {
 export function SiteHeaderView({ pathname }: { pathname: string | null }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const scrolled = useScrolledPast(24);
+  const loggedIn = !!useSession();
+  const account = loggedIn
+    ? { href: ROUTES.profile, label: "My profile" }
+    : { href: ROUTES.login, label: "Log in" };
 
   const overlay = pathname !== null && OVERLAY_ROUTES.includes(pathname);
   // Transparent only while sitting on top of a hero image.
@@ -87,15 +92,16 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
 
         <div className="hidden items-center gap-2 lg:flex">
           <Link
-            href={ROUTES.login}
+            href={account.href}
             className={cn(
-              "rounded-full px-4 py-2 text-[15px] font-semibold transition-colors",
+              "inline-flex items-center gap-2 rounded-full px-4 py-2 text-[15px] font-semibold transition-colors",
               transparent
                 ? "text-white hover:bg-white/10"
                 : "text-stone-800 hover:bg-stone-100",
             )}
           >
-            Log in
+            {loggedIn && <UserRound className="size-4.5" aria-hidden />}
+            {account.label}
           </Link>
           <ButtonLink href={ROUTES.postJob}>
             Post a Job
@@ -162,12 +168,13 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
               <ArrowUpRight aria-hidden />
             </ButtonLink>
             <ButtonLink
-              href={ROUTES.login}
+              href={account.href}
               size="lg"
               variant="outline"
               onClick={closeMenu}
             >
-              Log in
+              {loggedIn && <UserRound aria-hidden />}
+              {account.label}
             </ButtonLink>
           </div>
         </Container>
