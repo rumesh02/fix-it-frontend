@@ -99,7 +99,7 @@ export function ProfileView() {
         <p className="flex items-start gap-3 rounded-2xl bg-amber-50 p-5 text-amber-900 ring-1 ring-amber-200">
           <Clock className="mt-0.5 size-5 shrink-0" aria-hidden />
           <span>
-            <span className="block font-semibold">We&apos;re checking your NIC</span>
+            <span className="block font-semibold">We&apos;re checking your documents</span>
             This usually takes 1–2 working days. We&apos;ll let you know when
             you can start sending quotations.
           </span>

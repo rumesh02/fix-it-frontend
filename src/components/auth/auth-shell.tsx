@@ -15,16 +15,20 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <section className="relative isolate flex-1 overflow-hidden bg-stone-50 py-8 sm:py-14">
+    <section className="relative isolate flex-1 overflow-clip bg-stone-50 py-8 sm:py-14">
       {/* Decorative warm glow */}
       <div
         aria-hidden
         className="animate-float-slow absolute -top-40 -right-32 -z-10 size-[32rem] rounded-full bg-brand-200/40 blur-3xl"
       />
       <Container className="max-w-6xl">
-        <div className="grid overflow-hidden rounded-[2rem] bg-white shadow-2xl ring-1 shadow-stone-900/10 ring-stone-200 lg:grid-cols-12">
-          <div className="relative isolate hidden min-h-[40rem] lg:col-span-5 lg:flex">
-            {aside}
+        <div className="grid grid-cols-1 overflow-clip rounded-[2rem] bg-white shadow-2xl ring-1 shadow-stone-900/10 ring-stone-200 lg:grid-cols-12">
+          <div className="hidden min-h-[40rem] bg-stone-950 lg:col-span-5 lg:block">
+            {/* Stays in view beside long forms. 5rem is the site header. (The
+                parents use overflow-clip because overflow-hidden stops sticky.) */}
+            <div className="sticky top-20 isolate flex h-full max-h-[max(40rem,calc(100svh-5rem))]">
+              {aside}
+            </div>
           </div>
           <div className="flex flex-col justify-center px-5 py-8 sm:px-10 sm:py-12 lg:col-span-7 lg:px-14">
             {children}
@@ -48,7 +52,7 @@ export function AuthAside({
   points: string[];
 }) {
   return (
-    <div className="flex w-full flex-col justify-end p-10 text-white">
+    <div className="relative flex w-full flex-col justify-end p-10 text-white">
       <Image
         src={image}
         alt=""

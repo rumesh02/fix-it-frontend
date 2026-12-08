@@ -1,59 +1,98 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type FormEvent, type Ref } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type FormEvent,
+  type Ref,
+} from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Check,
-  ChevronDown,
   CircleAlert,
   HardHat,
   House,
-  Lightbulb,
   LoaderCircle,
-  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import { AuthAside, AuthShell } from "@/components/auth/auth-shell";
 import {
-  NicPhotoInput,
-  type PhotoUpload,
-} from "@/components/auth/nic-photo-input";
-import { PasswordInput } from "@/components/auth/password-input";
-import { Button } from "@/components/ui/button";
+  CustomerDetailsStep,
+  CustomerLocationStep,
+} from "@/components/auth/register/customer-steps";
 import {
-  Field,
-  FieldError,
-  describedBy,
-  inputBase,
-  inputState,
-} from "@/components/ui/form-field";
-import { SRI_LANKA_DISTRICTS } from "@/constants/districts";
+  EMPTY_VALUES,
+  STEPS,
+  STEP_LABELS,
+  toSignUpInput,
+  validateStep,
+  type Errors,
+  type FieldName,
+  type RegisterForm,
+  type Step,
+  type Values,
+} from "@/components/auth/register/form";
+import {
+  ProviderDetailsStep,
+  ProviderDocumentsStep,
+  ProviderLocationStep,
+  ProviderWorkStep,
+} from "@/components/auth/register/provider-steps";
+import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
-import { SERVICE_CATEGORIES } from "@/constants/services";
 import { cn } from "@/lib/cn";
-import { signUp, type SignUpInput } from "@/services/auth";
+import { signUp } from "@/services/auth";
 import type { UserRole } from "@/types/auth";
 
 /* ------------------------------------------------------------------ */
-/* Steps                                                              */
+/* Content                                                            */
 /* ------------------------------------------------------------------ */
 
-type Step = "role" | "details" | "work" | "identity";
-
-const STEPS: Record<UserRole, Step[]> = {
-  customer: ["role", "details"],
-  provider: ["role", "details", "work", "identity"],
-};
-
-const STEP_LABELS: Record<Step, string> = {
-  role: "Account type",
-  details: "Your details",
-  work: "Your work",
-  identity: "ID check",
+const STEP_SCREENS: Record<
+  Exclude<Step, "role">,
+  {
+    title: string;
+    description: string;
+    Fields: ComponentType<{ form: RegisterForm }>;
+  }
+> = {
+  customerDetails: {
+    title: "Tell us about yourself",
+    description: "Just a few details, then your location.",
+    Fields: CustomerDetailsStep,
+  },
+  customerLocation: {
+    title: "Where are you?",
+    description: "This helps us find professionals near you.",
+    Fields: CustomerLocationStep,
+  },
+  providerDetails: {
+    title: "Tell us about yourself",
+    description: "Let's start with the basics.",
+    Fields: ProviderDetailsStep,
+  },
+  providerLocation: {
+    title: "Where do you work?",
+    description: "We'll show you jobs in the districts you choose.",
+    Fields: ProviderLocationStep,
+  },
+  providerWork: {
+    title: "What work do you do?",
+    description: "This helps us show you the right jobs.",
+    Fields: ProviderWorkStep,
+  },
+  providerDocuments: {
+    title: "Add your documents",
+    description:
+      "We check every professional, so customers can hire you with confidence.",
+    Fields: ProviderDocumentsStep,
+  },
 };
 
 type RoleOption = {
@@ -117,116 +156,25 @@ const ASIDES = {
   },
 } satisfies Record<string, Parameters<typeof AuthAside>[0]>;
 
-const EXPERIENCE_OPTIONS = [
-  "Less than 1 year",
-  "1–3 years",
-  "3–5 years",
-  "5–10 years",
-  "Over 10 years",
-];
-
-/* ------------------------------------------------------------------ */
-/* Form values and validation                                         */
-/* ------------------------------------------------------------------ */
-
-type TextField =
-  | "fullName"
-  | "phone"
-  | "email"
-  | "password"
-  | "district"
-  | "experience"
-  | "nicNumber";
-type PhotoField = "nicFront" | "nicBack";
-type FieldName = TextField | PhotoField | "services";
-
-type Values = Record<TextField, string> & { services: string[] };
-type Photos = Record<PhotoField, PhotoUpload | null>;
-type Errors = Partial<Record<FieldName, string>>;
-
-const EMPTY_VALUES: Values = {
-  fullName: "",
-  phone: "",
-  email: "",
-  password: "",
-  district: "",
-  experience: "",
-  nicNumber: "",
-  services: [],
-};
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-/** Sri Lankan mobile numbers: 07X XXX XXXX, or +947X XXX XXXX. */
-const PHONE_PATTERN = /^(?:\+94|0)7\d{8}$/;
-/** Old NIC: 9 digits and V or X. New NIC: 12 digits. */
-const NIC_PATTERN = /^(?:\d{9}[VX]|\d{12})$/;
-const PASSWORD_MIN = 8;
-const PHOTO_MAX_MB = 10;
-
-const normalisePhone = (phone: string) => phone.replace(/[\s-]/g, "");
-const normaliseNic = (nic: string) => nic.replace(/\s/g, "").toUpperCase();
-
-/** Errors for one step, in on-screen order (the first one gets focus). */
-function validateStep(step: Step, values: Values, photos: Photos): Errors {
-  const errors: Errors = {};
-
-  if (step === "details") {
-    if (values.fullName.trim().length < 2)
-      errors.fullName = "Please enter your full name.";
-    const phone = normalisePhone(values.phone);
-    if (!phone) errors.phone = "Please enter your mobile number.";
-    else if (!PHONE_PATTERN.test(phone))
-      errors.phone = "Please check your mobile number, like 077 123 4567.";
-    const email = values.email.trim();
-    if (!email) errors.email = "Please enter your email address.";
-    else if (!EMAIL_PATTERN.test(email))
-      errors.email = "Please check your email, like name@example.com.";
-    if (values.password.length < PASSWORD_MIN)
-      errors.password = `Your password needs at least ${PASSWORD_MIN} letters or numbers.`;
-  }
-
-  if (step === "work") {
-    if (values.services.length === 0)
-      errors.services = "Please choose at least one type of work.";
-    if (!values.district)
-      errors.district = "Please choose the district you work in.";
-    if (!values.experience)
-      errors.experience = "Please choose how long you have done this work.";
-  }
-
-  if (step === "identity") {
-    const nic = normaliseNic(values.nicNumber);
-    if (!nic) errors.nicNumber = "Please enter your NIC number.";
-    else if (!NIC_PATTERN.test(nic))
-      errors.nicNumber =
-        "Please check your NIC number. It has 12 numbers, or 9 numbers and a V.";
-    if (!photos.nicFront)
-      errors.nicFront = "Please add a photo of the front of your NIC.";
-    if (!photos.nicBack)
-      errors.nicBack = "Please add a photo of the back of your NIC.";
-  }
-
-  return errors;
-}
-
 /* ------------------------------------------------------------------ */
 /* Wizard                                                             */
 /* ------------------------------------------------------------------ */
 
 /**
- * Sign up, one short step at a time. Customers answer one step after
- * choosing their role; professionals also add their work and NIC.
+ * Sign up, one short step at a time. Both roles start by choosing how they'll
+ * use FixIT; the steps after that are listed in STEPS. This component runs the
+ * steps, and the fields themselves live in ./register.
  */
 export function RegisterWizard() {
   const id = useId();
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const signedUp = useRef(false);
 
   const [role, setRole] = useState<UserRole | null>(null);
   const [stepIndex, setStepIndex] = useState(0);
   const [values, setValues] = useState<Values>(EMPTY_VALUES);
-  const [photos, setPhotos] = useState<Photos>({ nicFront: null, nicBack: null });
   const [errors, setErrors] = useState<Errors>({});
   const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
 
@@ -235,9 +183,19 @@ export function RegisterWizard() {
   const isLastStep = stepIndex === steps.length - 1;
   const sending = status === "sending";
 
-  const fieldId = (name: string) => `${id}-${name}`;
-  const errorId = (name: string) => `${id}-${name}-error`;
-  const hintId = (name: string) => `${id}-${name}-hint`;
+  // Next.js hides this page after navigating away instead of unmounting it.
+  // That keeps a half-finished form, but once the account exists the password
+  // and documents must not stay behind.
+  useLayoutEffect(() => {
+    return () => {
+      if (!signedUp.current) return;
+      signedUp.current = false;
+      setRole(null);
+      setStepIndex(0);
+      setValues(EMPTY_VALUES);
+      setStatus("idle");
+    };
+  }, []);
 
   function goToStep(index: number) {
     setErrors({});
@@ -253,57 +211,30 @@ export function RegisterWizard() {
     goToStep(1);
   }
 
-  function clearError(name: FieldName) {
-    if (errors[name]) setErrors((current) => ({ ...current, [name]: undefined }));
-  }
-
-  function setValue(name: TextField, value: string) {
-    setValues((current) => ({ ...current, [name]: value }));
-    clearError(name);
-  }
-
-  function toggleService(slug: string) {
-    setValues((current) => ({
-      ...current,
-      services: current.services.includes(slug)
-        ? current.services.filter((s) => s !== slug)
-        : [...current.services, slug],
-    }));
-    clearError("services");
-  }
-
-  function selectPhoto(name: PhotoField, file: File) {
-    if (!file.type.startsWith("image/")) {
-      setErrors((current) => ({
-        ...current,
-        [name]: "That file isn't a photo. Please choose a photo of your NIC.",
-      }));
-      return;
-    }
-    if (file.size > PHOTO_MAX_MB * 1024 * 1024) {
-      setErrors((current) => ({
-        ...current,
-        [name]: `This photo is too large. Please choose one under ${PHOTO_MAX_MB} MB.`,
-      }));
-      return;
-    }
-    const previous = photos[name];
-    if (previous) URL.revokeObjectURL(previous.previewUrl);
-    setPhotos({ ...photos, [name]: { file, previewUrl: URL.createObjectURL(file) } });
-    clearError(name);
-  }
-
-  function removePhoto(name: PhotoField) {
-    const previous = photos[name];
-    if (previous) URL.revokeObjectURL(previous.previewUrl);
-    setPhotos({ ...photos, [name]: null });
-  }
+  const form: RegisterForm = {
+    values,
+    errors,
+    update(changes) {
+      setValues((current) => ({ ...current, ...changes }));
+      setErrors((current) => {
+        // Messages are worded for a person or a company, so start afresh.
+        if ("providerType" in changes) return {};
+        const next = { ...current };
+        for (const name of Object.keys(changes)) delete next[name as FieldName];
+        return next;
+      });
+    },
+    setError(name, message) {
+      setErrors((current) => ({ ...current, [name]: message }));
+    },
+    fieldId: (name) => `${id}-${name}`,
+  };
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!role || step === "role") return;
 
-    const nextErrors = validateStep(step, values, photos);
+    const nextErrors = validateStep(step, values);
     setErrors(nextErrors);
     const firstInvalid = Object.keys(nextErrors)[0];
     if (firstInvalid) {
@@ -318,39 +249,18 @@ export function RegisterWizard() {
       return;
     }
 
-    const account = {
-      fullName: values.fullName.trim(),
-      phone: normalisePhone(values.phone),
-      email: values.email.trim(),
-      password: values.password,
-    };
-    let input: SignUpInput;
-    if (role === "provider") {
-      const { nicFront, nicBack } = photos;
-      if (!nicFront || !nicBack) return;
-      input = {
-        ...account,
-        role,
-        services: values.services,
-        district: values.district,
-        experience: values.experience,
-        nicNumber: normaliseNic(values.nicNumber),
-        nicFront: nicFront.file,
-        nicBack: nicBack.file,
-      };
-    } else {
-      input = { ...account, role };
-    }
-
     setStatus("sending");
     try {
-      await signUp(input);
+      await signUp(toSignUpInput(role, values));
+      if (values.photo) URL.revokeObjectURL(values.photo.previewUrl);
+      signedUp.current = true;
       router.push(ROUTES.profile);
     } catch {
       setStatus("failed");
     }
   }
 
+  const screen = step === "role" ? null : STEP_SCREENS[step];
   const aside = ASIDES[role ?? "start"];
 
   return (
@@ -361,14 +271,6 @@ export function RegisterWizard() {
         noValidate
         aria-busy={sending}
       >
-        {step !== "role" && (
-          <StepProgress
-            current={stepIndex}
-            total={steps.length}
-            label={STEP_LABELS[step]}
-          />
-        )}
-
         {step === "role" && (
           <>
             <StepHeading
@@ -390,303 +292,19 @@ export function RegisterWizard() {
           </>
         )}
 
-        {step === "details" && (
+        {screen && (
           <>
+            <StepProgress
+              current={stepIndex}
+              total={steps.length}
+              label={STEP_LABELS[step]}
+            />
             <StepHeading
               ref={headingRef}
-              title="Tell us about yourself"
-              description={
-                role === "provider"
-                  ? "Let's start with the basics. Next, you'll tell us about your work."
-                  : "Just a few details and you're ready to post your first job."
-              }
+              title={screen.title}
+              description={screen.description}
             />
-            <div className="mt-8 grid gap-5 sm:grid-cols-2">
-              <Field
-                label="Full name"
-                htmlFor={fieldId("fullName")}
-                error={errors.fullName}
-                errorId={errorId("fullName")}
-                className="sm:col-span-2"
-              >
-                <input
-                  id={fieldId("fullName")}
-                  name="fullName"
-                  type="text"
-                  autoComplete="name"
-                  value={values.fullName}
-                  onChange={(e) => setValue("fullName", e.target.value)}
-                  aria-invalid={!!errors.fullName}
-                  aria-describedby={describedBy(
-                    errors.fullName && errorId("fullName"),
-                  )}
-                  className={cn(inputBase, "h-13", inputState(!!errors.fullName))}
-                />
-              </Field>
-
-              <Field
-                label="Mobile number"
-                htmlFor={fieldId("phone")}
-                error={errors.phone}
-                errorId={errorId("phone")}
-              >
-                <input
-                  id={fieldId("phone")}
-                  name="phone"
-                  type="tel"
-                  autoComplete="tel"
-                  inputMode="tel"
-                  placeholder="077 123 4567"
-                  value={values.phone}
-                  onChange={(e) => setValue("phone", e.target.value)}
-                  aria-invalid={!!errors.phone}
-                  aria-describedby={describedBy(errors.phone && errorId("phone"))}
-                  className={cn(inputBase, "h-13", inputState(!!errors.phone))}
-                />
-              </Field>
-
-              <Field
-                label="Email address"
-                htmlFor={fieldId("email")}
-                error={errors.email}
-                errorId={errorId("email")}
-              >
-                <input
-                  id={fieldId("email")}
-                  name="email"
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  placeholder="name@example.com"
-                  value={values.email}
-                  onChange={(e) => setValue("email", e.target.value)}
-                  aria-invalid={!!errors.email}
-                  aria-describedby={describedBy(errors.email && errorId("email"))}
-                  className={cn(inputBase, "h-13", inputState(!!errors.email))}
-                />
-              </Field>
-
-              <Field
-                label="Create a password"
-                htmlFor={fieldId("password")}
-                hint={`At least ${PASSWORD_MIN} letters or numbers. Tap “Show” to check what you typed.`}
-                hintId={hintId("password")}
-                error={errors.password}
-                errorId={errorId("password")}
-                className="sm:col-span-2"
-              >
-                <PasswordInput
-                  id={fieldId("password")}
-                  name="password"
-                  autoComplete="new-password"
-                  value={values.password}
-                  onChange={(e) => setValue("password", e.target.value)}
-                  invalid={!!errors.password}
-                  aria-describedby={describedBy(
-                    hintId("password"),
-                    errors.password && errorId("password"),
-                  )}
-                />
-              </Field>
-            </div>
-          </>
-        )}
-
-        {step === "work" && (
-          <>
-            <StepHeading
-              ref={headingRef}
-              title="What work do you do?"
-              description="This helps us show you the right jobs."
-            />
-
-            <fieldset
-              className="mt-8"
-              aria-describedby={describedBy(
-                hintId("services"),
-                errors.services && errorId("services"),
-              )}
-            >
-              <legend className="text-[15px] font-semibold text-stone-900">
-                Your services
-              </legend>
-              <p id={hintId("services")} className="mt-1 text-sm text-stone-500">
-                Tap every type of work you do.
-              </p>
-              <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {SERVICE_CATEGORIES.map((service) => (
-                  <ServiceTile
-                    key={service.slug}
-                    name={service.name}
-                    slug={service.slug}
-                    image={service.image}
-                    checked={values.services.includes(service.slug)}
-                    invalid={!!errors.services}
-                    onToggle={() => toggleService(service.slug)}
-                  />
-                ))}
-              </div>
-              <FieldError id={errorId("services")} message={errors.services} />
-            </fieldset>
-
-            <Field
-              label="Which district do you work in?"
-              htmlFor={fieldId("district")}
-              error={errors.district}
-              errorId={errorId("district")}
-              className="mt-7"
-            >
-              <div className="relative">
-                <select
-                  id={fieldId("district")}
-                  name="district"
-                  value={values.district}
-                  onChange={(e) => setValue("district", e.target.value)}
-                  aria-invalid={!!errors.district}
-                  aria-describedby={describedBy(
-                    errors.district && errorId("district"),
-                  )}
-                  className={cn(
-                    inputBase,
-                    "h-13 cursor-pointer appearance-none pr-12",
-                    inputState(!!errors.district),
-                    !values.district && "text-stone-400",
-                  )}
-                >
-                  <option value="" disabled>
-                    Choose your district
-                  </option>
-                  {SRI_LANKA_DISTRICTS.map((district) => (
-                    <option key={district} value={district} className="text-stone-900">
-                      {district}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown
-                  className="pointer-events-none absolute top-1/2 right-4 size-5 -translate-y-1/2 text-stone-500"
-                  aria-hidden
-                />
-              </div>
-            </Field>
-
-            <fieldset
-              className="mt-7"
-              aria-describedby={describedBy(
-                errors.experience && errorId("experience"),
-              )}
-            >
-              <legend className="text-[15px] font-semibold text-stone-900">
-                How long have you done this work?
-              </legend>
-              <div className="mt-3 flex flex-wrap gap-2">
-                {EXPERIENCE_OPTIONS.map((option) => (
-                  <label key={option} className="cursor-pointer">
-                    <input
-                      type="radio"
-                      name="experience"
-                      value={option}
-                      checked={values.experience === option}
-                      onChange={() => setValue("experience", option)}
-                      className="peer sr-only"
-                    />
-                    <span
-                      className={cn(
-                        "inline-flex min-h-11 items-center rounded-full bg-white px-4 text-[15px] font-medium text-stone-700 ring-1 transition-colors peer-checked:bg-brand-600 peer-checked:text-white peer-checked:ring-brand-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-500 hover:text-brand-700 hover:ring-brand-300 peer-checked:hover:text-white",
-                        errors.experience ? "ring-red-400" : "ring-stone-300",
-                      )}
-                    >
-                      {option}
-                    </span>
-                  </label>
-                ))}
-              </div>
-              <FieldError
-                id={errorId("experience")}
-                message={errors.experience}
-              />
-            </fieldset>
-          </>
-        )}
-
-        {step === "identity" && (
-          <>
-            <StepHeading
-              ref={headingRef}
-              title="Confirm who you are"
-              description="We check every professional's NIC, so customers can hire you with confidence."
-            />
-
-            <p className="mt-6 flex items-start gap-3 rounded-2xl bg-brand-50 p-4 text-[15px] text-brand-900 ring-1 ring-brand-100">
-              <ShieldCheck
-                className="mt-0.5 size-5 shrink-0 text-brand-600"
-                aria-hidden
-              />
-              Your NIC is kept private. We only use it to check who you are.
-            </p>
-
-            <Field
-              label="NIC number"
-              htmlFor={fieldId("nicNumber")}
-              hint="12 numbers (like 198512345678), or 9 numbers and a V (like 851234567V)."
-              hintId={hintId("nicNumber")}
-              error={errors.nicNumber}
-              errorId={errorId("nicNumber")}
-              className="mt-7"
-            >
-              <input
-                id={fieldId("nicNumber")}
-                name="nicNumber"
-                type="text"
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                maxLength={14}
-                value={values.nicNumber}
-                onChange={(e) => setValue("nicNumber", e.target.value)}
-                aria-invalid={!!errors.nicNumber}
-                aria-describedby={describedBy(
-                  hintId("nicNumber"),
-                  errors.nicNumber && errorId("nicNumber"),
-                )}
-                className={cn(
-                  inputBase,
-                  "h-13 tracking-wider uppercase",
-                  inputState(!!errors.nicNumber),
-                )}
-              />
-            </Field>
-
-            <div className="mt-7 grid gap-5 sm:grid-cols-2">
-              <NicPhotoInput
-                id={fieldId("nicFront")}
-                name="nicFront"
-                label="Front of your NIC"
-                side="front"
-                photo={photos.nicFront}
-                onSelect={(file) => selectPhoto("nicFront", file)}
-                onRemove={() => removePhoto("nicFront")}
-                error={errors.nicFront}
-              />
-              <NicPhotoInput
-                id={fieldId("nicBack")}
-                name="nicBack"
-                label="Back of your NIC"
-                side="back"
-                photo={photos.nicBack}
-                onSelect={(file) => selectPhoto("nicBack", file)}
-                onRemove={() => removePhoto("nicBack")}
-                error={errors.nicBack}
-              />
-            </div>
-
-            <p className="mt-4 flex items-start gap-2.5 text-sm text-stone-600">
-              <Lightbulb
-                className="mt-0.5 size-4 shrink-0 text-brand-600"
-                aria-hidden
-              />
-              Tip: put your card on a table in good light, and make sure all
-              the writing is clear.
-            </p>
+            <screen.Fields form={form} />
           </>
         )}
 
@@ -889,60 +507,6 @@ function RoleCard({
         />
       </span>
     </button>
-  );
-}
-
-function ServiceTile({
-  name,
-  slug,
-  image,
-  checked,
-  invalid,
-  onToggle,
-}: {
-  name: string;
-  slug: string;
-  image: string;
-  checked: boolean;
-  invalid: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <label className="group relative cursor-pointer">
-      <input
-        type="checkbox"
-        name="services"
-        value={slug}
-        checked={checked}
-        onChange={onToggle}
-        className="peer sr-only"
-      />
-      <span
-        className={cn(
-          "block h-full overflow-hidden rounded-2xl bg-white ring-1 transition peer-checked:bg-brand-50 peer-checked:ring-2 peer-checked:ring-brand-600 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand-500 hover:ring-brand-300",
-          invalid ? "ring-red-400" : "ring-stone-200",
-        )}
-      >
-        <span className="relative block h-20 overflow-hidden bg-stone-200">
-          <Image
-            src={image}
-            alt=""
-            fill
-            sizes="(min-width: 640px) 160px, 45vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        </span>
-        <span className="block px-3 py-2.5 text-sm leading-snug font-semibold text-stone-900">
-          {name}
-        </span>
-      </span>
-      <span
-        aria-hidden
-        className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-white/90 text-transparent ring-1 ring-stone-300 transition-colors peer-checked:bg-brand-600 peer-checked:text-white peer-checked:ring-brand-600"
-      >
-        <Check className="size-4" strokeWidth={3} />
-      </span>
-    </label>
   );
 }
 
