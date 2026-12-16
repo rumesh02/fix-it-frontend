@@ -1,4 +1,10 @@
-import { clearSession, saveSession } from "@/lib/session";
+import { apiRequest } from "@/lib/api";
+import {
+  announceSessionChange,
+  clearSession,
+  saveSession,
+  type AuthPayload,
+} from "@/lib/session";
 import type { SessionUser } from "@/types/auth";
 
 export type LogInInput = {
@@ -69,67 +75,100 @@ export type ProviderSignUp = PersonSignUp | CompanySignUp;
 export type SignUpInput = CustomerSignUp | ProviderSignUp;
 
 /*
- * TODO: replace the mock below with calls to the FixIT API
- * (e.g. POST /api/auth/login and a multipart POST /api/auth/register that
- * carries the photo and documents). Until then any email and password are accepted.
+ * Calls to the FixIT API (fix-it-backend). Field names match the API exactly; see its docs/api.md.
+ * Successful register and login start a session: the access token stays in memory and the API sets the
+ * refresh token as an httpOnly cookie (see src/lib/session.ts).
  */
 
-const MOCK_ACCOUNTS_KEY = "fixit.mock-accounts";
-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-function readMockAccounts(): Record<string, SessionUser> {
-  try {
-    return JSON.parse(localStorage.getItem(MOCK_ACCOUNTS_KEY) ?? "{}");
-  } catch {
-    return {};
-  }
+/** Logs the user in and starts a session. Throws ApiError if it fails (401 for a wrong email or password). */
+export async function logIn({ email, password }: LogInInput): Promise<SessionUser> {
+  const payload = await apiRequest<AuthPayload>("/api/auth/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+  saveSession(payload);
+  announceSessionChange();
+  return payload.user;
 }
 
-/** "kamal.perera@example.com" -> "Kamal Perera" */
-function nameFromEmail(email: string) {
-  return email
-    .split("@")[0]
-    .split(/[._-]+/)
-    .filter(Boolean)
-    .map((part) => part[0].toUpperCase() + part.slice(1))
-    .join(" ");
-}
-
-/** Logs the user in and starts a session. Throws if it fails. */
-export async function logIn({ email }: LogInInput): Promise<SessionUser> {
-  await wait(600);
-  const key = email.toLowerCase();
-  const user: SessionUser = readMockAccounts()[key] ?? {
-    name: nameFromEmail(email) || "FixIT user",
-    email,
-    role: "customer",
-  };
-  saveSession(user);
-  return user;
-}
-
-function displayName(input: SignUpInput) {
-  return input.role === "provider" && input.providerType === "company"
-    ? input.companyName
-    : `${input.firstName} ${input.lastName}`;
-}
-
-/** Creates an account and starts a session. Throws if it fails. */
+/** Creates an account and starts a session. Throws ApiError if it fails (409 if the email is taken). */
 export async function signUp(input: SignUpInput): Promise<SessionUser> {
-  await wait(900);
-  const user: SessionUser = {
-    name: displayName(input),
-    email: input.email,
-    phone: input.phone,
-    role: input.role,
-  };
-  const accounts = readMockAccounts();
-  accounts[input.email.toLowerCase()] = user;
-  localStorage.setItem(MOCK_ACCOUNTS_KEY, JSON.stringify(accounts));
-  saveSession(user);
-  return user;
+  const payload = await apiRequest<AuthPayload>("/api/auth/register", {
+    method: "POST",
+    // No Content-Type: the browser sets multipart/form-data with its boundary.
+    body: toFormData(input),
+  });
+  saveSession(payload);
+  announceSessionChange();
+  return payload.user;
 }
 
-export function logOut() {
+/** Ends the session here and on the server (revokes the refresh token and clears its cookie). */
+export async function logOut() {
   clearSession();
+  try {
+    await apiRequest<void>("/api/auth/logout", { method: "POST" });
+  } catch {
+    // Already logged out here; the refresh token expires on its own if the API was unreachable.
+  }
+  announceSessionChange();
+}
+
+/** The multipart form the API expects: nested fields with dots, lists as repeated fields. */
+function toFormData(input: SignUpInput): FormData {
+  const form = new FormData();
+  const add = (name: string, value?: string) => {
+    if (value) form.append(name, value);
+  };
+  const addFiles = (name: string, files: File[]) =>
+    files.forEach((file) => form.append(name, file));
+
+  add("role", input.role);
+  add("phone", input.phone);
+  add("email", input.email);
+  add("password", input.password);
+
+  if (input.role === "customer") {
+    add("title", input.title);
+    add("firstName", input.firstName);
+    add("lastName", input.lastName);
+    add("province", input.province);
+    add("district", input.district);
+    add("landmark", input.landmark);
+    if (input.otherContact) {
+      add("otherContact.name", input.otherContact.name);
+      add("otherContact.phone", input.otherContact.phone);
+    }
+    return form;
+  }
+
+  add("providerType", input.providerType);
+  form.append("photo", input.photo);
+  add("permanentAddress", input.permanentAddress);
+  add("currentAddress", input.currentAddress);
+  input.coverage.forEach((district) => form.append("coverage", district));
+  input.workFields.forEach((slug) => form.append("workFields", slug));
+  add("otherWork", input.otherWork);
+  add("experience", input.experience);
+  addFiles("experienceFiles", input.experienceFiles);
+
+  if (input.providerType === "company") {
+    add("companyName", input.companyName);
+    add("brNumber", input.brNumber);
+    addFiles("brFiles", input.brFiles);
+    addFiles("companyFiles", input.companyFiles);
+  } else {
+    add("firstName", input.firstName);
+    add("lastName", input.lastName);
+    add("employment.status", input.employment.status);
+    if (input.employment.status === "employee") {
+      add("employment.employerName", input.employment.employerName);
+      add("employment.designation", input.employment.designation);
+    }
+    add("nicNumber", input.nicNumber);
+    addFiles("nicFiles", input.nicFiles);
+    addFiles("qualificationFiles", input.qualificationFiles);
+  }
+  return form;
 }

@@ -48,8 +48,8 @@ export function ProfileView() {
 
   const isProvider = user.role === "provider";
 
-  function handleLogOut() {
-    logOut();
+  async function handleLogOut() {
+    await logOut();
     router.push(ROUTES.home);
   }
 
