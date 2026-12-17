@@ -56,6 +56,33 @@ export async function apiRequest<T>(
   return body.data as T;
 }
 
+/**
+ * Downloads a file the API only gives to logged-in users (e.g. a worker's NIC copy for an admin).
+ * Kept in memory as a Blob; show it with URL.createObjectURL.
+ */
+export async function apiBlob(path: string): Promise<Blob> {
+  let response = await send(path, {}, true);
+  if (response.status === 401 && (await refreshSession())) {
+    response = await send(path, {}, true);
+  }
+  if (!response.ok) {
+    throw new ApiError(
+      `Request failed with status ${response.status}`,
+      response.status,
+    );
+  }
+  return response.blob();
+}
+
+/** Sends a value as a JSON request body. */
+export function jsonBody(method: string, value: unknown): RequestInit {
+  return {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(value),
+  };
+}
+
 function send(path: string, init: RequestInit, auth: boolean) {
   const headers = new Headers(init.headers);
   const token = auth ? getAccessToken() : null;

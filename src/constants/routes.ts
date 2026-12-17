@@ -7,6 +7,10 @@ export const ROUTES = {
   login: "/login",
   register: "/register",
   profile: "/profile",
+  profileEdit: "/profile/edit",
+  profileSetup: "/profile/setup",
+  portfolio: "/profile/portfolio",
+  adminVerifications: "/admin/verifications",
   postJob: "/post-job",
   myJobs: "/my-jobs",
   becomeProvider: "/become-a-provider",
@@ -15,5 +19,9 @@ export const ROUTES = {
   privacy: "/privacy",
   terms: "/terms",
 } as const;
+
+export const workerHref = (id: number | string) => `/workers/${id}`;
+export const adminWorkerHref = (id: number | string) =>
+  `${ROUTES.adminVerifications}/${id}`;
 
 export const serviceHref = (slug: string) => `${ROUTES.services}/${slug}`;

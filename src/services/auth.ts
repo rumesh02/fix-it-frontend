@@ -81,7 +81,10 @@ export type SignUpInput = CustomerSignUp | ProviderSignUp;
  */
 
 /** Logs the user in and starts a session. Throws ApiError if it fails (401 for a wrong email or password). */
-export async function logIn({ email, password }: LogInInput): Promise<SessionUser> {
+export async function logIn({
+  email,
+  password,
+}: LogInInput): Promise<SessionUser> {
   const payload = await apiRequest<AuthPayload>("/api/auth/login", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
