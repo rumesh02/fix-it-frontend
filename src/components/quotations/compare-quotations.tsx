@@ -264,9 +264,10 @@ function CompareView({
             </div>
             <SelectInput
               label="Sort by"
-              value={sort}
+              // The list's own first entry ("Order received") stands for the default order.
+              value={sort === "received" ? "" : sort}
               onChange={(value) => setSort((value || "received") as Sort)}
-              options={SORTS}
+              options={SORTS.filter((option) => option.value !== "received")}
               placeholder="Order received"
               className="w-full sm:w-64"
             />
