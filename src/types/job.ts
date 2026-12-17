@@ -1,4 +1,5 @@
 /** Shapes the FixIT API sends and accepts for jobs. */
+import type { QuotationStatus } from "@/types/quotation";
 
 export type JobStatus =
   | "open"
@@ -65,6 +66,10 @@ export type JobSummary = {
   hasVoiceNote: boolean;
   coverPhotoUrl: string | null;
   postedAt: string;
+  /** For the job's customer: quotations still in the running. */
+  quotationCount?: number | null;
+  /** For a worker: the status of their own quotation for it, if they sent one. */
+  myQuotation?: QuotationStatus | null;
 };
 
 export type Job = {
@@ -99,6 +104,8 @@ export type Job = {
   /** Only for the job's customer and admins. */
   cancelledAt: string | null;
   cancelReason: string | null;
+  /** Quotations still in the running; only for the job's customer and admins. */
+  quotationCount?: number | null;
 };
 
 /** What a customer fills in. Optional text fields may be left out. */

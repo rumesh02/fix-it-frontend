@@ -11,7 +11,6 @@ import {
   FileText,
   Lock,
   MapPin,
-  MessageSquareQuote,
   Pencil,
   Trash2,
   Upload,
@@ -31,7 +30,7 @@ import {
   SectionCard,
 } from "@/components/profile/parts";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { ROUTES, editJobHref } from "@/constants/routes";
+import { ROUTES, compareQuotationsHref, editJobHref } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api";
 import {
@@ -51,6 +50,10 @@ import {
   formatBudget,
   postedAgo,
 } from "./labels";
+import {
+  OwnerQuotationsPanel,
+  WorkerQuotePanel,
+} from "@/components/quotations/job-panels";
 import { JobsFrame, Notice, RoleGate } from "./role-gate";
 import { VoiceNoteInput } from "./voice-note";
 
@@ -340,21 +343,19 @@ function VisitorPanel({ role, job }: { role: SessionUser["role"]; job: Job }) {
           You&apos;re seeing this job as an admin.
           {job.cancelReason && ` It was cancelled: “${job.cancelReason}”.`}
         </p>
+        <ButtonLink
+          href={compareQuotationsHref(job.id)}
+          variant="outline"
+          className="mt-5 w-full"
+        >
+          See quotations ({job.quotationCount ?? 0} in the running)
+        </ButtonLink>
       </SectionCard>
     );
   }
   return (
     <>
-      <SectionCard title="Interested?">
-        <p className="flex gap-3 text-[15px] text-stone-700">
-          <MessageSquareQuote
-            className="mt-0.5 size-5 shrink-0 text-brand-600"
-            aria-hidden
-          />
-          Sending quotations opens soon. You&apos;ll send your price and plan
-          privately: other professionals never see it.
-        </p>
-      </SectionCard>
+      <WorkerQuotePanel job={job} />
       <PrivacyNote>
         The customer&apos;s exact address and phone number are shared only after
         you both confirm the job.
@@ -401,12 +402,7 @@ function OwnerPanel({
   }
   return (
     <>
-      <SectionCard title="Quotations">
-        <p className="text-[15px] text-stone-700">
-          Professionals&apos; quotations will show here. You compare them and
-          choose; nothing is picked for you.
-        </p>
-      </SectionCard>
+      <OwnerQuotationsPanel job={job} />
       {job.editable && (
         <SectionCard title="Your job">
           <ButtonLink

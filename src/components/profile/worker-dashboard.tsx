@@ -18,7 +18,10 @@ import {
   FormAlert,
   SelectInput,
 } from "@/components/forms/controls";
-import { WorkerJobsCard } from "@/components/jobs/dashboard-jobs";
+import {
+  WorkerJobsCard,
+  WorkerQuotationsCard,
+} from "@/components/jobs/dashboard-jobs";
 import { ButtonLink } from "@/components/ui/button";
 import { ROUTES, workerHref } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
@@ -138,6 +141,7 @@ export function WorkerDashboard({
         </>
       )}
 
+      <WorkerQuotationsCard />
       <WorkerJobsCard />
     </div>
   );

@@ -51,6 +51,7 @@ export function PhotoPicker({
   maxMb,
   existing = 0,
   error,
+  limitMessage,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
@@ -58,6 +59,8 @@ export function PhotoPicker({
   maxMb: number;
   existing?: number;
   error?: string;
+  /** What to say when more files are picked than there is room for. */
+  limitMessage?: string;
 }) {
   const [problem, setProblem] = useState<string | null>(null);
   const room = max - existing - files.length;
@@ -71,7 +74,7 @@ export function PhotoPicker({
       ok.length < picked.length
         ? `Some files were left out: photos must be JPG, PNG or WebP, up to ${maxMb} MB each.`
         : taken.length < ok.length
-          ? `A job can have at most ${max} photos.`
+          ? (limitMessage ?? `A job can have at most ${max} photos.`)
           : null,
     );
     onChange([...files, ...taken]);
@@ -118,6 +121,7 @@ export function DocumentPicker({
   maxMb,
   existing = 0,
   error,
+  limitMessage,
 }: {
   files: File[];
   onChange: (files: File[]) => void;
@@ -125,6 +129,8 @@ export function DocumentPicker({
   maxMb: number;
   existing?: number;
   error?: string;
+  /** What to say when more files are picked than there is room for. */
+  limitMessage?: string;
 }) {
   const [problem, setProblem] = useState<string | null>(null);
   const room = max - existing - files.length;
@@ -141,7 +147,7 @@ export function DocumentPicker({
       ok.length < picked.length
         ? `Some files were left out: documents must be PDFs of up to ${maxMb} MB.`
         : taken.length < ok.length
-          ? `A job can have at most ${max} documents.`
+          ? (limitMessage ?? `A job can have at most ${max} documents.`)
           : null,
     );
     onChange([...files, ...taken]);

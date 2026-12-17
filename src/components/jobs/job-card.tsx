@@ -5,7 +5,9 @@ import {
   FileText,
   Images,
   MapPin,
+  MessageSquareQuote,
   Mic,
+  Send,
   Wallet,
 } from "lucide-react";
 import { formatDate, workFieldName } from "@/components/profile/labels";
@@ -17,6 +19,7 @@ import { STATUS_LABELS, formatBudget, postedAgo } from "./labels";
 
 const STATUS_STYLE: Partial<Record<JobStatus, string>> = {
   open: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  applications_received: "bg-brand-50 text-brand-800 ring-brand-200",
   cancelled: "bg-stone-100 text-stone-600 ring-stone-200",
   completed: "bg-stone-100 text-stone-700 ring-stone-200",
   disputed: "bg-red-50 text-red-800 ring-red-200",
@@ -80,6 +83,12 @@ export function JobCard({
               )}
             </p>
             {showStatus && <JobStatusBadge status={job.status} />}
+            {job.myQuotation && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-800 ring-1 ring-brand-200">
+                <Send className="size-3.5" aria-hidden />
+                You quoted
+              </span>
+            )}
           </div>
           <h3 className="mt-1 text-lg font-bold tracking-tight text-stone-900 group-hover:text-brand-700">
             {job.title}
@@ -100,6 +109,13 @@ export function JobCard({
           </ul>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-500">
             <span>Posted {postedAgo(job.postedAt)}</span>
+            {!!job.quotationCount && (
+              <span className="flex items-center gap-1 font-semibold text-brand-700">
+                <MessageSquareQuote className="size-4" aria-hidden />
+                {job.quotationCount} quotation
+                {job.quotationCount === 1 ? "" : "s"}
+              </span>
+            )}
             {job.photoCount > 0 && (
               <span className="flex items-center gap-1">
                 <Images className="size-4" aria-hidden />
