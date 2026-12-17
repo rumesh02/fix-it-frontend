@@ -21,6 +21,9 @@ export const ROUTES = {
 } as const;
 
 export const workerHref = (id: number | string) => `/workers/${id}`;
+export const jobHref = (id: number | string) => `${ROUTES.findJobs}/${id}`;
+export const editJobHref = (id: number | string) =>
+  `${ROUTES.findJobs}/${id}/edit`;
 export const adminWorkerHref = (id: number | string) =>
   `${ROUTES.adminVerifications}/${id}`;
 

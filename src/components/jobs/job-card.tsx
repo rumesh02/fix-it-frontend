@@ -1,0 +1,126 @@
+import Image from "next/image";
+import Link from "next/link";
+import {
+  CalendarDays,
+  FileText,
+  Images,
+  MapPin,
+  Mic,
+  Wallet,
+} from "lucide-react";
+import { formatDate, workFieldName } from "@/components/profile/labels";
+import { WORK_FIELDS } from "@/constants/work-fields";
+import { jobHref } from "@/constants/routes";
+import { cn } from "@/lib/cn";
+import type { JobStatus, JobSummary } from "@/types/job";
+import { STATUS_LABELS, formatBudget, postedAgo } from "./labels";
+
+const STATUS_STYLE: Partial<Record<JobStatus, string>> = {
+  open: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  cancelled: "bg-stone-100 text-stone-600 ring-stone-200",
+  completed: "bg-stone-100 text-stone-700 ring-stone-200",
+  disputed: "bg-red-50 text-red-800 ring-red-200",
+};
+
+export function JobStatusBadge({ status }: { status: JobStatus }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ring-1",
+        STATUS_STYLE[status] ?? "bg-amber-50 text-amber-800 ring-amber-200",
+      )}
+    >
+      {STATUS_LABELS[status]}
+    </span>
+  );
+}
+
+/** A job in a list: the whole card links to the job. */
+export function JobCard({
+  job,
+  showStatus = false,
+}: {
+  job: JobSummary;
+  showStatus?: boolean;
+}) {
+  const Icon = WORK_FIELDS.find((f) => f.slug === job.category)?.icon;
+  return (
+    <li>
+      <Link
+        href={jobHref(job.id)}
+        className="group flex gap-4 rounded-3xl bg-white p-4 ring-1 ring-stone-200 transition hover:ring-brand-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 sm:gap-5 sm:p-5"
+      >
+        <div className="relative size-20 shrink-0 overflow-hidden rounded-2xl bg-brand-50 sm:size-28">
+          {job.coverPhotoUrl ? (
+            <Image
+              src={job.coverPhotoUrl}
+              alt=""
+              fill
+              unoptimized
+              className="object-cover"
+            />
+          ) : (
+            Icon && (
+              <Icon
+                className="absolute inset-0 m-auto size-8 text-brand-600"
+                aria-hidden
+              />
+            )
+          )}
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <p className="text-sm font-semibold text-brand-700">
+              {workFieldName(job.category)}
+              {job.subcategory && (
+                <span className="font-normal text-stone-500">
+                  {" "}
+                  · {job.subcategory}
+                </span>
+              )}
+            </p>
+            {showStatus && <JobStatusBadge status={job.status} />}
+          </div>
+          <h3 className="mt-1 text-lg font-bold tracking-tight text-stone-900 group-hover:text-brand-700">
+            {job.title}
+          </h3>
+          <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-600">
+            <li className="flex items-center gap-1.5">
+              <MapPin className="size-4" aria-hidden />
+              {job.city}, {job.district}
+            </li>
+            <li className="flex items-center gap-1.5">
+              <CalendarDays className="size-4" aria-hidden />
+              From {formatDate(job.preferredStartDate)}
+            </li>
+            <li className="flex items-center gap-1.5">
+              <Wallet className="size-4" aria-hidden />
+              {formatBudget(job.budget)}
+            </li>
+          </ul>
+          <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-500">
+            <span>Posted {postedAgo(job.postedAt)}</span>
+            {job.photoCount > 0 && (
+              <span className="flex items-center gap-1">
+                <Images className="size-4" aria-hidden />
+                {job.photoCount} photo{job.photoCount === 1 ? "" : "s"}
+              </span>
+            )}
+            {job.documentCount > 0 && (
+              <span className="flex items-center gap-1">
+                <FileText className="size-4" aria-hidden />
+                {job.documentCount} PDF{job.documentCount === 1 ? "" : "s"}
+              </span>
+            )}
+            {job.hasVoiceNote && (
+              <span className="flex items-center gap-1">
+                <Mic className="size-4" aria-hidden />
+                Voice note
+              </span>
+            )}
+          </p>
+        </div>
+      </Link>
+    </li>
+  );
+}

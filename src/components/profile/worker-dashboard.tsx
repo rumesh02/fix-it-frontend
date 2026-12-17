@@ -11,7 +11,6 @@ import {
   FileUp,
   Images,
   Pencil,
-  Sparkles,
 } from "lucide-react";
 import {
   Busy,
@@ -19,6 +18,7 @@ import {
   FormAlert,
   SelectInput,
 } from "@/components/forms/controls";
+import { WorkerJobsCard } from "@/components/jobs/dashboard-jobs";
 import { ButtonLink } from "@/components/ui/button";
 import { ROUTES, workerHref } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
@@ -138,15 +138,7 @@ export function WorkerDashboard({
         </>
       )}
 
-      <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
-        <Sparkles className="size-8 text-brand-500" aria-hidden />
-        <h2 className="mt-4 text-xl font-bold text-stone-900">
-          Jobs near you will show here
-        </h2>
-        <p className="mt-2 max-w-sm text-stone-600">
-          Soon you&apos;ll see jobs near you, your quotations and reviews here.
-        </p>
-      </div>
+      <WorkerJobsCard />
     </div>
   );
 }
