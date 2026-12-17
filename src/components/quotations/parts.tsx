@@ -44,9 +44,19 @@ const STATUS: Record<
     customer: "Selected",
     className: "bg-emerald-50 text-emerald-800 ring-emerald-200",
   },
+  accepted: {
+    worker: "The job is yours",
+    customer: "Booked",
+    className: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  },
   declined: {
     worker: "Not chosen",
     customer: "Declined",
+    className: "bg-stone-100 text-stone-600 ring-stone-200",
+  },
+  worker_declined: {
+    worker: "You turned it down",
+    customer: "Turned down",
     className: "bg-stone-100 text-stone-600 ring-stone-200",
   },
   withdrawn: {
@@ -80,8 +90,20 @@ export function QuotationStatusBadge({
   );
 }
 
+/** The parts of a quotation both sides agree to. */
+export type Terms = Pick<
+  Quotation,
+  | "price"
+  | "durationValue"
+  | "durationUnit"
+  | "proposedStartDate"
+  | "includedServices"
+  | "excludedServices"
+  | "additionalRequirements"
+>;
+
 /** Price, time, start date and the scope of a quotation. */
-export function QuotationTerms({ quotation }: { quotation: Quotation }) {
+export function QuotationTerms({ quotation }: { quotation: Terms }) {
   return (
     <DetailList
       rows={[

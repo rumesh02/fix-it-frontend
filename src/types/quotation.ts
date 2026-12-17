@@ -2,7 +2,15 @@
 import type { JobAttachment, JobStatus } from "@/types/job";
 
 export type QuotationStatus =
-  "pending" | "selected" | "declined" | "withdrawn" | "closed";
+  | "pending"
+  | "selected"
+  /** Both sides confirmed: the job is this worker's. */
+  | "accepted"
+  | "declined"
+  /** The selected worker turned the job down. */
+  | "worker_declined"
+  | "withdrawn"
+  | "closed";
 
 export type DurationUnit = "hours" | "days" | "weeks";
 

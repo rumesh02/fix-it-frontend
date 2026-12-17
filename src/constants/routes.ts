@@ -16,6 +16,8 @@ export const ROUTES = {
   becomeProvider: "/become-a-provider",
   findJobs: "/jobs",
   myQuotations: "/my-quotations",
+  messages: "/messages",
+  notifications: "/notifications",
   providerDashboard: "/provider",
   privacy: "/privacy",
   terms: "/terms",
@@ -31,6 +33,12 @@ export const quoteHref = (id: number | string) =>
 /** The customer's comparison of a job's quotations. */
 export const compareQuotationsHref = (id: number | string) =>
   `${ROUTES.findJobs}/${id}/quotations`;
+/** Both sides confirm the selected worker; afterwards, the booking with both sides' contacts. */
+export const confirmationHref = (id: number | string) =>
+  `${ROUTES.findJobs}/${id}/confirmation`;
+/** The chat of a booked job. */
+export const chatHref = (jobId: number | string) =>
+  `${ROUTES.messages}/${jobId}`;
 export const adminWorkerHref = (id: number | string) =>
   `${ROUTES.adminVerifications}/${id}`;
 

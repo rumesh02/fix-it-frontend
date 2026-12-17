@@ -3,12 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Menu, UserRound, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Bell,
+  Menu,
+  MessagesSquare,
+  UserRound,
+  X,
+} from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/layout/logo";
 import { MAIN_NAV, isActivePath } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
+import { useCounts, useCountsSync } from "@/hooks/use-live";
 import { useScrolledPast } from "@/hooks/use-scrolled-past";
 import { useSession } from "@/hooks/use-session";
 import { cn } from "@/lib/cn";
@@ -27,7 +35,32 @@ export function SiteHeader() {
 export function SiteHeaderView({ pathname }: { pathname: string | null }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const scrolled = useScrolledPast(24);
-  const loggedIn = !!useSession();
+  const user = useSession();
+  const loggedIn = !!user;
+  useCountsSync(loggedIn);
+  const counts = useCounts();
+  // Admins have no chats; everyone has notifications.
+  const inbox = user
+    ? [
+        ...(user.role === "admin"
+          ? []
+          : [
+              {
+                href: ROUTES.messages,
+                label: "Messages",
+                icon: MessagesSquare,
+                count: counts?.messages ?? 0,
+              },
+            ]),
+        {
+          href: ROUTES.notifications,
+          label: "Notifications",
+          icon: Bell,
+          count: counts?.notifications ?? 0,
+        },
+      ]
+    : [];
+  const unreadAny = inbox.some((item) => item.count > 0);
   const account = loggedIn
     ? { href: ROUTES.profile, label: "My profile" }
     : { href: ROUTES.login, label: "Log in" };
@@ -91,6 +124,27 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          {inbox.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              aria-label={
+                item.count > 0
+                  ? `${item.label}: ${item.count} unread`
+                  : item.label
+              }
+              title={item.label}
+              className={cn(
+                "relative grid size-11 place-items-center rounded-full transition-colors",
+                transparent
+                  ? "text-white hover:bg-white/10"
+                  : "text-stone-800 hover:bg-stone-100",
+              )}
+            >
+              <item.icon className="size-5" aria-hidden />
+              {item.count > 0 && <CountBadge count={item.count} />}
+            </Link>
+          ))}
           <Link
             href={account.href}
             className={cn(
@@ -117,7 +171,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
           aria-controls="mobile-menu"
           aria-label={menuOpen ? "Close menu" : "Open menu"}
           className={cn(
-            "grid size-11 place-items-center rounded-full transition-colors lg:hidden",
+            "relative grid size-11 place-items-center rounded-full transition-colors lg:hidden",
             transparent
               ? "text-white hover:bg-white/10"
               : "text-stone-900 hover:bg-stone-100",
@@ -127,6 +181,12 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
             <X className="size-6" aria-hidden />
           ) : (
             <Menu className="size-6" aria-hidden />
+          )}
+          {!menuOpen && unreadAny && (
+            <span
+              aria-hidden
+              className="absolute top-2 right-2 size-2.5 rounded-full bg-brand-600 ring-2 ring-white"
+            />
           )}
         </button>
       </Container>
@@ -167,6 +227,24 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
               Post a Job
               <ArrowUpRight aria-hidden />
             </ButtonLink>
+            {inbox.map((item) => (
+              <ButtonLink
+                key={item.href}
+                href={item.href}
+                size="lg"
+                variant="outline"
+                onClick={closeMenu}
+              >
+                <item.icon aria-hidden />
+                {item.label}
+                {item.count > 0 && (
+                  <span className="rounded-full bg-brand-600 px-2 py-0.5 text-sm text-white">
+                    {item.count}
+                    <span className="sr-only"> unread</span>
+                  </span>
+                )}
+              </ButtonLink>
+            ))}
             <ButtonLink
               href={account.href}
               size="lg"
@@ -180,5 +258,17 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
         </Container>
       </div>
     </header>
+  );
+}
+
+/** A small unread count on a header icon. */
+function CountBadge({ count }: { count: number }) {
+  return (
+    <span
+      aria-hidden
+      className="absolute -top-0.5 -right-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-brand-600 px-1 text-xs font-bold text-white ring-2 ring-white"
+    >
+      {count > 99 ? "99+" : count}
+    </span>
   );
 }

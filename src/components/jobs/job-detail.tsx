@@ -30,7 +30,12 @@ import {
   SectionCard,
 } from "@/components/profile/parts";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { ROUTES, compareQuotationsHref, editJobHref } from "@/constants/routes";
+import {
+  ROUTES,
+  compareQuotationsHref,
+  confirmationHref,
+  editJobHref,
+} from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api";
 import {
@@ -334,6 +339,13 @@ function JobView({
   );
 }
 
+/** The customer can cancel until both sides have confirmed a worker (the API checks the same). */
+const CANCELLABLE: Job["status"][] = [
+  "open",
+  "applications_received",
+  "awaiting_confirmation",
+];
+
 /** What a worker (or an admin) sees beside the job. */
 function VisitorPanel({ role, job }: { role: SessionUser["role"]; job: Job }) {
   if (role === "admin") {
@@ -350,6 +362,17 @@ function VisitorPanel({ role, job }: { role: SessionUser["role"]; job: Job }) {
         >
           See quotations ({job.quotationCount ?? 0} in the running)
         </ButtonLink>
+        {job.status !== "open" &&
+          job.status !== "applications_received" &&
+          job.status !== "cancelled" && (
+            <ButtonLink
+              href={confirmationHref(job.id)}
+              variant="outline"
+              className="mt-3 w-full"
+            >
+              See the confirmation
+            </ButtonLink>
+          )}
       </SectionCard>
     );
   }
@@ -416,7 +439,9 @@ function OwnerPanel({
           <AddFiles job={job} onChange={onChange} />
         </SectionCard>
       )}
-      <CancelJob job={job} onChange={onChange} />
+      {CANCELLABLE.includes(job.status) && (
+        <CancelJob job={job} onChange={onChange} />
+      )}
       <PrivacyNote>
         Professionals see only the general area. Your address and phone number
         are shared with the one you choose, after you both confirm.

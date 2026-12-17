@@ -3,8 +3,10 @@
 import { useState } from "react";
 import {
   ArrowRight,
+  Handshake,
   ListChecks,
   MessageSquareQuote,
+  MessagesSquare,
   Pencil,
   Scale,
   Undo2,
@@ -14,10 +16,16 @@ import { formatDate } from "@/components/profile/labels";
 import { SectionCard } from "@/components/profile/parts";
 import { formatLkr } from "@/components/jobs/labels";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { ROUTES, compareQuotationsHref, quoteHref } from "@/constants/routes";
+import {
+  ROUTES,
+  chatHref,
+  compareQuotationsHref,
+  confirmationHref,
+  quoteHref,
+} from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
 import { getMyQuotation, withdrawQuotation } from "@/services/quotations";
-import type { Job } from "@/types/job";
+import type { Job, JobStatus } from "@/types/job";
 import type { Quotation } from "@/types/quotation";
 import { QuotationFiles, QuotationStatusBadge, formatDuration } from "./parts";
 
@@ -85,9 +93,12 @@ export function WorkerQuotePanel({ job }: { job: Job }) {
 const WORKER_NOTE: Partial<Record<Quotation["status"], string>> = {
   selected:
     "The customer chose you. Next, you both confirm the job; you'll get the customer's address and phone number then.",
+  accepted:
+    "You've both confirmed: the job is yours. The address and the customer's phone number are with the booking.",
   declined: "The customer decided not to go ahead with your quotation.",
+  worker_declined: "You turned this job down.",
   withdrawn: "You withdrew this quotation.",
-  closed: "This job is closed: the customer cancelled it.",
+  closed: "This job is closed: it was cancelled, or went to someone else.",
 };
 
 function YourQuotation({
@@ -157,6 +168,27 @@ function YourQuotation({
           <FormAlert>{problem}</FormAlert>
         </div>
       )}
+      {quotation.status === "selected" && (
+        <ButtonLink
+          href={confirmationHref(quotation.job.id)}
+          className="mt-5 w-full"
+        >
+          <Handshake aria-hidden />
+          Review and confirm
+        </ButtonLink>
+      )}
+      {quotation.status === "accepted" && (
+        <div className="mt-5 flex flex-col gap-3">
+          <ButtonLink href={confirmationHref(quotation.job.id)}>
+            <Handshake aria-hidden />
+            Booking and contacts
+          </ButtonLink>
+          <ButtonLink href={chatHref(quotation.job.id)} variant="outline">
+            <MessagesSquare aria-hidden />
+            Message the customer
+          </ButtonLink>
+        </div>
+      )}
       {quotation.editable && !confirming && (
         <div className="mt-5 flex flex-col gap-3">
           <ButtonLink href={quoteHref(quotation.job.id)} variant="outline">
@@ -204,13 +236,48 @@ function YourQuotation({
   );
 }
 
+/** Jobs with a confirmed professional. */
+const BOOKED: JobStatus[] = [
+  "assigned",
+  "scheduled",
+  "in_progress",
+  "awaiting_inspection",
+  "revision_requested",
+  "completed",
+  "disputed",
+];
+
 /** Beside the customer's own job (or a job an admin looks at): how many quotations, and where to compare them. */
 export function OwnerQuotationsPanel({ job }: { job: Job }) {
+  if (BOOKED.includes(job.status)) {
+    return (
+      <SectionCard title="Booked">
+        <p className="text-[15px] text-stone-700">
+          You and your professional have both confirmed. Their phone number is
+          with the booking, and you can message them here.
+        </p>
+        <div className="mt-5 flex flex-col gap-3">
+          <ButtonLink href={confirmationHref(job.id)}>
+            <Handshake aria-hidden />
+            Booking and contacts
+          </ButtonLink>
+          <ButtonLink href={chatHref(job.id)} variant="outline">
+            <MessagesSquare aria-hidden />
+            Messages
+          </ButtonLink>
+          <ButtonLink href={compareQuotationsHref(job.id)} variant="outline">
+            <Scale aria-hidden />
+            See quotations
+          </ButtonLink>
+        </div>
+      </SectionCard>
+    );
+  }
   const count = job.quotationCount ?? 0;
   let text: string;
   if (job.status === "awaiting_confirmation") {
     text =
-      "You've selected a professional. Until you both confirm, you can still change your mind.";
+      "You've selected a professional. Confirm the booking with the job's address; until you both confirm, you can still change your mind.";
   } else if (count > 0) {
     text = `${count} quotation${count === 1 ? "" : "s"} so far. Compare them and choose; nothing is picked for you.`;
   } else {
@@ -222,10 +289,23 @@ export function OwnerQuotationsPanel({ job }: { job: Job }) {
   return (
     <SectionCard title="Quotations">
       <p className="text-[15px] text-stone-700">{text}</p>
+      {job.status === "awaiting_confirmation" && job.mine && (
+        <ButtonLink href={confirmationHref(job.id)} className="mt-5 w-full">
+          <Handshake aria-hidden />
+          Confirm the booking
+        </ButtonLink>
+      )}
       {showLink && (
         <ButtonLink
           href={compareQuotationsHref(job.id)}
-          className="mt-5 w-full"
+          variant={
+            job.status === "awaiting_confirmation" ? "outline" : "primary"
+          }
+          className={
+            job.status === "awaiting_confirmation"
+              ? "mt-3 w-full"
+              : "mt-5 w-full"
+          }
         >
           <Scale aria-hidden />
           {job.status === "awaiting_confirmation" || job.status === "cancelled"

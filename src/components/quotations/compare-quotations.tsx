@@ -8,6 +8,7 @@ import {
   BadgeCheck,
   Check,
   ExternalLink,
+  Handshake,
   Images,
   MapPin,
   Star,
@@ -26,7 +27,12 @@ import {
   LoadFailed,
 } from "@/components/profile/parts";
 import { Button, ButtonLink } from "@/components/ui/button";
-import { ROUTES, jobHref, workerHref } from "@/constants/routes";
+import {
+  ROUTES,
+  confirmationHref,
+  jobHref,
+  workerHref,
+} from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
@@ -69,11 +75,13 @@ function sorted(list: Quotation[], sort: Sort) {
   return [...list].sort(by[sort]);
 }
 
+const RUNNING: Quotation["status"][] = ["pending", "selected", "accepted"];
+
 const inTab: Record<Tab, (q: Quotation) => boolean> = {
-  running: (q) => q.status === "pending" || q.status === "selected",
-  shortlist: (q) =>
-    (q.status === "pending" || q.status === "selected") && !!q.shortlisted,
-  declined: (q) => q.status === "declined",
+  running: (q) => RUNNING.includes(q.status),
+  shortlist: (q) => RUNNING.includes(q.status) && !!q.shortlisted,
+  // Declined by the customer, or turned down by the professional they chose.
+  declined: (q) => q.status === "declined" || q.status === "worker_declined",
   closed: (q) => q.status === "closed",
 };
 
@@ -168,6 +176,7 @@ function CompareView({
   );
   const [sort, setSort] = useState<Sort>("received");
   const selected = quotations.find((q) => q.status === "selected");
+  const booked = quotations.find((q) => q.status === "accepted");
   const tabs = (
     [
       ["running", "In the running"],
@@ -222,12 +231,33 @@ function CompareView({
               You selected {selected.worker.name} for{" "}
               {formatLkr(selected.price)}.
             </span>{" "}
-            The job waits for you both to confirm, and takes no new quotations
-            meanwhile. Until then you can change your mind.
+            Next, you both confirm; you add the job&apos;s address when you do.
+            The job takes no new quotations meanwhile, and until you both
+            confirm you can change your mind.
           </p>
           {!readOnly && (
-            <UndoSelection quotation={selected} refresh={refresh} />
+            <div className="flex shrink-0 flex-col gap-2">
+              <ButtonLink href={confirmationHref(job.id)}>
+                <Handshake aria-hidden />
+                Confirm the booking
+              </ButtonLink>
+              <UndoSelection quotation={selected} refresh={refresh} />
+            </div>
           )}
+        </div>
+      )}
+      {booked && (
+        <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-emerald-50 p-6 ring-1 ring-emerald-200 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[15px] text-emerald-900">
+            <span className="font-semibold">
+              Booked with {booked.worker.name} for {formatLkr(booked.price)}.
+            </span>{" "}
+            You both confirmed, so the other quotations are closed.
+          </p>
+          <ButtonLink href={confirmationHref(job.id)} className="shrink-0">
+            <Handshake aria-hidden />
+            Booking and contacts
+          </ButtonLink>
         </div>
       )}
 
