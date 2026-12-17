@@ -52,7 +52,8 @@ function EditLoader({ id }: { id: string }) {
       </JobsFrame>
     );
   }
-  return <JobForm initial={jobToValues(job)} job={job} />;
+  // The page reloads the job each time it is shown; a changed job starts a fresh form.
+  return <JobForm key={job.updatedAt} initial={jobToValues(job)} job={job} />;
 }
 
 export function EditJob() {

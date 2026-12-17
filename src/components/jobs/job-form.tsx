@@ -298,8 +298,17 @@ export function JobForm({
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const update = (patch: Partial<JobFormValues>) =>
+  const update = (patch: Partial<JobFormValues>) => {
     setValues((v) => ({ ...v, ...patch }));
+    // A field's message goes once it is changed; the rest wait for Continue.
+    setErrors((e) => {
+      const keys = Object.keys(patch).filter((k) => k in e);
+      if (!keys.length) return e;
+      const rest = { ...e };
+      keys.forEach((k) => delete rest[k]);
+      return rest;
+    });
+  };
   const isLast = step === STEPS.length - 1;
   const screen = STEPS[step];
 
@@ -332,6 +341,13 @@ export function JobForm({
             documents: values.documents,
             voiceNote: values.voiceNote,
           });
+      // Next keeps this page alive in the background, so start it afresh: coming back to
+      // "Post a job" must not show (and post again) the job just sent.
+      setSaving(false);
+      if (!editing) {
+        setValues(initial);
+        setStep(0);
+      }
       router.push(jobHref(saved.id));
     } catch (error) {
       setSaving(false);
