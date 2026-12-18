@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Busy, FormAlert, SelectInput } from "@/components/forms/controls";
 import { JobStatusBadge } from "@/components/jobs/job-card";
+import { RatingBadge } from "@/components/reviews/stars";
 import { formatBudget, formatLkr } from "@/components/jobs/labels";
 import { JobsFrame, Notice, RoleGate } from "@/components/jobs/role-gate";
 import { formatDate } from "@/components/profile/labels";
@@ -336,12 +337,15 @@ function AtAGlance({ quotations }: { quotations: Quotation[] }) {
   const lowest = Math.min(...quotations.map((q) => q.price));
   return (
     <div className="mt-6 overflow-x-auto rounded-3xl bg-white ring-1 ring-stone-200">
-      <table className="w-full min-w-[36rem] text-left text-[15px]">
+      <table className="w-full min-w-[44rem] text-left text-[15px]">
         <caption className="sr-only">The quotations at a glance</caption>
         <thead className="border-b border-stone-200 text-sm text-stone-500">
           <tr>
             <th scope="col" className="px-5 py-3 font-medium">
               Professional
+            </th>
+            <th scope="col" className="px-5 py-3 font-medium">
+              Rating
             </th>
             <th scope="col" className="px-5 py-3 font-medium">
               Price
@@ -374,6 +378,9 @@ function AtAGlance({ quotations }: { quotations: Quotation[] }) {
                   />
                 )}
               </th>
+              <td className="px-5 py-3">
+                <RatingBadge rating={q.worker.rating} />
+              </td>
               <td className="px-5 py-3 text-stone-900">
                 {formatLkr(q.price)}
                 {q.price === lowest && quotations.length > 1 && (
@@ -456,6 +463,7 @@ function QuotationCard({
             />
           </a>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
+            <RatingBadge rating={w.rating} />
             {w.verified && (
               <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                 <BadgeCheck className="size-4" aria-hidden />

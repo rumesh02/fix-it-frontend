@@ -11,7 +11,10 @@ export type AppNotification = {
     | "job_confirmed"
     | "worker_declined"
     | "job_assigned"
-    | "new_message";
+    | "new_message"
+    | "job_completed"
+    | "review_received"
+    | "review_reply";
   title: string;
   body: string | null;
   /** A page of this website to open. */

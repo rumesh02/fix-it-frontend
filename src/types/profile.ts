@@ -1,4 +1,5 @@
 /** Shapes the FixIT API sends for profiles, portfolios and verification. */
+import type { Rating } from "@/types/review";
 
 export type VerificationStatus =
   "not_submitted" | "pending" | "verified" | "rejected" | "needs_more_info";
@@ -135,6 +136,7 @@ export type PortfolioDetails = {
 export type PublicWorker = WorkerProfileFields & {
   verified: true;
   portfolio: PortfolioItem[];
+  rating: Rating;
 };
 
 export type Page<T> = {

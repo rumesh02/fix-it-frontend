@@ -6,6 +6,7 @@ import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   BadgeCheck,
+  CheckCheck,
   CircleCheck,
   Clock,
   Handshake,
@@ -14,6 +15,7 @@ import {
   MapPin,
   MessagesSquare,
   Phone,
+  Star,
   Undo2,
   X,
 } from "lucide-react";
@@ -34,6 +36,7 @@ import {
   chatHref,
   compareQuotationsHref,
   jobHref,
+  reviewHref,
   workerHref,
 } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
@@ -645,6 +648,26 @@ function Contacts({ view }: { view: Confirmation }) {
           Message {otherName}
         </ButtonLink>
       )}
+      {view.status === "assigned" &&
+        (view.you === "customer" || view.jobStatus === "completed") && (
+          <ButtonLink
+            href={reviewHref(view.jobId)}
+            variant="outline"
+            className="w-full"
+          >
+            {view.jobStatus === "completed" ? (
+              <>
+                <Star aria-hidden />
+                Rating and review
+              </>
+            ) : (
+              <>
+                <CheckCheck aria-hidden />
+                Work finished? Mark it complete
+              </>
+            )}
+          </ButtonLink>
+        )}
     </>
   );
 }

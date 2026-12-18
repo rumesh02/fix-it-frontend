@@ -10,6 +10,8 @@ import {
   Plane,
   SearchX,
 } from "lucide-react";
+import { RatingBadge } from "@/components/reviews/stars";
+import { WorkerReviews } from "@/components/reviews/worker-reviews";
 import { ButtonLink } from "@/components/ui/button";
 import {
   Avatar,
@@ -119,6 +121,12 @@ function Profile({ worker }: { worker: PublicWorker }) {
                 On FixIT since {formatDate(worker.memberSince)}
               </li>
             </ul>
+            <a
+              href="#reviews"
+              className="mt-4 inline-flex min-h-11 items-center rounded-full bg-white/10 px-4 hover:bg-white/15"
+            >
+              <RatingBadge rating={worker.rating} dark />
+            </a>
           </div>
         </div>
       </div>
@@ -138,6 +146,9 @@ function Profile({ worker }: { worker: PublicWorker }) {
               </p>
             </SectionCard>
           )}
+          <div id="reviews" className="scroll-mt-24">
+            <WorkerReviews workerId={worker.id} workerName={worker.name} />
+          </div>
           <SectionCard title="Past work">
             {worker.portfolio.length === 0 ? (
               <p className="text-stone-600">No photos yet.</p>

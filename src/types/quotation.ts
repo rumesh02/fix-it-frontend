@@ -1,5 +1,6 @@
 /** Shapes the FixIT API sends and accepts for quotations. */
 import type { JobAttachment, JobStatus } from "@/types/job";
+import type { Rating } from "@/types/review";
 
 export type QuotationStatus =
   | "pending"
@@ -28,6 +29,7 @@ export type QuotationWorker = {
   travelAvailable: boolean;
   portfolioCount: number;
   memberSince: string;
+  rating: Rating;
 };
 
 export type QuotationJob = {

@@ -36,6 +36,9 @@ export const compareQuotationsHref = (id: number | string) =>
 /** Both sides confirm the selected worker; afterwards, the booking with both sides' contacts. */
 export const confirmationHref = (id: number | string) =>
   `${ROUTES.findJobs}/${id}/confirmation`;
+/** Marking a booked job complete, and the customer's review of the worker. */
+export const reviewHref = (id: number | string) =>
+  `${ROUTES.findJobs}/${id}/review`;
 /** The chat of a booked job. */
 export const chatHref = (jobId: number | string) =>
   `${ROUTES.messages}/${jobId}`;

@@ -10,6 +10,8 @@ import {
   Handshake,
   MessageSquareQuote,
   MessagesSquare,
+  Reply,
+  Star,
   Undo2,
   type LucideIcon,
 } from "lucide-react";
@@ -43,6 +45,9 @@ const ICONS: Record<AppNotification["type"], LucideIcon> = {
   worker_declined: CircleX,
   job_assigned: Handshake,
   new_message: MessagesSquare,
+  job_completed: CheckCheck,
+  review_received: Star,
+  review_reply: Reply,
 };
 
 /** /notifications: everything that happened on the user's jobs and quotations, newest first. */
