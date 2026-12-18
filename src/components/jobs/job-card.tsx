@@ -21,6 +21,8 @@ const STATUS_STYLE: Partial<Record<JobStatus, string>> = {
   open: "bg-emerald-50 text-emerald-800 ring-emerald-200",
   applications_received: "bg-brand-50 text-brand-800 ring-brand-200",
   assigned: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  scheduled: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  in_progress: "bg-brand-50 text-brand-800 ring-brand-200",
   cancelled: "bg-stone-100 text-stone-600 ring-stone-200",
   completed: "bg-stone-100 text-stone-700 ring-stone-200",
   disputed: "bg-red-50 text-red-800 ring-red-200",

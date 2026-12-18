@@ -7,6 +7,7 @@ import {
   ArrowLeft,
   BadgeCheck,
   CheckCheck,
+  ClipboardList,
   Handshake,
   MessagesSquare,
   Pencil,
@@ -28,6 +29,7 @@ import {
   chatHref,
   confirmationHref,
   jobHref,
+  progressHref,
   workerHref,
 } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
@@ -270,6 +272,10 @@ function PeopleCard({ view }: { view: ReviewState }) {
             {view.you === "customer" ? "See their profile" : "Their profile"}
           </ButtonLink>
         )}
+        <ButtonLink href={progressHref(view.jobId)} variant="outline">
+          <ClipboardList aria-hidden />
+          Job progress
+        </ButtonLink>
         <ButtonLink href={confirmationHref(view.jobId)} variant="outline">
           <Handshake aria-hidden />
           Booking and contacts

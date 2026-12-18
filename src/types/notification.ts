@@ -14,7 +14,16 @@ export type AppNotification = {
     | "new_message"
     | "job_completed"
     | "review_received"
-    | "review_reply";
+    | "review_reply"
+    | "visit_scheduled"
+    | "work_started"
+    | "work_update"
+    | "work_submitted"
+    | "work_approved"
+    | "revision_requested"
+    | "dispute_opened"
+    | "dispute_statement"
+    | "dispute_decided";
   title: string;
   body: string | null;
   /** A page of this website to open. */

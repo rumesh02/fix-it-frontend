@@ -6,7 +6,7 @@ import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   BadgeCheck,
-  CheckCheck,
+  ClipboardList,
   CircleCheck,
   Clock,
   Handshake,
@@ -36,6 +36,7 @@ import {
   chatHref,
   compareQuotationsHref,
   jobHref,
+  progressHref,
   reviewHref,
   workerHref,
 } from "@/constants/routes";
@@ -648,26 +649,26 @@ function Contacts({ view }: { view: Confirmation }) {
           Message {otherName}
         </ButtonLink>
       )}
-      {view.status === "assigned" &&
-        (view.you === "customer" || view.jobStatus === "completed") && (
-          <ButtonLink
-            href={reviewHref(view.jobId)}
-            variant="outline"
-            className="w-full"
-          >
-            {view.jobStatus === "completed" ? (
-              <>
-                <Star aria-hidden />
-                Rating and review
-              </>
-            ) : (
-              <>
-                <CheckCheck aria-hidden />
-                Work finished? Mark it complete
-              </>
-            )}
-          </ButtonLink>
-        )}
+      {view.status === "assigned" && (
+        <ButtonLink
+          href={progressHref(view.jobId)}
+          variant="outline"
+          className="w-full"
+        >
+          <ClipboardList aria-hidden />
+          Job progress
+        </ButtonLink>
+      )}
+      {view.status === "assigned" && view.jobStatus === "completed" && (
+        <ButtonLink
+          href={reviewHref(view.jobId)}
+          variant="outline"
+          className="w-full"
+        >
+          <Star aria-hidden />
+          Rating and review
+        </ButtonLink>
+      )}
     </>
   );
 }

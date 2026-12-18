@@ -3,7 +3,7 @@
 import { useState } from "react";
 import {
   ArrowRight,
-  CheckCheck,
+  ClipboardList,
   Handshake,
   ListChecks,
   MessageSquareQuote,
@@ -24,6 +24,7 @@ import {
   compareQuotationsHref,
   confirmationHref,
   quoteHref,
+  progressHref,
   reviewHref,
 } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
@@ -182,7 +183,14 @@ function YourQuotation({
       )}
       {quotation.status === "accepted" && (
         <div className="mt-5 flex flex-col gap-3">
-          <ButtonLink href={confirmationHref(quotation.job.id)}>
+          <ButtonLink href={progressHref(quotation.job.id)}>
+            <ClipboardList aria-hidden />
+            Job progress
+          </ButtonLink>
+          <ButtonLink
+            href={confirmationHref(quotation.job.id)}
+            variant="outline"
+          >
             <Handshake aria-hidden />
             Booking and contacts
           </ButtonLink>
@@ -264,28 +272,25 @@ export function OwnerQuotationsPanel({ job }: { job: Job }) {
         <p className="text-[15px] text-stone-700">
           {job.status === "completed"
             ? "This job is complete. Rate your professional's work to help other customers choose."
-            : "You and your professional have both confirmed. Their phone number is with the booking, and you can message them here. Once the work is done, mark the job complete."}
+            : "You and your professional have both confirmed. Follow the visit and their updates, and check the work when they finish. Their phone number is with the booking."}
         </p>
         <div className="mt-5 flex flex-col gap-3">
-          {job.mine && (
+          {job.mine && job.status === "completed" && (
             <ButtonLink href={reviewHref(job.id)}>
-              {job.status === "completed" ? (
-                <>
-                  <Star aria-hidden />
-                  Rating and review
-                </>
-              ) : (
-                <>
-                  <CheckCheck aria-hidden />
-                  Mark as complete
-                </>
-              )}
+              <Star aria-hidden />
+              Rating and review
             </ButtonLink>
           )}
           <ButtonLink
-            href={confirmationHref(job.id)}
-            variant={job.mine ? "outline" : "primary"}
+            href={progressHref(job.id)}
+            variant={
+              job.mine && job.status === "completed" ? "outline" : "primary"
+            }
           >
+            <ClipboardList aria-hidden />
+            Job progress
+          </ButtonLink>
+          <ButtonLink href={confirmationHref(job.id)} variant="outline">
             <Handshake aria-hidden />
             Booking and contacts
           </ButtonLink>

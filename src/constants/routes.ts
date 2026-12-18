@@ -11,6 +11,7 @@ export const ROUTES = {
   profileSetup: "/profile/setup",
   portfolio: "/profile/portfolio",
   adminVerifications: "/admin/verifications",
+  adminDisputes: "/admin/disputes",
   postJob: "/post-job",
   myJobs: "/my-jobs",
   becomeProvider: "/become-a-provider",
@@ -39,6 +40,9 @@ export const confirmationHref = (id: number | string) =>
 /** Marking a booked job complete, and the customer's review of the worker. */
 export const reviewHref = (id: number | string) =>
   `${ROUTES.findJobs}/${id}/review`;
+/** A booked job's visit, progress updates, inspection and disputes. */
+export const progressHref = (id: number | string) =>
+  `${ROUTES.findJobs}/${id}/progress`;
 /** The chat of a booked job. */
 export const chatHref = (jobId: number | string) =>
   `${ROUTES.messages}/${jobId}`;
