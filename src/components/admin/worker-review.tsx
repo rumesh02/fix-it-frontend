@@ -11,13 +11,7 @@ import {
   FormAlert,
   TextArea,
 } from "@/components/forms/controls";
-import {
-  DOCUMENT_LABELS,
-  VERIFICATION_LABELS,
-  formatDate,
-  formatSize,
-  workFieldName,
-} from "@/components/profile/labels";
+import { formatSize, workFieldName } from "@/components/profile/labels";
 import {
   Avatar,
   CardSkeleton,
@@ -29,6 +23,8 @@ import {
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { districtName } from "@/i18n/places";
 import { ApiError } from "@/lib/api";
 import {
   decideVerification,
@@ -44,6 +40,8 @@ import type {
 export function WorkerReview() {
   const { id } = useParams<{ id: string }>();
   const { result, reload, set } = useApi(() => getWorkerForReview(id), !!id);
+  const { m, L, t, f } = useI18n();
+  const x = m.admin.worker;
 
   if (result.state === "loading") return <CardSkeleton className="h-[32rem]" />;
   if (result.state === "failed") {
@@ -54,9 +52,7 @@ export function WorkerReview() {
       return (
         <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-stone-200">
           <p className="text-stone-700">
-            {result.error.status === 404
-              ? "There is no such worker."
-              : "This page is for the FixIT team only."}
+            {result.error.status === 404 ? x.noSuch : m.admin.teamOnly}
           </p>
         </div>
       );
@@ -70,7 +66,7 @@ export function WorkerReview() {
     <div className="space-y-6">
       <ButtonLink href={ROUTES.adminVerifications} variant="outline">
         <ArrowLeft aria-hidden />
-        Back to the queue
+        {L((m) => m.admin.worker.back)}
       </ButtonLink>
 
       <div className="flex flex-col gap-5 rounded-3xl bg-white p-6 ring-1 ring-stone-200 sm:flex-row sm:items-center sm:p-8">
@@ -80,12 +76,13 @@ export function WorkerReview() {
             {w.name}
           </h1>
           <p className="mt-1 text-stone-600">
-            {isCompany ? "Company" : "Person"} · {w.email} · {w.phone}
+            {isCompany ? m.admin.queue.company : m.admin.queue.person} · {w.email} ·{" "}
+            {w.phone}
           </p>
           <p className="mt-1 text-sm text-stone-500">
-            Signed up {formatDate(w.registeredAt)}
-            {!w.profileComplete && " · work profile not completed yet"}
-            {!w.active && " · account suspended"}
+            {t((m) => m.admin.worker.signedUp, { date: f.date(w.registeredAt) })}
+            {!w.profileComplete && x.incomplete}
+            {!w.active && x.suspended}
           </p>
         </div>
         <StatusBadge status={w.verificationStatus} />
@@ -93,58 +90,77 @@ export function WorkerReview() {
 
       <div className="grid gap-6 lg:grid-cols-5">
         <div className="space-y-6 lg:col-span-3">
-          <SectionCard title="Identity">
+          <SectionCard title={x.identity}>
             <DetailList
               rows={
                 isCompany
                   ? [
-                      { label: "Company name", value: w.companyName },
-                      { label: "BR number", value: w.brNumber },
+                      { label: x.companyName, value: w.companyName },
+                      { label: x.brNumber, value: w.brNumber },
                     ]
                   : [
-                      { label: "Name", value: `${w.firstName} ${w.lastName}` },
-                      { label: "NIC number", value: w.nicNumber },
-                      { label: "Works as", value: w.employmentStatus },
-                      { label: "Employer", value: w.employerName },
-                      { label: "Designation", value: w.designation },
+                      { label: x.name, value: `${w.firstName} ${w.lastName}` },
+                      { label: x.nicNumber, value: w.nicNumber },
+                      {
+                        label: x.worksAs,
+                        value:
+                          w.employmentStatus &&
+                          (typeof (m.register.fields as Record<string, unknown>)[w.employmentStatus] ===
+                          "string"
+                            ? ((m.register.fields as Record<string, unknown>)[
+                                w.employmentStatus
+                              ] as string)
+                            : w.employmentStatus),
+                      },
+                      { label: x.employer, value: w.employerName },
+                      { label: x.designation, value: w.designation },
                     ]
               }
             />
           </SectionCard>
-          <SectionCard title="Documents">
+          <SectionCard title={x.documents}>
             <DocumentList workerId={w.id} documents={w.documents} />
           </SectionCard>
-          <SectionCard title="Work and area">
+          <SectionCard title={x.workArea}>
             <DetailList
               rows={[
-                { label: "Permanent address", value: w.permanentAddress },
-                { label: "Current address", value: w.currentAddress },
+                { label: x.permanentAddress, value: w.permanentAddress },
+                { label: x.currentAddress, value: w.currentAddress },
                 {
-                  label: "Work",
-                  value: w.workFields.map(workFieldName).join(", "),
+                  label: x.work,
+                  value: w.workFields.map((slug) => workFieldName(m, slug)).join(", "),
                 },
-                { label: "Other work", value: w.otherWork },
-                { label: "Experience", value: w.experience },
-                { label: "Districts", value: w.coverage.join(", ") },
+                { label: x.otherWork, value: w.otherWork },
+                {
+                  label: x.experience,
+                  value:
+                    w.experience &&
+                    ((m.register.experience as Record<string, string>)[w.experience] ??
+                      w.experience),
+                },
+                {
+                  label: x.districts,
+                  value: w.coverage.map((d) => districtName(m, d)).join(", "),
+                },
               ]}
             />
           </SectionCard>
         </div>
         <div className="space-y-6 lg:col-span-2">
           <DecisionForm worker={w} onDecided={set} />
-          <SectionCard title="History">
+          <SectionCard title={x.history}>
             {w.history.length === 0 ? (
-              <p className="text-stone-600">No decisions yet.</p>
+              <p className="text-stone-600">{x.noDecisions}</p>
             ) : (
               <ol className="space-y-4">
                 {w.history.map((h) => (
                   <li key={h.id} className="text-[15px]">
                     <p className="font-semibold text-stone-900">
-                      {VERIFICATION_LABELS[h.fromStatus]} →{" "}
-                      {VERIFICATION_LABELS[h.toStatus]}
+                      {m.labels.verification[h.fromStatus]} →{" "}
+                      {m.labels.verification[h.toStatus]}
                     </p>
                     <p className="text-sm text-stone-500">
-                      {h.adminName} · {formatDate(h.decidedAt)}
+                      {h.adminName} · {f.date(h.decidedAt)}
                     </p>
                     {h.note && <p className="mt-1 text-stone-700">{h.note}</p>}
                   </li>
@@ -170,6 +186,8 @@ function DocumentList({
   );
   const [busyId, setBusyId] = useState<number | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
+  const { m, L, t, f } = useI18n();
+  const x = m.admin.worker;
 
   // Forget the file when the viewer closes or the page is left.
   useEffect(
@@ -186,7 +204,7 @@ function DocumentList({
       const blob = await downloadWorkerDocument(workerId, doc.id);
       then(URL.createObjectURL(blob));
     } catch (error) {
-      setFailure(errorMessage(error, "We couldn't open this document."));
+      setFailure(errorMessage(error, x.openFailed));
     } finally {
       setBusyId(null);
     }
@@ -203,7 +221,7 @@ function DocumentList({
   }
 
   if (documents.length === 0)
-    return <p className="text-stone-600">No documents.</p>;
+    return <p className="text-stone-600">{x.noDocuments}</p>;
 
   return (
     <>
@@ -215,11 +233,11 @@ function DocumentList({
             </span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium text-stone-900">
-                {doc.filename ?? "Document"}
+                {doc.filename ?? m.quotes.document}
               </span>
               <span className="text-sm text-stone-500">
-                {DOCUMENT_LABELS[doc.type]} · {formatSize(doc.sizeBytes)} ·{" "}
-                {formatDate(doc.uploadedAt)}
+                {m.labels.document[doc.type]} · {formatSize(doc.sizeBytes, m)} ·{" "}
+                {f.date(doc.uploadedAt)}
               </span>
             </span>
             <span className="flex gap-2">
@@ -229,17 +247,19 @@ function DocumentList({
                 onClick={() => fetchDoc(doc, (url) => setOpen({ doc, url }))}
               >
                 {busyId === doc.id ? (
-                  <Busy>Opening…</Busy>
+                  <Busy>{L((m) => m.admin.worker.opening)}</Busy>
                 ) : (
                   <>
                     <Eye aria-hidden />
-                    View
+                    {L((m) => m.admin.worker.view)}
                   </>
                 )}
               </Button>
               <Button
                 variant="outline"
-                aria-label={`Download ${doc.filename ?? "document"}`}
+                aria-label={t((m) => m.admin.worker.download, {
+                  name: doc.filename ?? m.quotes.document,
+                })}
                 disabled={busyId !== null}
                 onClick={() => save(doc)}
               >
@@ -258,7 +278,7 @@ function DocumentList({
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={open.doc.filename ?? "Document"}
+          aria-label={open.doc.filename ?? m.quotes.document}
           className="fixed inset-0 z-50 flex flex-col bg-stone-950/90 p-4 sm:p-8"
           onKeyDown={(e) => e.key === "Escape" && setOpen(null)}
         >
@@ -270,14 +290,14 @@ function DocumentList({
               onClick={() => setOpen(null)}
             >
               <X aria-hidden />
-              Close
+              {L((m) => m.admin.worker.close)}
             </Button>
           </div>
           <div className="relative mt-4 flex-1">
             {open.doc.contentType === "application/pdf" ? (
               <iframe
                 src={open.url}
-                title={open.doc.filename ?? "Document"}
+                title={open.doc.filename ?? m.quotes.document}
                 className="size-full rounded-xl bg-white"
               />
             ) : (
@@ -309,32 +329,26 @@ function DecisionForm({
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const status = worker.verificationStatus;
+  const { m, L } = useI18n();
+  const x = m.admin.worker;
 
   if (status === "not_submitted") {
     return (
-      <SectionCard title="Decision">
-        <p className="text-stone-600">
-          This worker hasn&apos;t sent identity documents yet.
-        </p>
+      <SectionCard title={x.decision}>
+        <p className="text-stone-600">{x.noDocsYet}</p>
       </SectionCard>
     );
   }
 
-  const options: { value: VerificationDecision; label: string }[] = [
-    { value: "verified", label: "Verify" },
-    { value: "needs_more_info", label: "Ask for more" },
-    { value: "rejected", label: "Reject" },
-  ].filter((o) => o.value !== status) as {
-    value: VerificationDecision;
-    label: string;
-  }[];
+  const options = (
+    ["verified", "needs_more_info", "rejected"] as VerificationDecision[]
+  ).filter((value) => value !== status);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setFailure(null);
-    if (!decision) return setError("Choose a decision.");
-    if (decision !== "verified" && !note.trim())
-      return setError("Tell the worker why, or what you need from them.");
+    if (!decision) return setError(x.chooseDecision);
+    if (decision !== "verified" && !note.trim()) return setError(x.tellWhy);
     setError(null);
     setSaving(true);
     try {
@@ -342,42 +356,47 @@ function DecisionForm({
       setDecision("");
       setNote("");
     } catch (err) {
-      setFailure(
-        errorMessage(err, "We couldn't save the decision. Please try again."),
-      );
+      setFailure(errorMessage(err, x.saveFailed));
     } finally {
       setSaving(false);
     }
   }
 
   return (
-    <SectionCard title="Decision">
+    <SectionCard title={x.decision}>
       <form noValidate onSubmit={submit} className="space-y-5">
-        <Choices label="What do you decide?" error={error ?? undefined}>
+        <Choices
+          label={L((m) => m.admin.worker.what, undefined, "start")}
+          error={error ?? undefined}
+        >
           <div className="flex flex-wrap gap-2">
-            {options.map((o) => (
+            {options.map((value) => (
               <ChipToggle
-                key={o.value}
+                key={value}
                 type="radio"
                 name="decision"
-                label={o.label}
-                checked={decision === o.value}
-                onChange={() => setDecision(o.value)}
+                label={L((m) => m.admin.worker.options[value as keyof typeof m.admin.worker.options])}
+                checked={decision === value}
+                onChange={() => setDecision(value)}
               />
             ))}
           </div>
         </Choices>
         <TextArea
-          label="Message to the worker"
+          label={L((m) => m.admin.worker.message, undefined, "start")}
           optional={decision === "verified" || decision === ""}
-          hint="They see this on their profile. Required when rejecting or asking for more."
+          hint={x.messageHint}
           maxLength={1000}
           value={note}
           onChange={setNote}
         />
         {failure && <FormAlert>{failure}</FormAlert>}
         <Button type="submit" disabled={saving} className="w-full">
-          {saving ? <Busy>Saving…</Busy> : "Save decision"}
+          {saving ? (
+            <Busy>{L((m) => m.common.saving)}</Busy>
+          ) : (
+            L((m) => m.admin.worker.save)
+          )}
         </Button>
       </form>
     </SectionCard>

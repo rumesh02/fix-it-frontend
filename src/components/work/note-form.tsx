@@ -10,6 +10,7 @@ import {
 } from "@/components/forms/controls";
 import { Button } from "@/components/ui/button";
 import { errorMessage } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
 import { WORK_LIMITS, postNote, type NoteStep } from "@/services/work";
 import type { WorkView } from "@/types/work";
@@ -26,7 +27,7 @@ export function NoteForm({
   label,
   hint,
   minLength,
-  filesLabel = "Add photos",
+  filesLabel,
   submitLabel,
   icon,
   onDone,
@@ -34,11 +35,11 @@ export function NoteForm({
 }: {
   jobId: number;
   step: NoteStep;
-  label: string;
+  label: ReactNode;
   hint?: ReactNode;
   minLength?: number;
-  filesLabel?: string;
-  submitLabel: string;
+  filesLabel?: ReactNode;
+  submitLabel: ReactNode;
   icon: ReactNode;
   onDone: (view: WorkView) => void;
   onCancel?: () => void;
@@ -48,6 +49,8 @@ export function NoteForm({
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L, t } = useI18n();
+  const x = m.work.note;
 
   function pick(picked: File[]) {
     setProblem(null);
@@ -55,12 +58,12 @@ export function NoteForm({
       (f) => f.size > WORK_LIMITS.fileMb * 1024 * 1024,
     );
     if (tooBig) {
-      setProblem(`${tooBig.name} is over ${WORK_LIMITS.fileMb} MB.`);
+      setProblem(t((m) => m.work.note.tooBig, { name: tooBig.name, mb: WORK_LIMITS.fileMb }));
       return;
     }
     const next = [...files, ...picked];
     if (next.length > WORK_LIMITS.files) {
-      setProblem(`You can add up to ${WORK_LIMITS.files} files.`);
+      setProblem(t((m) => m.work.note.tooMany, { max: WORK_LIMITS.files }));
       return;
     }
     setFiles(next);
@@ -69,13 +72,11 @@ export function NoteForm({
   async function send() {
     const text = note.trim();
     if (minLength && text.length < minLength) {
-      setError(
-        text ? `Write at least ${minLength} characters.` : "This is required.",
-      );
+      setError(text ? t((m) => m.work.note.minChars, { min: minLength }) : x.required);
       return;
     }
     if (!minLength && !text && files.length === 0) {
-      setError("Write something or add a photo.");
+      setError(x.writeOrAdd);
       return;
     }
     setError(undefined);
@@ -95,9 +96,7 @@ export function NoteForm({
           fieldError.charAt(0).toUpperCase() + fieldError.slice(1) + ".",
         );
       } else {
-        setProblem(
-          errorMessage(e, "That didn't go through. Please try again."),
-        );
+        setProblem(errorMessage(e, x.failed));
       }
     } finally {
       setSaving(false);
@@ -130,7 +129,7 @@ export function NoteForm({
               <button
                 type="button"
                 onClick={() => setFiles(files.filter((_, j) => j !== i))}
-                aria-label={`Remove ${file.name}`}
+                aria-label={t((m) => m.common.removeFile, { name: file.name })}
                 className="grid size-7 place-items-center rounded-full hover:bg-stone-200"
               >
                 <X className="size-4" aria-hidden />
@@ -140,8 +139,7 @@ export function NoteForm({
         </ul>
       )}
       <p className="mt-3 text-sm text-stone-500">
-        Up to {WORK_LIMITS.files} photos or PDFs, {WORK_LIMITS.fileMb} MB each.
-        Only the two of you and the FixIT team can see them.
+        {t((m) => m.work.note.filesHint, { max: WORK_LIMITS.files, mb: WORK_LIMITS.fileMb })}
       </p>
       {problem && (
         <div className="mt-4">
@@ -156,11 +154,11 @@ export function NoteForm({
           onPick={pick}
         >
           <Paperclip aria-hidden />
-          {filesLabel}
+          {filesLabel ?? L((m) => m.work.note.addPhotos)}
         </FilePickerButton>
         <Button onClick={send} disabled={saving}>
           {saving ? (
-            <Busy>Sending…</Busy>
+            <Busy>{L((m) => m.work.note.sending)}</Busy>
           ) : (
             <>
               {icon}
@@ -170,7 +168,7 @@ export function NoteForm({
         </Button>
         {onCancel && (
           <Button variant="outline" onClick={onCancel} disabled={saving}>
-            Cancel
+            {L((m) => m.common.cancel)}
           </Button>
         )}
       </div>

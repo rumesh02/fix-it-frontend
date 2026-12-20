@@ -1,22 +1,24 @@
 import { PasswordInput } from "@/components/auth/password-input";
 import { Field } from "@/components/ui/form-field";
+import { useI18n } from "@/i18n/client";
 import { TextField, controlProps } from "./fields";
 import { PASSWORD_MIN, type RegisterForm } from "./form";
 
 /** First and last name, side by side. */
 export function NameFields({ form }: { form: RegisterForm }) {
+  const { L } = useI18n();
   return (
     <>
       <TextField
         form={form}
         name="firstName"
-        label="First name"
+        label={L((m) => m.register.fields.firstName, undefined, "start")}
         autoComplete="given-name"
       />
       <TextField
         form={form}
         name="lastName"
-        label="Last name"
+        label={L((m) => m.register.fields.lastName, undefined, "start")}
         autoComplete="family-name"
       />
     </>
@@ -31,13 +33,18 @@ export function AccountFields({
   form: RegisterForm;
   isCompany?: boolean;
 }) {
+  const { m, L, t } = useI18n();
   const password = controlProps(form, "password", true);
   return (
     <>
       <TextField
         form={form}
         name="phone"
-        label={isCompany ? "Phone number" : "Mobile number"}
+        label={L(
+          (m) => (isCompany ? m.register.fields.phone : m.register.fields.mobile),
+          undefined,
+          "start",
+        )}
         type="tel"
         inputMode="tel"
         autoComplete="tel"
@@ -46,17 +53,18 @@ export function AccountFields({
       <TextField
         form={form}
         name="email"
-        label="Email address"
+        label={L((m) => m.register.fields.email, undefined, "start")}
         type="email"
         inputMode="email"
         autoComplete="email"
-        placeholder="name@example.com"
+        placeholder={m.auth.emailPlaceholder}
       />
       <Field
-        label="Create a password"
+        label={L((m) => m.register.fields.password, undefined, "start")}
         htmlFor={password.id}
-        hint={`At least ${PASSWORD_MIN} characters. You'll use it with your email to log in.`}
+        hint={t((m) => m.register.fields.passwordHint, { min: PASSWORD_MIN })}
         hintId={password.hintId}
+        fitId="register.password"
         error={password.error}
         errorId={password.errorId}
         className="sm:col-span-2"

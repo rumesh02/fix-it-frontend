@@ -51,9 +51,17 @@ export function useApi<T>(load: () => Promise<T>, enabled = true) {
   return { result, reload, set };
 }
 
-/** The API's message for a failed request, or a general one. */
+/**
+ * The API's message for a failed request, or the general one given (already in the page's language).
+ * "Request failed with status …" is ours, not the API's: it is never shown.
+ */
 export function errorMessage(error: unknown, fallback: string) {
-  if (error instanceof ApiError && error.status < 500 && error.message) {
+  if (
+    error instanceof ApiError &&
+    error.status < 500 &&
+    error.message &&
+    !error.message.startsWith("Request failed with status")
+  ) {
     return error.message;
   }
   return fallback;

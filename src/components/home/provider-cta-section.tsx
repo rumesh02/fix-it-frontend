@@ -3,15 +3,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { ROUTES } from "@/constants/routes";
-
-const PERKS = [
-  "Find jobs near you",
-  "Quote on your own terms",
-  "Showcase your work",
-];
+import { getI18n } from "@/i18n/server";
 
 /** Call-to-action aimed at tradespeople who want to join as providers. */
-export function ProviderCtaSection() {
+export async function ProviderCtaSection() {
+  const { m, L } = await getI18n();
   return (
     <section aria-labelledby="provider-cta-heading" className="bg-white pt-16 sm:pt-20">
       <Container>
@@ -31,25 +27,25 @@ export function ProviderCtaSection() {
             <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto] lg:gap-12">
               <div className="max-w-2xl">
                 <p className="inline-flex items-center rounded-full bg-white/15 px-3.5 py-1.5 text-sm font-semibold ring-1 ring-white/25">
-                  For skilled professionals
+                  {L((m) => m.home.provider.badge, undefined, "start")}
                 </p>
                 <h2
                   id="provider-cta-heading"
+                  data-fit="provider.title"
                   className="mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl"
                 >
-                  Your skills. Your business. More possibilities.
+                  {m.home.provider.title}
                 </h2>
-                <p className="mt-4 text-lg leading-relaxed text-brand-50">
-                  Connect with customers, showcase your work and build a
-                  reputation that opens doors.
+                <p data-fit="provider.text" className="mt-4 text-lg leading-relaxed text-brand-50">
+                  {m.home.provider.text}
                 </p>
                 <ul className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-6">
-                  {PERKS.map((perk) => (
+                  {m.home.provider.perks.map((perk, index) => (
                     <li key={perk} className="flex items-center gap-2 font-medium">
                       <span className="grid size-6 place-items-center rounded-full bg-white/20">
                         <Check className="size-3.5" strokeWidth={3} aria-hidden />
                       </span>
-                      {perk}
+                      {L((m) => m.home.provider.perks[index], undefined, "start")}
                     </li>
                   ))}
                 </ul>
@@ -61,7 +57,7 @@ export function ProviderCtaSection() {
                 size="lg"
                 fullWidthOnMobile
               >
-                Become a Provider
+                {L((m) => m.footer.becomeProvider)}
                 <ArrowUpRight aria-hidden />
               </ButtonLink>
             </div>

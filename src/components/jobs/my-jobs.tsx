@@ -6,6 +6,7 @@ import { CardSkeleton, LoadFailed } from "@/components/profile/parts";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { listMyJobs } from "@/services/jobs";
 import type { JobSummary } from "@/types/job";
@@ -20,6 +21,7 @@ function JobList({ show }: { show: Show }) {
   const [page, setPage] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const { result, reload } = useApi(() => listMyJobs(show, 0, PAGE_SIZE));
+  const { m, L } = useI18n();
 
   if (result.state === "loading") {
     return (
@@ -37,18 +39,16 @@ function JobList({ show }: { show: Show }) {
     return show === "active" ? (
       <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
         <ClipboardList className="size-8 text-brand-500" aria-hidden />
-        <h2 className="mt-4 text-xl font-bold text-stone-900">No jobs yet</h2>
-        <p className="mt-2 max-w-sm text-stone-600">
-          Post a job and professionals near you will send their quotations.
-        </p>
+        <h2 className="mt-4 text-xl font-bold text-stone-900">{m.jobs.my.emptyTitle}</h2>
+        <p className="mt-2 max-w-sm text-stone-600">{m.jobs.my.emptyText}</p>
         <ButtonLink href={ROUTES.postJob} className="mt-6">
           <Plus aria-hidden />
-          Post a job
+          {L((m) => m.jobs.my.post)}
         </ButtonLink>
       </div>
     ) : (
       <p className="rounded-3xl bg-white p-8 text-center text-stone-600 ring-1 ring-stone-200">
-        Completed and cancelled jobs will show here.
+        {m.jobs.my.pastEmpty}
       </p>
     );
   }
@@ -75,7 +75,7 @@ function JobList({ show }: { show: Show }) {
       {hasMore && (
         <div className="mt-6 text-center">
           <Button variant="outline" onClick={loadMore} disabled={loadingMore}>
-            {loadingMore ? "Loading…" : "Show more"}
+            {L((m) => (loadingMore ? m.common.loading : m.common.showMore))}
           </Button>
         </div>
       )}
@@ -85,31 +85,30 @@ function JobList({ show }: { show: Show }) {
 
 function MyJobsView() {
   const [show, setShow] = useState<Show>("active");
+  const { m, L } = useI18n();
   return (
     <JobsFrame>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-            My jobs
+            {m.jobs.my.title}
           </h1>
-          <p className="mt-2 text-lg text-stone-600">
-            The jobs you&apos;ve posted.
-          </p>
+          <p className="mt-2 text-lg text-stone-600">{m.jobs.my.intro}</p>
         </div>
         <ButtonLink href={ROUTES.postJob}>
           <Plus aria-hidden />
-          Post a job
+          {L((m) => m.jobs.my.post)}
         </ButtonLink>
       </div>
       <div
         role="tablist"
-        aria-label="Which jobs"
+        aria-label={m.jobs.my.tabs}
         className="mt-8 mb-6 flex gap-2"
       >
         {(
           [
-            ["active", "Active"],
-            ["past", "Completed & cancelled"],
+            ["active", L((m) => m.jobs.my.active)],
+            ["past", L((m) => m.jobs.my.past)],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -135,23 +134,22 @@ function MyJobsView() {
 }
 
 export function MyJobs() {
+  const { m, L } = useI18n();
+  const g = m.jobs.gate;
   return (
     <RoleGate
       roles={["customer"]}
-      loggedOut={{
-        title: "Log in to see your jobs",
-        text: "Your jobs and the quotations for them are here once you log in.",
-      }}
+      loggedOut={{ title: g.myJobsTitle, text: g.myJobsText }}
       wrongRole={
         <Notice
-          title="This page is for customers"
+          title={g.customersOnly}
           actions={
             <ButtonLink href={ROUTES.findJobs} size="lg" fullWidthOnMobile>
-              Find jobs
+              {L((m) => m.jobs.gate.findJobs)}
             </ButtonLink>
           }
         >
-          Professionals find work on the Find Jobs page.
+          {g.customersOnlyText}
         </Notice>
       }
     >

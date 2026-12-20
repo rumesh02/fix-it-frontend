@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import {
   useId,
   useLayoutEffect,
@@ -9,6 +9,7 @@ import {
   useState,
   type ComponentType,
   type FormEvent,
+  type ReactNode,
   type Ref,
 } from "react";
 import {
@@ -29,7 +30,6 @@ import {
 import {
   EMPTY_VALUES,
   STEPS,
-  STEP_LABELS,
   toSignUpInput,
   validateStep,
   type Errors,
@@ -46,6 +46,7 @@ import {
 } from "@/components/auth/register/provider-steps";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { signUp } from "@/services/auth";
 import type { UserRole } from "@/types/auth";
@@ -54,107 +55,31 @@ import type { UserRole } from "@/types/auth";
 /* Content                                                            */
 /* ------------------------------------------------------------------ */
 
-const STEP_SCREENS: Record<
+/* Each screen's title and description are in m.register.screens[step]. */
+const STEP_FIELDS: Record<
   Exclude<Step, "role">,
-  {
-    title: string;
-    description: string;
-    Fields: ComponentType<{ form: RegisterForm }>;
-  }
+  ComponentType<{ form: RegisterForm }>
 > = {
-  customerDetails: {
-    title: "Tell us about yourself",
-    description: "Just a few details, then your location.",
-    Fields: CustomerDetailsStep,
-  },
-  customerLocation: {
-    title: "Where are you?",
-    description: "This helps us find professionals near you.",
-    Fields: CustomerLocationStep,
-  },
-  providerDetails: {
-    title: "Tell us about yourself",
-    description: "Let's start with the basics.",
-    Fields: ProviderDetailsStep,
-  },
-  providerLocation: {
-    title: "Where do you work?",
-    description: "We'll show you jobs in the districts you choose.",
-    Fields: ProviderLocationStep,
-  },
-  providerWork: {
-    title: "What work do you do?",
-    description: "This helps us show you the right jobs.",
-    Fields: ProviderWorkStep,
-  },
-  providerDocuments: {
-    title: "Add your documents",
-    description:
-      "We check every professional, so customers can hire you with confidence.",
-    Fields: ProviderDocumentsStep,
-  },
+  customerDetails: CustomerDetailsStep,
+  customerLocation: CustomerLocationStep,
+  providerDetails: ProviderDetailsStep,
+  providerLocation: ProviderLocationStep,
+  providerWork: ProviderWorkStep,
+  providerDocuments: ProviderDocumentsStep,
 };
 
-type RoleOption = {
-  role: UserRole;
-  icon: LucideIcon;
-  tag: string;
-  title: string;
-  description: string;
-  cta: string;
-};
-
-const ROLE_OPTIONS: RoleOption[] = [
-  {
-    role: "customer",
-    icon: House,
-    tag: "I'm a customer",
-    title: "I need a job done",
-    description: "Post a job and get quotes from trusted professionals.",
-    cta: "Continue as customer",
-  },
-  {
-    role: "provider",
-    icon: HardHat,
-    tag: "I'm a professional",
-    title: "I want to find work",
-    description: "Show your skills and get jobs from customers near you.",
-    cta: "Continue as professional",
-  },
+/* Each role card's texts are in m.register.roles[role]. */
+const ROLE_OPTIONS: { role: UserRole; icon: LucideIcon }[] = [
+  { role: "customer", icon: House },
+  { role: "provider", icon: HardHat },
 ];
 
-const ASIDES = {
-  start: {
-    image: "/images/hero.jpg",
-    eyebrow: "Free to join",
-    title: "One place for every fix, big or small.",
-    points: [
-      "For customers and professionals",
-      "Set up in a few minutes",
-      "Trusted, verified professionals",
-    ],
-  },
-  customer: {
-    image: "/images/service-plumbing.jpeg",
-    eyebrow: "For customers",
-    title: "Get it fixed, without the guesswork.",
-    points: [
-      "Explain what you need, in your own words",
-      "Compare quotations side by side",
-      "Choose the professional you trust",
-    ],
-  },
-  provider: {
-    image: "/images/service-carpentry.jpg",
-    eyebrow: "For professionals",
-    title: "More work, closer to home.",
-    points: [
-      "Find jobs near you",
-      "Quote on your own terms",
-      "Build a reputation with every job",
-    ],
-  },
-} satisfies Record<string, Parameters<typeof AuthAside>[0]>;
+/* The photo panel's texts are in m.register.asides[key]. */
+const ASIDE_IMAGES = {
+  start: "/images/hero.jpg",
+  customer: "/images/service-plumbing.jpeg",
+  provider: "/images/service-carpentry.jpg",
+};
 
 /* ------------------------------------------------------------------ */
 /* Wizard                                                             */
@@ -166,6 +91,7 @@ const ASIDES = {
  * steps, and the fields themselves live in ./register.
  */
 export function RegisterWizard() {
+  const { m, L, r } = useI18n();
   const id = useId();
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -234,7 +160,7 @@ export function RegisterWizard() {
     event.preventDefault();
     if (!role || step === "role") return;
 
-    const nextErrors = validateStep(step, values);
+    const nextErrors = validateStep(step, values, m);
     setErrors(nextErrors);
     const firstInvalid = Object.keys(nextErrors)[0];
     if (firstInvalid) {
@@ -260,11 +186,22 @@ export function RegisterWizard() {
     }
   }
 
-  const screen = step === "role" ? null : STEP_SCREENS[step];
-  const aside = ASIDES[role ?? "start"];
+  const asideKey = role ?? "start";
+  const aside = m.register.asides[asideKey];
+  const Fields = step === "role" ? null : STEP_FIELDS[step];
 
   return (
-    <AuthShell aside={<AuthAside {...aside} />}>
+    <AuthShell
+      aside={
+        <AuthAside
+          image={ASIDE_IMAGES[asideKey]}
+          fitId={`register.aside.${asideKey}`}
+          eyebrow={aside.eyebrow}
+          title={aside.title}
+          points={aside.points}
+        />
+      }
+    >
       <form
         ref={formRef}
         onSubmit={handleSubmit}
@@ -275,10 +212,11 @@ export function RegisterWizard() {
           <>
             <StepHeading
               ref={headingRef}
-              title="Join FixIT"
-              description="First, tell us how you'll use FixIT."
+              fitId="register.join"
+              title={m.register.joinTitle}
+              description={m.register.joinText}
             />
-            <div className="mt-8 grid gap-4 sm:grid-cols-2">
+            <div className="mt-8 grid auto-rows-fr gap-4 sm:grid-cols-2">
               {ROLE_OPTIONS.map((option) => (
                 <RoleCard
                   key={option.role}
@@ -292,19 +230,20 @@ export function RegisterWizard() {
           </>
         )}
 
-        {screen && (
+        {Fields && step !== "role" && (
           <>
             <StepProgress
               current={stepIndex}
               total={steps.length}
-              label={STEP_LABELS[step]}
+              label={L((m) => m.register.steps[step], undefined, "end")}
             />
             <StepHeading
               ref={headingRef}
-              title={screen.title}
-              description={screen.description}
+              fitId={`register.${step}`}
+              title={m.register.screens[step].title}
+              description={m.register.screens[step].description}
             />
-            <screen.Fields form={form} />
+            <Fields form={form} />
           </>
         )}
 
@@ -314,8 +253,7 @@ export function RegisterWizard() {
             className="mt-6 flex items-start gap-3 rounded-xl bg-red-50 p-4 text-[15px] text-red-800 ring-1 ring-red-200"
           >
             <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-            We couldn&apos;t create your account just now. Please check your
-            connection and try again.
+            {m.register.failed}
           </p>
         )}
 
@@ -330,7 +268,7 @@ export function RegisterWizard() {
                 onClick={() => goToStep(stepIndex - 1)}
               >
                 <ArrowLeft aria-hidden />
-                Back
+                {L((m) => m.common.back)}
               </Button>
               <Button type="submit" size="lg" fullWidthOnMobile disabled={sending}>
                 {sending ? (
@@ -339,32 +277,35 @@ export function RegisterWizard() {
                       className="motion-safe:animate-spin"
                       aria-hidden
                     />
-                    Creating your account…
+                    {L((m) => m.register.creating)}
                   </>
                 ) : isLastStep ? (
                   <>
-                    Create my account
+                    {L((m) => m.register.create)}
                     <Check aria-hidden />
                   </>
                 ) : (
                   <>
-                    Continue
+                    {L((m) => m.register.continue)}
                     <ArrowRight aria-hidden />
                   </>
                 )}
               </Button>
             </div>
             {isLastStep && (
-              <p className="mt-6 text-sm text-stone-500 sm:text-right">
-                By creating an account, you agree to our{" "}
-                <Link href={ROUTES.terms} className="underline hover:text-stone-800">
-                  Terms
-                </Link>{" "}
-                and{" "}
-                <Link href={ROUTES.privacy} className="underline hover:text-stone-800">
-                  Privacy Policy
-                </Link>
-                .
+              <p data-fit="register.agree" className="mt-6 text-sm text-stone-500 sm:text-right">
+                {r((m) => m.register.agree, {
+                  terms: (
+                    <Link href={ROUTES.terms} className="underline hover:text-stone-800">
+                      {m.register.terms}
+                    </Link>
+                  ),
+                  privacy: (
+                    <Link href={ROUTES.privacy} className="underline hover:text-stone-800">
+                      {m.register.privacy}
+                    </Link>
+                  ),
+                })}
               </p>
             )}
           </>
@@ -380,10 +321,12 @@ export function RegisterWizard() {
 
 function StepHeading({
   ref,
+  fitId,
   title,
   description,
 }: {
   ref: Ref<HTMLHeadingElement>;
+  fitId: string;
   title: string;
   description: string;
 }) {
@@ -392,11 +335,14 @@ function StepHeading({
       <h1
         ref={ref}
         tabIndex={-1}
+        data-fit={`${fitId}.title`}
         className="scroll-mt-28 text-3xl font-bold tracking-tight text-balance text-stone-900 outline-none sm:text-4xl"
       >
         {title}
       </h1>
-      <p className="mt-2 text-lg text-stone-600">{description}</p>
+      <p data-fit={`${fitId}.text`} className="mt-2 text-lg text-stone-600">
+        {description}
+      </p>
     </>
   );
 }
@@ -408,13 +354,14 @@ function StepProgress({
 }: {
   current: number;
   total: number;
-  label: string;
+  label: ReactNode;
 }) {
+  const { L } = useI18n();
   return (
     <div className="mb-8">
       <p className="flex items-center justify-between gap-4 text-sm">
         <span className="font-semibold text-brand-700">
-          Step {current + 1} of {total}
+          {L((m) => m.register.stepOf, { current: current + 1, total }, "start")}
         </span>
         <span className="text-stone-500">{label}</span>
       </p>
@@ -438,12 +385,14 @@ function RoleCard({
   selected,
   onChoose,
 }: {
-  option: RoleOption;
+  option: (typeof ROLE_OPTIONS)[number];
   selected: boolean;
   onChoose: () => void;
 }) {
-  const { icon: Icon, tag, title, description, cta } = option;
-  const dark = option.role === "provider";
+  const { m, L } = useI18n();
+  const { icon: Icon, role } = option;
+  const { title, description } = m.register.roles[role];
+  const dark = role === "provider";
 
   return (
     <button
@@ -486,12 +435,18 @@ function RoleCard({
           dark ? "text-brand-300" : "text-brand-700",
         )}
       >
-        {tag}
+        {L((m) => m.register.roles[role].tag, undefined, "start")}
       </span>
-      <span className="mt-1 text-xl font-bold tracking-tight sm:text-2xl">
+      <span
+        data-fit="register.role.title"
+        className="mt-1 self-stretch text-xl font-bold tracking-tight sm:text-2xl"
+      >
         {title}
       </span>
-      <span className={cn("mt-2", dark ? "text-white/75" : "text-stone-600")}>
+      <span
+        data-fit="register.role.text"
+        className={cn("mt-2 self-stretch", dark ? "text-white/75" : "text-stone-600")}
+      >
         {description}
       </span>
       <span
@@ -500,7 +455,7 @@ function RoleCard({
           dark ? "text-white" : "text-brand-700",
         )}
       >
-        {cta}
+        {L((m) => m.register.roles[role].cta, undefined, "start")}
         <ArrowRight
           className="size-5 transition-transform group-hover:translate-x-1"
           aria-hidden
@@ -511,15 +466,22 @@ function RoleCard({
 }
 
 function LoginPrompt() {
+  const { m, r } = useI18n();
   return (
-    <p className="mt-8 rounded-2xl bg-stone-50 p-4 text-center text-stone-600 ring-1 ring-stone-200">
-      Already have an account?{" "}
-      <Link
-        href={ROUTES.login}
-        className="rounded-sm font-semibold text-brand-700 hover:underline"
-      >
-        Log in
-      </Link>
+    <p
+      data-fit="register.haveAccount"
+      className="mt-8 rounded-2xl bg-stone-50 p-4 text-center text-stone-600 ring-1 ring-stone-200"
+    >
+      {r((m) => m.register.haveAccount, {
+        link: (
+          <Link
+            href={ROUTES.login}
+            className="rounded-sm font-semibold text-brand-700 hover:underline"
+          >
+            {m.nav.logIn}
+          </Link>
+        ),
+      })}
     </p>
   );
 }

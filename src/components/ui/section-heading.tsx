@@ -14,7 +14,10 @@ type SectionHeadingProps = {
   className?: string;
 };
 
-/** Eyebrow + h2 + intro text, used at the top of page sections. */
+/**
+ * Eyebrow + h2 + intro text, used at the top of page sections. With an id, the title and intro get
+ * data-fit ids, so they keep one height in both languages (see src/i18n/fit.css).
+ */
 export function SectionHeading({
   id,
   eyebrow,
@@ -27,7 +30,7 @@ export function SectionHeading({
   return (
     <div
       className={cn(
-        "max-w-2xl",
+        "w-full max-w-2xl",
         align === "center" && "mx-auto text-center",
         className,
       )}
@@ -35,6 +38,7 @@ export function SectionHeading({
       {eyebrow && <Eyebrow tone={tone}>{eyebrow}</Eyebrow>}
       <h2
         id={id}
+        data-fit={id && `${id}.title`}
         className={cn(
           "mt-4 text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl",
           tone === "dark" ? "text-white" : "text-stone-900",
@@ -44,6 +48,7 @@ export function SectionHeading({
       </h2>
       {description && (
         <p
+          data-fit={id && `${id}.desc`}
           className={cn(
             "mt-4 text-lg leading-relaxed",
             tone === "dark" ? "text-stone-300" : "text-stone-600",

@@ -1,7 +1,10 @@
+"use client";
+
 import { Reply } from "lucide-react";
-import { formatDate, workFieldName } from "@/components/profile/labels";
+import { workFieldName } from "@/components/profile/labels";
+import { useI18n } from "@/i18n/client";
 import type { ReviewItem } from "@/types/review";
-import { AREA_LABELS, Stars, formatStars } from "./stars";
+import { Stars, formatStars } from "./stars";
 
 /** One review: overall stars, the four areas, the comment and the worker's reply. */
 export function ReviewEntry({
@@ -13,6 +16,7 @@ export function ReviewEntry({
   workerName: string;
   showReviewer?: boolean;
 }) {
+  const { m, t, f } = useI18n();
   const areas = (
     ["quality", "professionalism", "communication", "punctuality"] as const
   ).map((area) => ({ area, stars: review.scores[area] }));
@@ -21,15 +25,15 @@ export function ReviewEntry({
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
         <Stars value={review.scores.overall} className="text-xl" />
         <span className="text-[15px] font-semibold text-stone-900">
-          {formatStars(review.scores.overall)} overall
+          {t((m) => m.reviews.overall, { value: formatStars(review.scores.overall) })}
         </span>
       </div>
       <p className="mt-1 text-sm text-stone-500">
         {[
           showReviewer && review.reviewer,
-          workFieldName(review.category),
-          formatDate(review.postedAt),
-          review.editedAt && "edited",
+          workFieldName(m, review.category),
+          f.date(review.postedAt),
+          review.editedAt && m.reviews.edited,
         ]
           .filter(Boolean)
           .join(" · ")}
@@ -42,7 +46,7 @@ export function ReviewEntry({
       <dl className="mt-4 grid gap-x-6 gap-y-2 sm:grid-cols-2">
         {areas.map(({ area, stars }) => (
           <div key={area} className="flex items-center justify-between gap-3">
-            <dt className="text-sm text-stone-600">{AREA_LABELS[area]}</dt>
+            <dt className="text-sm text-stone-600">{m.reviews.areas[area]}</dt>
             <dd>
               <Stars value={stars} className="text-sm" />
             </dd>
@@ -53,10 +57,10 @@ export function ReviewEntry({
         <div className="mt-4 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
           <p className="flex items-center gap-2 text-sm font-semibold text-stone-900">
             <Reply className="size-4 text-stone-500" aria-hidden />
-            Reply from {workerName}
+            {t((m) => m.reviews.replyFrom, { name: workerName })}
             {review.repliedAt && (
               <span className="font-normal text-stone-500">
-                · {formatDate(review.repliedAt)}
+                · {f.date(review.repliedAt)}
               </span>
             )}
           </p>

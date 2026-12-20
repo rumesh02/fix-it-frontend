@@ -6,23 +6,21 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { Reveal } from "@/components/ui/reveal";
 import { ServiceListingCard } from "@/components/services/service-listing-card";
 import { ROUTES } from "@/constants/routes";
-import type { ServiceCategory } from "@/types/service";
+import type { ServiceCategory } from "@/constants/services";
+import { useI18n } from "@/i18n/client";
+import type { Messages } from "@/i18n/messages";
 
-/** Shortcuts under the search box. Each should match at least one service. */
-const POPULAR_SEARCHES = [
-  "Leaking taps",
-  "AC service",
-  "Wiring",
-  "Deep cleaning",
-];
-
-function matches(service: ServiceCategory, query: string) {
-  const haystack = [
-    service.name,
-    service.description,
-    ...service.jobs,
-    ...(service.keywords ?? []),
-  ]
+/** Searches a service's name, description, jobs and keywords in both languages. */
+function matches(
+  service: ServiceCategory,
+  query: string,
+  catalogs: Messages["serviceCatalog"][],
+) {
+  const haystack = catalogs
+    .flatMap((catalog) => {
+      const text = catalog[service.slug];
+      return [text.name, text.description, ...text.jobs, ...text.keywords];
+    })
     .join(" ")
     .toLowerCase();
   // Every word typed must appear somewhere, so "ac repair" narrows results.
@@ -41,13 +39,15 @@ type ServiceExplorerProps = {
 
 /** Search box + filterable grid of service categories. */
 export function ServiceExplorer({ services, footer }: ServiceExplorerProps) {
+  const { m, all, t, p, L } = useI18n();
+  const catalogs = [all.en.serviceCatalog, all.si.serviceCatalog];
   const [query, setQuery] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
   const inputId = useId();
 
   const trimmed = query.trim();
   const results = trimmed
-    ? services.filter((s) => matches(s, trimmed))
+    ? services.filter((s) => matches(s, trimmed, catalogs))
     : services;
 
   const clear = () => {
@@ -60,7 +60,7 @@ export function ServiceExplorer({ services, footer }: ServiceExplorerProps) {
       {/* Search */}
       <Reveal delay={100} className="mt-10 max-w-2xl">
         <label htmlFor={inputId} className="sr-only">
-          Search services
+          {m.servicesPage.searchLabel}
         </label>
         <div className="relative">
           <Search
@@ -76,7 +76,7 @@ export function ServiceExplorer({ services, footer }: ServiceExplorerProps) {
             onKeyDown={(event) => {
               if (event.key === "Escape") setQuery("");
             }}
-            placeholder="What needs fixing?"
+            placeholder={m.servicesPage.placeholder}
             autoComplete="off"
             className="h-14 w-full rounded-full border border-stone-300 bg-white pr-14 pl-13 text-base text-stone-900 shadow-sm shadow-stone-900/5 transition-colors outline-none placeholder:text-stone-400 hover:border-stone-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 sm:h-16 sm:text-lg [&::-webkit-search-cancel-button]:hidden"
           />
@@ -84,7 +84,7 @@ export function ServiceExplorer({ services, footer }: ServiceExplorerProps) {
             <button
               type="button"
               onClick={clear}
-              aria-label="Clear search"
+              aria-label={m.servicesPage.clearSearch}
               className="absolute top-1/2 right-3 grid size-9 -translate-y-1/2 place-items-center rounded-full text-stone-500 transition-colors hover:bg-stone-100 hover:text-stone-900"
             >
               <X className="size-5" aria-hidden />
@@ -93,8 +93,10 @@ export function ServiceExplorer({ services, footer }: ServiceExplorerProps) {
         </div>
 
         <div className="mt-4 flex flex-wrap items-center gap-2 text-sm">
-          <span className="mr-1 font-medium text-stone-500">Popular:</span>
-          {POPULAR_SEARCHES.map((term) => {
+          <span className="mr-1 font-medium text-stone-500">
+            {L((m) => m.servicesPage.popular, undefined, "start")}
+          </span>
+          {m.servicesPage.popularSearches.map((term, index) => {
             const active = trimmed.toLowerCase() === term.toLowerCase();
             return (
               <button
@@ -108,7 +110,7 @@ export function ServiceExplorer({ services, footer }: ServiceExplorerProps) {
                     : "rounded-full bg-white px-3.5 py-1.5 font-medium text-stone-700 ring-1 ring-stone-200 transition-colors hover:text-brand-700 hover:ring-brand-300"
                 }
               >
-                {term}
+                {L((m) => m.servicesPage.popularSearches[index])}
               </button>
             );
           })}
@@ -118,11 +120,12 @@ export function ServiceExplorer({ services, footer }: ServiceExplorerProps) {
       {/* Result count, announced to screen readers as it changes */}
       <p
         aria-live="polite"
+        data-fit="explorer.count"
         className="mt-12 border-t border-stone-200 pt-6 text-sm font-medium text-stone-500"
       >
         {trimmed
-          ? `${results.length} ${results.length === 1 ? "service matches" : "services match"} “${trimmed}”`
-          : `${services.length} services`}
+          ? p((m) => m.servicesPage.matches, results.length, { query: trimmed })
+          : p((m) => m.servicesPage.total, services.length)}
       </p>
 
       {results.length > 0 ? (
@@ -148,19 +151,18 @@ export function ServiceExplorer({ services, footer }: ServiceExplorerProps) {
             <SearchX className="size-7" aria-hidden />
           </span>
           <h2 className="mt-5 text-xl font-semibold text-stone-900">
-            No service matches “{trimmed}”
+            {t((m) => m.servicesPage.noMatch, { query: trimmed })}
           </h2>
           <p className="mt-2 max-w-md leading-relaxed text-stone-600">
-            Describe the job in your own words and the right professionals can
-            still send you quotations.
+            {m.servicesPage.noMatchText}
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <ButtonLink href={ROUTES.postJob} size="lg">
-              Post a Job
+              {L((m) => m.nav.postJob)}
               <ArrowUpRight aria-hidden />
             </ButtonLink>
             <Button variant="outline" size="lg" onClick={clear}>
-              Clear search
+              {L((m) => m.servicesPage.clearSearch)}
             </Button>
           </div>
         </div>

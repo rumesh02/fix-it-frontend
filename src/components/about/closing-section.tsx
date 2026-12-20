@@ -4,9 +4,11 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { ROUTES } from "@/constants/routes";
+import { getI18n } from "@/i18n/server";
 
 /** Closing statement of the About page. */
-export function ClosingSection() {
+export async function ClosingSection() {
+  const { m, L } = await getI18n();
   return (
     <section
       aria-labelledby="closing-heading"
@@ -27,14 +29,17 @@ export function ClosingSection() {
 
             <h2
               id="closing-heading"
+              data-fit="about.closing.title"
               className="mx-auto max-w-3xl text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl"
             >
-              Built for Sri Lanka.{" "}
-              <span className="text-brand-200">Built around trust.</span>
+              {m.about.closing.title}{" "}
+              <span className="text-brand-200">{m.about.closing.titleAccent}</span>
             </h2>
-            <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-brand-50">
-              We&apos;d love to hear from you, whether you have a question, an
-              idea or a job that needs doing.
+            <p
+              data-fit="about.closing.text"
+              className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-brand-50"
+            >
+              {m.about.closing.text}
             </p>
             <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row sm:gap-6">
               <ButtonLink
@@ -43,13 +48,13 @@ export function ClosingSection() {
                 size="lg"
                 fullWidthOnMobile
               >
-                Get in touch
+                {L((m) => m.about.closing.contact)}
               </ButtonLink>
               <ArrowLink
                 href={ROUTES.howItWorks}
                 className="text-white hover:text-brand-100"
               >
-                See how it works
+                {L((m) => m.about.closing.how)}
               </ArrowLink>
             </div>
           </div>

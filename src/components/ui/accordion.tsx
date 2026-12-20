@@ -51,7 +51,9 @@ export function Accordion({
                 onClick={() => setOpenIndex(open ? null : index)}
                 className="flex min-h-16 w-full items-center justify-between gap-4 rounded-2xl px-5 py-4 text-left text-base font-semibold text-stone-900 sm:px-6 sm:text-lg"
               >
-                {item.question}
+                <span data-fit="faq.q" className="min-w-0 flex-1">
+                  {item.question}
+                </span>
                 <span
                   className={cn(
                     "grid size-8 shrink-0 place-items-center rounded-full transition duration-300",
@@ -75,7 +77,10 @@ export function Accordion({
               )}
             >
               <div className="overflow-hidden">
-                <p className="px-5 pb-5 leading-relaxed text-stone-600 sm:px-6 sm:pr-16">
+                <p
+                  data-fit="faq.a"
+                  className="px-5 pb-5 leading-relaxed text-stone-600 sm:px-6 sm:pr-16"
+                >
                   {item.answer}
                 </p>
               </div>

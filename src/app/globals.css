@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "../i18n/fit.css";
 
 /*
  * Brand palette: warm orange on white.
@@ -36,6 +37,41 @@
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-brand-500;
   }
+}
+
+/*
+ * Sinhala. The Sinhala font comes first; it only has Sinhala letters, so Latin letters and digits
+ * still use Plus Jakarta Sans and look the same in both languages.
+ * - Lines are roomier (about 1.65) so the vowel signs above and below letters (කි, කු, කෙ) have space.
+ *   Explicit leading-* classes still win; headings get a little less.
+ * - No letter-spacing: tightened Sinhala looks cramped. Text marked lang="en" (the logo) keeps its own.
+ * - The Sinhala face is drawn at 90% (size-adjust in layout.tsx) so it looks the same size as English.
+ */
+@layer base {
+  html:lang(si) {
+    line-height: 1.65;
+    --tw-leading: 1.65;
+  }
+
+  :lang(si):is(h1, h2, h3) {
+    --tw-leading: 1.4;
+  }
+}
+
+:lang(si) {
+  font-family:
+    var(--font-sinhala), var(--font-jakarta), ui-sans-serif, system-ui,
+    sans-serif;
+}
+
+/*
+ * Sinhala text gets no tracking, on either language's page, so a StableLabel's hidden Sinhala half
+ * is as wide on an English page as on a Sinhala one. Elements holding English text (a StableLabel,
+ * or anything marked lang="en" such as the logo) keep their tracking for that English text.
+ * (:lang() goes by the nearest lang attribute, so the html element's own lang does not leak in.)
+ */
+:lang(si):not([data-sl], :has([lang="en"])) {
+  letter-spacing: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -7,13 +7,15 @@ import { Busy, FilePickerButton, FormAlert } from "@/components/forms/controls";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
+import { districtName, provinceName } from "@/i18n/places";
 import {
   getCustomerProfile,
   removeCustomerPhoto,
   setCustomerPhoto,
 } from "@/services/profile";
 import type { SessionUser } from "@/types/auth";
-import { formatDate } from "./labels";
 import {
   CardSkeleton,
   DetailList,
@@ -35,6 +37,8 @@ export function CustomerDashboard({
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const profile = result.state === "ready" ? result.data : null;
+  const { m, L, t, f } = useI18n();
+  const x = m.profile.customer;
 
   async function changePhoto(run: () => ReturnType<typeof getCustomerProfile>) {
     setPhotoBusy(true);
@@ -42,9 +46,7 @@ export function CustomerDashboard({
     try {
       set(await run());
     } catch (error) {
-      setPhotoError(
-        errorMessage(error, "We couldn't save your photo. Please try again."),
-      );
+      setPhotoError(errorMessage(error, m.profile.photoFailed));
     } finally {
       setPhotoBusy(false);
     }
@@ -53,7 +55,7 @@ export function CustomerDashboard({
   return (
     <div className="space-y-6">
       <ProfileHeader
-        roleLabel="Customer"
+        roleLabel={m.profile.roles.customer}
         name={profile?.name ?? user.name}
         email={user.email}
         phone={profile?.phone ?? user.phone}
@@ -65,34 +67,41 @@ export function CustomerDashboard({
       {result.state === "failed" && <LoadFailed onRetry={reload} />}
       {profile && (
         <SectionCard
-          title="Your details"
+          title={x.details}
           action={
             <ButtonLink href={ROUTES.profileEdit} variant="outline">
               <Pencil aria-hidden />
-              Edit details
+              {L((m) => m.profile.customer.editDetails)}
             </ButtonLink>
           }
         >
           <DetailList
             rows={[
               {
-                label: "Name",
-                value: `${profile.title} ${profile.firstName} ${profile.lastName}`,
+                label: x.name,
+                value: t((m) => m.profile.customer.fullName, {
+                  title: (m.register.titles as Record<string, string>)[profile.title] ?? profile.title,
+                  first: profile.firstName,
+                  last: profile.lastName,
+                }),
               },
-              { label: "Mobile number", value: profile.phone },
+              { label: x.mobile, value: profile.phone },
               {
-                label: "Location",
-                value: `${profile.district}, ${profile.province} Province`,
+                label: x.location,
+                value: t((m) => m.profile.customer.place, {
+                  district: districtName(m, profile.district),
+                  province: fmt(m.places.province, { name: provinceName(m, profile.province) }),
+                }),
               },
-              { label: "Landmark", value: profile.landmark },
-              { label: "Business", value: profile.businessName },
+              { label: x.landmark, value: profile.landmark },
+              { label: x.business, value: profile.businessName },
               {
-                label: "Other contact",
+                label: x.otherContact,
                 value: profile.otherContact
                   ? `${profile.otherContact.name} · ${profile.otherContact.phone}`
                   : null,
               },
-              { label: "Member since", value: formatDate(profile.memberSince) },
+              { label: x.memberSince, value: f.date(profile.memberSince) },
             ]}
           />
           <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-stone-100 pt-6">
@@ -102,11 +111,11 @@ export function CustomerDashboard({
               onPick={([file]) => changePhoto(() => setCustomerPhoto(file))}
             >
               {photoBusy ? (
-                <Busy>Saving…</Busy>
+                <Busy>{L((m) => m.common.saving)}</Busy>
               ) : (
                 <>
                   <Camera aria-hidden />
-                  {profile.photoUrl ? "Change photo" : "Add a photo"}
+                  {L((m) => (profile.photoUrl ? m.profile.changePhoto : m.profile.addPhoto))}
                 </>
               )}
             </FilePickerButton>
@@ -117,12 +126,10 @@ export function CustomerDashboard({
                 onClick={() => changePhoto(removeCustomerPhoto)}
               >
                 <Trash2 aria-hidden />
-                Remove photo
+                {L((m) => m.profile.removePhoto)}
               </Button>
             )}
-            <p className="text-sm text-stone-500">
-              JPG, PNG or WebP, up to 10 MB.
-            </p>
+            <p className="text-sm text-stone-500">{m.profile.photoTypes}</p>
           </div>
           {photoError && (
             <div className="mt-4">

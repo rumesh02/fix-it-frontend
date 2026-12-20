@@ -5,10 +5,11 @@ import { Busy, FormAlert } from "@/components/forms/controls";
 import { CardSkeleton, SectionCard } from "@/components/profile/parts";
 import { Button } from "@/components/ui/button";
 import { errorMessage, useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
 import { getWorkerReviews } from "@/services/reviews";
 import type { ReviewItem, ReviewSummary } from "@/types/review";
 import { ReviewEntry } from "./review-entry";
-import { AREA_LABELS, Stars, formatStars } from "./stars";
+import { Stars, formatStars } from "./stars";
 
 const PAGE_SIZE = 5;
 
@@ -21,20 +22,21 @@ export function WorkerReviews({
   workerName: string;
 }) {
   const { result } = useApi(() => getWorkerReviews(workerId, 0, PAGE_SIZE));
+  const { m, t } = useI18n();
   if (result.state === "loading") return <CardSkeleton className="h-56" />;
   if (result.state === "failed") {
     return (
-      <SectionCard title="Reviews">
-        <p className="text-stone-600">Reviews couldn&apos;t be loaded.</p>
+      <SectionCard title={m.reviews.title}>
+        <p className="text-stone-600">{m.reviews.loadFailed}</p>
       </SectionCard>
     );
   }
   const { summary, reviews } = result.data;
   return (
-    <SectionCard title="Reviews">
+    <SectionCard title={m.reviews.title}>
       {summary.count === 0 ? (
         <p className="text-stone-600">
-          No reviews yet. Customers rate {workerName} after each completed job.
+          {t((m) => m.reviews.noneFor, { name: workerName })}
         </p>
       ) : (
         <>
@@ -53,6 +55,7 @@ export function WorkerReviews({
 }
 
 function Summary({ summary }: { summary: ReviewSummary }) {
+  const { m, L, p, f } = useI18n();
   const areas = (
     ["quality", "professionalism", "communication", "punctuality"] as const
   ).map((area) => ({ area, value: summary.areas[area] }));
@@ -64,15 +67,15 @@ function Summary({ summary }: { summary: ReviewSummary }) {
         </p>
         <Stars value={summary.average} className="mt-2 text-xl" />
         <p className="mt-1 text-sm text-stone-600">
-          {summary.count} {summary.count === 1 ? "review" : "reviews"}
+          {p((m) => m.reviews.count, summary.count)}
         </p>
       </div>
       <div className="grid gap-6 sm:grid-cols-2">
-        <ul className="space-y-1.5" aria-label="Reviews by overall stars">
+        <ul className="space-y-1.5" aria-label={m.reviews.byStars}>
           {summary.stars.map(({ stars, count }) => (
             <li key={stars} className="flex items-center gap-3 text-sm">
               <span className="w-12 shrink-0 text-stone-600">
-                {stars} star{stars === 1 ? "" : "s"}
+                {L((m) => (stars === 1 ? m.reviews.starsRow.one : m.reviews.starsRow.other), { count: stars }, "start")}
               </span>
               <span
                 aria-hidden
@@ -84,7 +87,7 @@ function Summary({ summary }: { summary: ReviewSummary }) {
                 />
               </span>
               <span className="w-6 shrink-0 text-right text-stone-600">
-                {count}
+                {f.number(count)}
               </span>
             </li>
           ))}
@@ -92,7 +95,7 @@ function Summary({ summary }: { summary: ReviewSummary }) {
         <dl className="space-y-1.5 text-sm">
           {areas.map(({ area, value }) => (
             <div key={area} className="flex justify-between gap-3">
-              <dt className="text-stone-600">{AREA_LABELS[area]}</dt>
+              <dt className="text-stone-600">{m.reviews.areas[area]}</dt>
               <dd className="font-semibold text-stone-900">
                 {formatStars(value)}
               </dd>
@@ -120,6 +123,7 @@ function ReviewList({
   const [more, setMore] = useState(initialMore);
   const [loading, setLoading] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L } = useI18n();
 
   async function showMore() {
     setLoading(true);
@@ -134,7 +138,7 @@ function ReviewList({
       setPage(page + 1);
       setMore(!next.reviews.last);
     } catch (error) {
-      setProblem(errorMessage(error, "More reviews couldn't be loaded."));
+      setProblem(errorMessage(error, m.reviews.moreFailed));
     } finally {
       setLoading(false);
     }
@@ -161,7 +165,11 @@ function ReviewList({
           onClick={showMore}
           disabled={loading}
         >
-          {loading ? <Busy>Loading…</Busy> : "Show more reviews"}
+          {loading ? (
+            <Busy>{L((m) => m.common.loading)}</Busy>
+          ) : (
+            L((m) => m.reviews.showMore)
+          )}
         </Button>
       )}
     </>

@@ -1,68 +1,30 @@
-import { WORK_FIELDS } from "@/constants/work-fields";
-import type {
-  DocumentType,
-  VerificationStatus,
-  Weekday,
-  WorkType,
-} from "@/types/profile";
+import type { WorkFieldSlug } from "@/constants/work-fields";
+import { fmt } from "@/i18n/format";
+import type { Messages } from "@/i18n/messages";
+import type { Weekday } from "@/types/profile";
 
-export const WEEKDAYS: { value: Weekday; label: string; short: string }[] = [
-  { value: "monday", label: "Monday", short: "Mon" },
-  { value: "tuesday", label: "Tuesday", short: "Tue" },
-  { value: "wednesday", label: "Wednesday", short: "Wed" },
-  { value: "thursday", label: "Thursday", short: "Thu" },
-  { value: "friday", label: "Friday", short: "Fri" },
-  { value: "saturday", label: "Saturday", short: "Sat" },
-  { value: "sunday", label: "Sunday", short: "Sun" },
+/* Names for these values are in the dictionaries: m.labels.weekdays, weekdaysShort, workType,
+   verification and document; dates and times come from the page's formatters (f.date, f.timeOfDay). */
+
+export const WEEKDAYS: Weekday[] = [
+  "monday",
+  "tuesday",
+  "wednesday",
+  "thursday",
+  "friday",
+  "saturday",
+  "sunday",
 ];
 
-export const WORK_TYPE_LABELS: Record<WorkType, string> = {
-  full_time: "Full-time",
-  part_time: "Part-time",
-};
+/** "plumbing" → "Plumbing & sanitary works", in the page's language. */
+export const workFieldName = (m: Messages, slug: string | null | undefined) =>
+  slug && slug in m.workFields ? m.workFields[slug as WorkFieldSlug] : (slug ?? "");
 
-export const VERIFICATION_LABELS: Record<VerificationStatus, string> = {
-  not_submitted: "Documents needed",
-  pending: "Waiting for review",
-  verified: "Verified",
-  rejected: "Not approved",
-  needs_more_info: "More information needed",
-};
-
-export const DOCUMENT_LABELS: Record<DocumentType, string> = {
-  nic: "NIC copy",
-  qualification: "Qualification",
-  br: "Business registration",
-  company_profile: "Company document",
-  experience: "Proof of experience",
-};
-
-/** "plumbing" → "Plumbing & sanitary works". */
-export const workFieldName = (slug: string | null | undefined) =>
-  WORK_FIELDS.find((field) => field.slug === slug)?.name ?? slug ?? "";
-
-/** "08:00:00" → "8:00 AM". */
-export function formatTime(time: string) {
-  const [h, m] = time.split(":").map(Number);
-  const suffix = h < 12 ? "AM" : "PM";
-  const hour = h % 12 === 0 ? 12 : h % 12;
-  return `${hour}:${String(m).padStart(2, "0")} ${suffix}`;
-}
-
-/** "2026-12-24" → "24 Dec 2026". */
-export function formatDate(date: string) {
-  const d = new Date(date.length === 10 ? `${date}T00:00:00` : date);
-  return d.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
-export function formatSize(bytes: number) {
+/** 2048 → "2 KB", in the page's language. */
+export function formatSize(bytes: number, m: Messages) {
   return bytes < 1024 * 1024
-    ? `${Math.max(1, Math.round(bytes / 1024))} KB`
-    : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    ? fmt(m.files.kb, { size: Math.max(1, Math.round(bytes / 1024)) })
+    : fmt(m.files.mb, { size: (bytes / (1024 * 1024)).toFixed(1) });
 }
 
 export const initials = (name: string) =>

@@ -1,0 +1,19 @@
+import type { Metadata } from "next";
+import { getI18n } from "@/i18n/server";
+import { ProfileView } from "@/components/profile/profile-view";
+import { Container } from "@/components/ui/container";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { m } = await getI18n();
+  return { title: m.pageTitles.profile, robots: { index: false } };
+}
+
+export default function ProfilePage() {
+  return (
+    <section className="flex-1 bg-stone-50 py-10 sm:py-16">
+      <Container className="max-w-5xl">
+        <ProfileView />
+      </Container>
+    </section>
+  );
+}

@@ -11,6 +11,7 @@ import { SectionCard } from "@/components/profile/parts";
 import { ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
 import { listMyJobs, searchJobs } from "@/services/jobs";
 import { listMyQuotations } from "@/services/quotations";
 import { QuotationRow } from "@/components/quotations/my-quotations";
@@ -28,6 +29,7 @@ function Preview({
   showStatus?: boolean;
 }) {
   const { result } = useApi(load);
+  const { m } = useI18n();
   if (result.state === "loading") {
     return (
       <div
@@ -38,9 +40,7 @@ function Preview({
   }
   if (result.state === "failed") {
     return (
-      <p className="text-stone-600">
-        We couldn&apos;t load your jobs just now.
-      </p>
+      <p className="text-stone-600">{m.jobs.dashboard.jobsFailed}</p>
     );
   }
   if (result.data.content.length === 0)
@@ -56,25 +56,26 @@ function Preview({
 
 /** The customer's latest active jobs, on their dashboard. */
 export function CustomerJobsCard() {
+  const { m, L } = useI18n();
   return (
     <SectionCard
-      title="Your jobs"
+      title={m.jobs.dashboard.yourJobs}
       action={
         <div className="flex flex-wrap gap-2">
           <ButtonLink href={ROUTES.myJobs} variant="outline">
             <ClipboardList aria-hidden />
-            All my jobs
+            {L((m) => m.jobs.dashboard.allMyJobs)}
           </ButtonLink>
           <ButtonLink href={ROUTES.postJob}>
             <Plus aria-hidden />
-            Post a job
+            {L((m) => m.jobs.my.post)}
           </ButtonLink>
         </div>
       }
     >
       <Preview
         load={() => listMyJobs("active", 0, 3)}
-        empty="No active jobs. Post one and professionals near you will send quotations."
+        empty={m.jobs.dashboard.noActive}
         showStatus
       />
     </SectionCard>
@@ -83,13 +84,14 @@ export function CustomerJobsCard() {
 
 /** The newest open jobs in the worker's own work and districts, on their dashboard. */
 export function WorkerJobsCard() {
+  const { m, L } = useI18n();
   return (
     <SectionCard
-      title="New jobs for you"
+      title={m.jobs.dashboard.newJobs}
       action={
         <ButtonLink href={ROUTES.findJobs} variant="outline">
           <Search aria-hidden />
-          Find jobs
+          {L((m) => m.jobs.gate.findJobs)}
           <ArrowRight aria-hidden />
         </ButtonLink>
       }
@@ -98,7 +100,7 @@ export function WorkerJobsCard() {
         load={(): Promise<Page<JobSummary>> =>
           searchJobs({ forMe: true, size: 3 })
         }
-        empty="No open jobs in your types of work and districts right now. Try Find jobs to see them all."
+        empty={m.jobs.dashboard.noOpen}
       />
     </SectionCard>
   );
@@ -107,13 +109,14 @@ export function WorkerJobsCard() {
 /** The worker's quotations still waiting or chosen, on their dashboard. */
 export function WorkerQuotationsCard() {
   const { result } = useApi(() => listMyQuotations("active", 0, 3));
+  const { m, L } = useI18n();
   return (
     <SectionCard
-      title="Your quotations"
+      title={m.jobs.dashboard.yourQuotations}
       action={
         <ButtonLink href={ROUTES.myQuotations} variant="outline">
           <ListChecks aria-hidden />
-          All my quotations
+          {L((m) => m.jobs.dashboard.allQuotations)}
         </ButtonLink>
       }
     >
@@ -123,13 +126,9 @@ export function WorkerQuotationsCard() {
           className="h-24 rounded-2xl bg-stone-100 motion-safe:animate-pulse"
         />
       ) : result.state === "failed" ? (
-        <p className="text-stone-600">
-          We couldn&apos;t load your quotations just now.
-        </p>
+        <p className="text-stone-600">{m.jobs.dashboard.quotationsFailed}</p>
       ) : result.data.content.length === 0 ? (
-        <p className="text-stone-600">
-          No quotations waiting. Find a job below and send your price.
-        </p>
+        <p className="text-stone-600">{m.jobs.dashboard.noQuotations}</p>
       ) : (
         <ul className="space-y-3">
           {result.data.content.map((q) => (

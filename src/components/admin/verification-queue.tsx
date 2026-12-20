@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { useState } from "react";
 import { ChevronRight, Inbox } from "lucide-react";
 import { ChipToggle } from "@/components/forms/controls";
@@ -9,10 +9,10 @@ import {
   LoadFailed,
   StatusBadge,
 } from "@/components/profile/parts";
-import { VERIFICATION_LABELS, formatDate } from "@/components/profile/labels";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES, adminWorkerHref } from "@/constants/routes";
 import { useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
 import { listWorkersForReview } from "@/services/admin";
 import type { VerificationStatus } from "@/types/profile";
@@ -28,6 +28,8 @@ export function VerificationQueue() {
   const [status, setStatus] = useState<VerificationStatus>("pending");
   const [page, setPage] = useState(0);
   const { result, reload } = useApi(() => listWorkersForReview(status, page));
+  const { m, L, t, p, f } = useI18n();
+  const x = m.admin.queue;
 
   function choose(next: VerificationStatus) {
     setStatus(next);
@@ -39,27 +41,25 @@ export function VerificationQueue() {
     <div className="space-y-6">
       <div>
         <ButtonLink href={ROUTES.profile} variant="outline">
-          My profile
+          {L((m) => m.admin.myProfile)}
         </ButtonLink>
         <h1 className="mt-6 text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-          Worker verification
+          {x.title}
         </h1>
-        <p className="mt-2 text-lg text-stone-600">
-          Longest waiting first. Open a worker to check their documents.
-        </p>
+        <p className="mt-2 text-lg text-stone-600">{x.intro}</p>
       </div>
 
       <fieldset>
-        <legend className="sr-only">Show workers who are</legend>
+        <legend className="sr-only">{x.showLegend}</legend>
         <div className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => (
+          {FILTERS.map((value) => (
             <ChipToggle
-              key={f}
+              key={value}
               type="radio"
               name="status"
-              label={VERIFICATION_LABELS[f]}
-              checked={status === f}
-              onChange={() => choose(f)}
+              label={L((m) => m.labels.verification[value])}
+              checked={status === value}
+              onChange={() => choose(value)}
             />
           ))}
         </div>
@@ -70,9 +70,7 @@ export function VerificationQueue() {
         (result.error instanceof ApiError &&
         [401, 403].includes(result.error.status) ? (
           <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-stone-200">
-            <p className="text-stone-700">
-              This page is for the FixIT team only.
-            </p>
+            <p className="text-stone-700">{m.admin.teamOnly}</p>
           </div>
         ) : (
           <LoadFailed onRetry={reload} />
@@ -82,7 +80,7 @@ export function VerificationQueue() {
           <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
             <Inbox className="size-8 text-brand-500" aria-hidden />
             <p className="mt-4 text-lg font-semibold text-stone-900">
-              Nobody here
+              {x.nobody}
             </p>
           </div>
         ) : (
@@ -99,9 +97,9 @@ export function VerificationQueue() {
                         {w.name}
                       </span>
                       <span className="block truncate text-sm text-stone-500">
-                        {w.providerType === "company" ? "Company" : "Person"} ·{" "}
-                        {w.email} · {w.documentCount} documents · since{" "}
-                        {formatDate(w.statusSince)}
+                        {w.providerType === "company" ? x.company : x.person} ·{" "}
+                        {w.email} · {p((m) => m.admin.queue.documents, w.documentCount)} ·{" "}
+                        {t((m) => m.admin.queue.since, { date: f.date(w.statusSince) })}
                       </span>
                     </span>
                     <span className="hidden sm:block">
@@ -125,10 +123,13 @@ export function VerificationQueue() {
                     reload();
                   }}
                 >
-                  Previous
+                  {L((m) => m.common.previous)}
                 </Button>
                 <span className="text-sm text-stone-600">
-                  Page {result.data.page + 1} of {result.data.totalPages}
+                  {t((m) => m.common.pageOf, {
+                    page: result.data.page + 1,
+                    total: result.data.totalPages,
+                  })}
                 </span>
                 <Button
                   variant="outline"
@@ -138,7 +139,7 @@ export function VerificationQueue() {
                     reload();
                   }}
                 >
-                  Next
+                  {L((m) => m.common.next)}
                 </Button>
               </div>
             )}

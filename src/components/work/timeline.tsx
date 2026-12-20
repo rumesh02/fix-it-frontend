@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 import {
   CalendarClock,
@@ -13,8 +15,12 @@ import {
   ShieldAlert,
   type LucideIcon,
 } from "lucide-react";
-import { formatSize, formatTime } from "@/components/profile/labels";
+import { formatSize } from "@/components/profile/labels";
 import { dayLabel, clockTime } from "@/components/notifications/time";
+import { useI18n } from "@/i18n/client";
+import type { I18n } from "@/i18n/core";
+import { fmt, type Formatters } from "@/i18n/format";
+import type { Messages } from "@/i18n/messages";
 import { cn } from "@/lib/cn";
 import type { JobAttachment } from "@/types/job";
 import type { ActivityType, DisputeOutcome, TimelineEntry } from "@/types/work";
@@ -34,59 +40,34 @@ const ICONS: Record<ActivityType, LucideIcon> = {
   dispute_decided: Gavel,
 };
 
-export const OUTCOME_LABELS: Record<DisputeOutcome, string> = {
-  complete: "The job is complete",
-  revise: "Sent back for more work",
-  cancel: "The job is cancelled",
-};
+/** "The job is complete" / "වැඩය නිම කර ඇත": how an admin settled a dispute. */
+export const outcomeLabel = (m: Messages, outcome: DisputeOutcome) =>
+  m.work.outcomes[outcome];
 
 /** "Thu 21 Dec at 9:00 AM". */
-export function formatVisit(date: string, time: string) {
-  const day = new Date(`${date}T00:00:00`).toLocaleDateString("en-GB", {
-    weekday: "short",
-    day: "numeric",
-    month: "short",
-  });
-  return `${day} at ${formatTime(time)}`;
+export function formatVisit(
+  date: string,
+  time: string,
+  { m, f }: { m: Messages; f: Formatters },
+) {
+  return fmt(m.work.visitAt, { day: f.weekdayDate(date), time: f.timeOfDay(time) });
 }
 
 /** What one timeline entry says happened. */
-function headline(e: TimelineEntry) {
+function headline(e: TimelineEntry, { m, f, t }: Pick<I18n, "m" | "f" | "t">) {
   const who = e.actor.name;
   const visit =
-    e.visitDate && e.visitTime ? formatVisit(e.visitDate, e.visitTime) : "";
-  switch (e.type) {
-    case "booked":
-      return "Booked: both sides confirmed";
-    case "visit_scheduled":
-      return `${who} set the visit for ${visit}`;
-    case "visit_rescheduled":
-      return `${who} changed the visit to ${visit}`;
-    case "work_started":
-      return e.note ? `${who} started on the changes` : `${who} started work`;
-    case "update":
-      return `${who} posted an update`;
-    case "work_submitted":
-      return `${who} submitted the finished work`;
-    case "revision_requested":
-      return `${who} asked for changes`;
-    case "work_approved":
-      return `${who} approved the work`;
-    case "marked_complete":
-      return `${who} marked the job complete`;
-    case "dispute_opened":
-      return `${who} opened a dispute`;
-    case "dispute_statement":
-      return `${who} added to the dispute`;
-    case "dispute_decided":
-      return `${who} settled the dispute`;
-  }
+    e.visitDate && e.visitTime ? formatVisit(e.visitDate, e.visitTime, { m, f }) : "";
+  const type = e.type === "work_started" && e.note ? "work_restarted" : e.type;
+  return t((m) => m.work.timeline[type], { who, visit });
 }
 
 /** Everything that happened on the job since it was booked, oldest first. */
 export function Timeline({ entries }: { entries: TimelineEntry[] }) {
+  const i18n = useI18n();
+  const { m, f } = i18n;
   if (entries.length === 0) {
-    return <p className="text-[15px] text-stone-600">Nothing yet.</p>;
+    return <p className="text-[15px] text-stone-600">{m.work.timeline.empty}</p>;
   }
   return (
     <ol className="relative space-y-6">
@@ -116,10 +97,13 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
               <Icon className="size-5" aria-hidden />
             </span>
             <div className="min-w-0 flex-1 pt-1">
-              <p className="font-semibold text-stone-900">{headline(e)}</p>
+              <p className="font-semibold text-stone-900">{headline(e, i18n)}</p>
               <p className="text-sm text-stone-500">
                 <time dateTime={e.at}>
-                  {dayLabel(e.at)}, {clockTime(e.at)}
+                  {fmt(m.time.dayAtTime, {
+                    day: dayLabel(e.at, { m, f }),
+                    time: clockTime(e.at, { f }),
+                  })}
                 </time>
               </p>
               {note && (
@@ -145,6 +129,7 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
 
 /** Photos as thumbnails, PDFs as links. Links work for an hour; reloading the page renews them. */
 export function Attachments({ files }: { files: JobAttachment[] }) {
+  const { m } = useI18n();
   if (files.length === 0) return null;
   const photos = files.filter((a) => a.kind === "photo");
   const documents = files.filter((a) => a.kind !== "photo");
@@ -162,7 +147,7 @@ export function Attachments({ files }: { files: JobAttachment[] }) {
             >
               <Image
                 src={a.url}
-                alt={a.filename ?? "Photo"}
+                alt={a.filename ?? m.quotes.photo}
                 fill
                 unoptimized
                 className="object-cover"
@@ -180,9 +165,9 @@ export function Attachments({ files }: { files: JobAttachment[] }) {
           className="flex min-h-11 max-w-md items-center gap-2 rounded-xl bg-stone-100 px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-stone-200"
         >
           <FileText className="size-4 shrink-0" aria-hidden />
-          <span className="truncate">{a.filename ?? "Document"}</span>
+          <span className="truncate">{a.filename ?? m.quotes.document}</span>
           <span className="shrink-0 font-normal text-stone-500">
-            {formatSize(a.sizeBytes)}
+            {formatSize(a.sizeBytes, m)}
           </span>
         </a>
       ))}

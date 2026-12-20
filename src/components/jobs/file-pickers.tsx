@@ -5,6 +5,7 @@ import { useState } from "react";
 import { FileText, ImagePlus, Paperclip, X } from "lucide-react";
 import { FilePickerButton } from "@/components/forms/controls";
 import { formatSize } from "@/components/profile/labels";
+import { useI18n } from "@/i18n/client";
 
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
@@ -18,6 +19,7 @@ function PhotoPreview({
 }) {
   // Made once; released as soon as the picture has drawn (the same as the portfolio previews).
   const [url] = useState(() => URL.createObjectURL(file));
+  const { t } = useI18n();
   return (
     <li className="relative aspect-square overflow-hidden rounded-xl bg-stone-100 ring-1 ring-stone-200">
       <Image
@@ -31,7 +33,7 @@ function PhotoPreview({
       <button
         type="button"
         onClick={onRemove}
-        aria-label={`Remove ${file.name}`}
+        aria-label={t((m) => m.common.removeFile, { name: file.name })}
         className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full bg-stone-900/70 text-white hover:bg-stone-900"
       >
         <X className="size-4" aria-hidden />
@@ -63,6 +65,7 @@ export function PhotoPicker({
   limitMessage?: string;
 }) {
   const [problem, setProblem] = useState<string | null>(null);
+  const { L, t } = useI18n();
   const room = max - existing - files.length;
 
   function pick(picked: File[]) {
@@ -72,9 +75,9 @@ export function PhotoPicker({
     const taken = ok.slice(0, Math.max(0, room));
     setProblem(
       ok.length < picked.length
-        ? `Some files were left out: photos must be JPG, PNG or WebP, up to ${maxMb} MB each.`
+        ? t((m) => m.files.photosLeftOut, { mb: maxMb })
         : taken.length < ok.length
-          ? (limitMessage ?? `A job can have at most ${max} photos.`)
+          ? (limitMessage ?? t((m) => m.files.photosLimit, { max }))
           : null,
     );
     onChange([...files, ...taken]);
@@ -101,7 +104,7 @@ export function PhotoPicker({
           onPick={pick}
         >
           <ImagePlus aria-hidden />
-          {files.length + existing ? "Add more photos" : "Choose photos"}
+          {L((m) => (files.length + existing ? m.files.addMorePhotos : m.files.choosePhotos))}
         </FilePickerButton>
       )}
       {message && (
@@ -133,6 +136,7 @@ export function DocumentPicker({
   limitMessage?: string;
 }) {
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L, t } = useI18n();
   const room = max - existing - files.length;
 
   function pick(picked: File[]) {
@@ -145,9 +149,9 @@ export function DocumentPicker({
     const taken = ok.slice(0, Math.max(0, room));
     setProblem(
       ok.length < picked.length
-        ? `Some files were left out: documents must be PDFs of up to ${maxMb} MB.`
+        ? t((m) => m.files.docsLeftOut, { mb: maxMb })
         : taken.length < ok.length
-          ? (limitMessage ?? `A job can have at most ${max} documents.`)
+          ? (limitMessage ?? t((m) => m.files.docsLimit, { max }))
           : null,
     );
     onChange([...files, ...taken]);
@@ -171,12 +175,12 @@ export function DocumentPicker({
                 {file.name}
               </span>
               <span className="text-sm text-stone-500">
-                {formatSize(file.size)}
+                {formatSize(file.size, m)}
               </span>
               <button
                 type="button"
                 onClick={() => onChange(files.filter((_, j) => j !== i))}
-                aria-label={`Remove ${file.name}`}
+                aria-label={t((m) => m.common.removeFile, { name: file.name })}
                 className="grid size-9 place-items-center rounded-full text-stone-500 hover:bg-stone-200 hover:text-stone-900"
               >
                 <X className="size-4" aria-hidden />
@@ -188,7 +192,7 @@ export function DocumentPicker({
       {room > 0 && (
         <FilePickerButton accept="application/pdf,.pdf" multiple onPick={pick}>
           <Paperclip aria-hidden />
-          {files.length + existing ? "Add another PDF" : "Choose PDFs"}
+          {L((m) => (files.length + existing ? m.files.addPdf : m.files.choosePdfs))}
         </FilePickerButton>
       )}
       {message && (

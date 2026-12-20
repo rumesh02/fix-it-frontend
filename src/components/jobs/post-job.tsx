@@ -4,6 +4,7 @@ import { CardSkeleton } from "@/components/profile/parts";
 import { ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
 import { getCustomerProfile } from "@/services/profile";
 import { JobForm, emptyJobValues } from "./job-form";
 import { JobsFrame, Notice, RoleGate } from "./role-gate";
@@ -26,24 +27,22 @@ function CustomerJobForm() {
 }
 
 export function PostJob() {
+  const { m, L } = useI18n();
+  const g = m.jobs.gate;
   return (
     <RoleGate
       roles={["customer"]}
-      loggedOut={{
-        title: "Log in to post a job",
-        text: "Posting is free. Log in, or create a customer account in a minute.",
-      }}
+      loggedOut={{ title: g.postTitle, text: g.postText }}
       wrongRole={
         <Notice
-          title="Jobs are posted by customers"
+          title={g.postedByCustomers}
           actions={
             <ButtonLink href={ROUTES.findJobs} size="lg" fullWidthOnMobile>
-              Find jobs instead
+              {L((m) => m.jobs.gate.findInstead)}
             </ButtonLink>
           }
         >
-          You&apos;re logged in with a professional or admin account. To post a
-          job, log in with a customer account.
+          {g.postedByCustomersText}
         </Notice>
       }
     >

@@ -4,21 +4,12 @@ import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { ROUTES } from "@/constants/routes";
-
-const CUSTOMER_POINTS = [
-  "Explain what you need, in your own words",
-  "Compare private quotations side by side",
-  "Approve the work before you sign off",
-];
-
-const PROVIDER_POINTS = [
-  "Find jobs near you",
-  "Quote on your own terms",
-  "Build a reputation with every job",
-];
+import { getI18n } from "@/i18n/server";
 
 /** What FixIT offers each side of the marketplace. */
-export function AudiencesSection() {
+export async function AudiencesSection() {
+  const { m, L } = await getI18n();
+  const a = m.about.audiences;
   return (
     <section
       aria-labelledby="audiences-heading"
@@ -29,9 +20,9 @@ export function AudiencesSection() {
           <SectionHeading
             id="audiences-heading"
             align="center"
-            eyebrow="Built for both sides"
-            title="Fair for everyone involved."
-            description="Customers stay in control. Professionals get the opportunity to let their work speak for itself."
+            eyebrow={L((m) => m.about.audiences.eyebrow)}
+            title={a.title}
+            description={a.description}
           />
         </Reveal>
 
@@ -48,13 +39,16 @@ export function AudiencesSection() {
                 <House className="size-6" aria-hidden />
               </span>
               <p className="mt-6 text-sm font-semibold tracking-wide text-brand-700 uppercase">
-                For customers
+                {L((m) => m.about.audiences.customersTag, undefined, "start")}
               </p>
-              <h3 className="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl">
-                You stay in control.
+              <h3
+                data-fit="about.audience.title"
+                className="mt-2 text-2xl font-bold tracking-tight text-stone-900 sm:text-3xl"
+              >
+                {a.customersTitle}
               </h3>
               <ul className="mt-6 space-y-3">
-                {CUSTOMER_POINTS.map((point) => (
+                {a.customerPoints.map((point) => (
                   <li
                     key={point}
                     className="flex items-start gap-3 text-stone-700"
@@ -62,13 +56,15 @@ export function AudiencesSection() {
                     <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand-100 text-brand-700">
                       <Check className="size-3.5" strokeWidth={3} aria-hidden />
                     </span>
-                    {point}
+                    <span data-fit="about.audience.point" className="min-w-0 flex-1">
+                      {point}
+                    </span>
                   </li>
                 ))}
               </ul>
               <div className="mt-auto pt-8">
                 <ButtonLink href={ROUTES.postJob} size="lg" fullWidthOnMobile>
-                  Post a Job
+                  {L((m) => m.nav.postJob)}
                   <ArrowUpRight aria-hidden />
                 </ButtonLink>
               </div>
@@ -91,13 +87,16 @@ export function AudiencesSection() {
                 <HardHat className="size-6" aria-hidden />
               </span>
               <p className="mt-6 text-sm font-semibold tracking-wide text-brand-400 uppercase">
-                For professionals
+                {L((m) => m.about.audiences.providersTag, undefined, "start")}
               </p>
-              <h3 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
-                Let your work speak for itself.
+              <h3
+                data-fit="about.audience.title"
+                className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl"
+              >
+                {a.providersTitle}
               </h3>
               <ul className="mt-6 space-y-3">
-                {PROVIDER_POINTS.map((point) => (
+                {a.providerPoints.map((point) => (
                   <li
                     key={point}
                     className="flex items-start gap-3 text-stone-300"
@@ -105,7 +104,9 @@ export function AudiencesSection() {
                     <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-white/10 text-brand-400">
                       <Check className="size-3.5" strokeWidth={3} aria-hidden />
                     </span>
-                    {point}
+                    <span data-fit="about.audience.point" className="min-w-0 flex-1">
+                      {point}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -116,7 +117,7 @@ export function AudiencesSection() {
                   variant="outline-light"
                   fullWidthOnMobile
                 >
-                  Become a Provider
+                  {L((m) => m.footer.becomeProvider)}
                   <ArrowUpRight aria-hidden />
                 </ButtonLink>
               </div>

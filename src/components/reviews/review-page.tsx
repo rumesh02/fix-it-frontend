@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useState } from "react";
 import {
@@ -17,7 +17,6 @@ import {
 import { Busy, FormAlert, TextArea } from "@/components/forms/controls";
 import { JobStatusBadge } from "@/components/jobs/job-card";
 import { JobsFrame, Notice, RoleGate } from "@/components/jobs/role-gate";
-import { formatDate } from "@/components/profile/labels";
 import {
   Avatar,
   CardSkeleton,
@@ -34,6 +33,7 @@ import {
 } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
 import { useLiveEvent } from "@/hooks/use-live";
+import { useI18n } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
 import {
   REVIEW_LIMITS,
@@ -50,18 +50,16 @@ import {
   type ReviewState,
 } from "@/types/review";
 import { ReviewEntry } from "./review-entry";
-import { AREA_LABELS, StarInput } from "./stars";
+import { StarInput } from "./stars";
 
 /** /jobs/[id]/review: the customer marks a booked job complete and rates the worker; the worker can reply. */
 export function ReviewPage() {
   const { id } = useParams<{ id: string }>();
+  const { m } = useI18n();
   return (
     <RoleGate
       roles={["customer", "provider", "admin"]}
-      loggedOut={{
-        title: "Log in to see the review",
-        text: "Completing a job and rating the work are here once you log in.",
-      }}
+      loggedOut={{ title: m.reviews.page.loggedOutTitle, text: m.reviews.page.loggedOutText }}
       wrongRole={null}
     >
       {() => <ReviewLoader id={id} />}
@@ -71,6 +69,7 @@ export function ReviewPage() {
 
 function ReviewLoader({ id }: { id: string }) {
   const { result, reload, set } = useApi(() => getReviewState(id));
+  const { m, L } = useI18n();
   // The other side acted on this job (completed it, reviewed, replied): load again, quietly.
   useLiveEvent<{ notification: AppNotification }>(
     "notification",
@@ -98,15 +97,14 @@ function ReviewLoader({ id }: { id: string }) {
       <JobsFrame>
         {notFound ? (
           <Notice
-            title="There's no review here yet"
+            title={m.reviews.page.noneHere}
             actions={
               <ButtonLink href={jobHref(id)} size="lg" fullWidthOnMobile>
-                Go to the job
+                {L((m) => m.reviews.page.goToJob)}
               </ButtonLink>
             }
           >
-            A job can be reviewed once it&apos;s booked with a professional and
-            marked complete.
+            {m.reviews.page.noneHereText}
           </Notice>
         ) : (
           <LoadFailed onRetry={reload} />
@@ -125,45 +123,49 @@ function ReviewView({
   onChange: (view: ReviewState) => void;
 }) {
   const [editing, setEditing] = useState(false);
+  const { m, L, t, f } = useI18n();
+  const x = m.reviews.page;
   const worker = view.worker.name;
+  const customer = view.customerName;
   const completed = view.jobStatus === "completed";
 
   let heading: string;
   let intro: string;
   if (view.you === "customer") {
     if (view.canComplete) {
-      heading = "Is the work done?";
-      intro = `When ${worker} has finished, mark the job complete. Then you can rate their work.`;
+      heading = x.isDone;
+      intro = t((m) => m.reviews.page.isDoneText, { name: worker });
     } else if (view.canReview) {
-      heading = `Rate ${worker}'s work`;
-      intro = `Your review helps other customers choose with confidence. It appears on ${worker}'s profile, and they can reply.`;
+      heading = t((m) => m.reviews.page.rate, { name: worker });
+      intro = t((m) => m.reviews.page.rateText, { name: worker });
     } else if (view.review) {
-      heading = "Your review";
+      heading = x.yours;
       intro = view.canEdit
-        ? `Thanks for rating ${worker}. You can change your review until ${formatDate(view.editableUntil!)}.`
-        : `Thanks for rating ${worker}. Your review is on their profile.`;
+        ? t((m) => m.reviews.page.thanksEdit, {
+            name: worker,
+            date: f.date(view.editableUntil!),
+          })
+        : t((m) => m.reviews.page.thanks, { name: worker });
     } else {
-      heading = "Review";
-      intro = "This job can't be reviewed.";
+      heading = x.review;
+      intro = x.cantReview;
     }
   } else if (view.you === "worker") {
     if (view.review) {
-      heading = `${view.customerName} reviewed your work`;
-      intro = view.canReply
-        ? "It's on your public profile. You can post one public reply."
-        : "It's on your public profile.";
+      heading = t((m) => m.reviews.page.reviewedYou, { name: customer });
+      intro = view.canReply ? x.onProfileReply : x.onProfile;
     } else if (completed) {
-      heading = "Waiting for the review";
-      intro = `${view.customerName} marked the job complete. We'll let you know when they rate your work.`;
+      heading = x.waiting;
+      intro = t((m) => m.reviews.page.waitingText, { name: customer });
     } else {
-      heading = "Not finished yet";
-      intro = `Once you've done the work, ${view.customerName} marks the job complete and can rate it.`;
+      heading = x.notFinished;
+      intro = t((m) => m.reviews.page.notFinishedText, { name: customer });
     }
   } else {
-    heading = "Review";
+    heading = x.review;
     intro = view.review
-      ? `${view.customerName}'s review of ${worker}.`
-      : "No review yet.";
+      ? t((m) => m.reviews.page.adminText, { customer, worker })
+      : x.noneYet;
   }
 
   return (
@@ -173,7 +175,7 @@ function ReviewView({
         className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-stone-700 hover:text-stone-900"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        Back to the job
+        {L((m) => m.quoteForm.backToJob, undefined, "start")}
       </Link>
 
       <header className="mt-4 rounded-3xl bg-white p-6 ring-1 ring-stone-200 sm:p-8">
@@ -186,7 +188,7 @@ function ReviewView({
         {view.completedAt && (
           <p className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">
             <CheckCheck className="size-4" aria-hidden />
-            Completed {formatDate(view.completedAt)}
+            {t((m) => m.reviews.page.completed, { date: f.date(view.completedAt) })}
           </p>
         )}
       </header>
@@ -205,7 +207,7 @@ function ReviewView({
             />
           ) : view.review ? (
             <SectionCard
-              title={view.you === "customer" ? "What you wrote" : "The review"}
+              title={view.you === "customer" ? x.whatYouWrote : x.theReview}
             >
               <ReviewEntry review={view.review} workerName={worker} />
               {view.canEdit && (
@@ -215,16 +217,14 @@ function ReviewView({
                   onClick={() => setEditing(true)}
                 >
                   <Pencil aria-hidden />
-                  Change your review
+                  {L((m) => m.reviews.page.change)}
                 </Button>
               )}
             </SectionCard>
           ) : (
-            <SectionCard title="The review">
+            <SectionCard title={x.theReview}>
               <p className="text-[15px] text-stone-600">
-                {completed
-                  ? "No review yet."
-                  : "Reviews open once the job is marked complete."}
+                {completed ? x.noneYet : x.opensLater}
               </p>
             </SectionCard>
           )}
@@ -242,9 +242,10 @@ function ReviewView({
 
 function PeopleCard({ view }: { view: ReviewState }) {
   const w = view.worker;
+  const { m, L } = useI18n();
   return (
     <SectionCard
-      title={view.you === "worker" ? "Your customer" : "The professional"}
+      title={view.you === "worker" ? m.reviews.page.yourCustomer : m.reviews.page.theProfessional}
     >
       {view.you === "worker" ? (
         <p className="text-lg font-bold text-stone-900">{view.customerName}</p>
@@ -260,7 +261,7 @@ function PeopleCard({ view }: { view: ReviewState }) {
             {w.verified && (
               <p className="mt-0.5 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">
                 <BadgeCheck className="size-4" aria-hidden />
-                Verified
+                {L((m) => m.compare.card.verified)}
               </p>
             )}
           </div>
@@ -269,21 +270,23 @@ function PeopleCard({ view }: { view: ReviewState }) {
       <div className="mt-5 flex flex-col gap-3">
         {view.you !== "worker" && (
           <ButtonLink href={workerHref(w.id)} variant="outline">
-            {view.you === "customer" ? "See their profile" : "Their profile"}
+            {L((m) =>
+              view.you === "customer" ? m.reviews.page.seeProfile : m.reviews.page.theirProfile,
+            )}
           </ButtonLink>
         )}
         <ButtonLink href={progressHref(view.jobId)} variant="outline">
           <ClipboardList aria-hidden />
-          Job progress
+          {L((m) => m.quotes.panel.progress)}
         </ButtonLink>
         <ButtonLink href={confirmationHref(view.jobId)} variant="outline">
           <Handshake aria-hidden />
-          Booking and contacts
+          {L((m) => m.quotes.panel.booking)}
         </ButtonLink>
         {view.you !== "admin" && (
           <ButtonLink href={chatHref(view.jobId)} variant="outline">
             <MessagesSquare aria-hidden />
-            Messages
+            {L((m) => m.quotes.panel.messages)}
           </ButtonLink>
         )}
       </div>
@@ -302,6 +305,8 @@ function CompleteJob({
   const [asking, setAsking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L, t } = useI18n();
+  const x = m.reviews.complete;
 
   async function complete() {
     setSaving(true);
@@ -309,20 +314,17 @@ function CompleteJob({
     try {
       onChange(await completeJob(view.jobId));
     } catch (error) {
-      setProblem(
-        errorMessage(error, "We couldn't mark it complete. Please try again."),
-      );
+      setProblem(errorMessage(error, x.failed));
       setSaving(false);
     }
   }
 
   return (
-    <SectionCard title="Mark the job complete">
+    <SectionCard title={x.title}>
       {asking ? (
         <>
           <p className="text-[15px] text-stone-700">
-            Has {view.worker.name} finished the work to your satisfaction? This
-            can&apos;t be undone.
+            {t((m) => m.reviews.complete.ask, { name: view.worker.name })}
           </p>
           {problem && (
             <div className="mt-4">
@@ -332,11 +334,11 @@ function CompleteJob({
           <div className="mt-5 flex flex-col gap-3">
             <Button onClick={complete} disabled={saving}>
               {saving ? (
-                <Busy>Saving…</Busy>
+                <Busy>{L((m) => m.common.saving)}</Busy>
               ) : (
                 <>
                   <CheckCheck aria-hidden />
-                  Yes, it&apos;s done
+                  {L((m) => m.reviews.complete.yes)}
                 </>
               )}
             </Button>
@@ -345,19 +347,18 @@ function CompleteJob({
               onClick={() => setAsking(false)}
               disabled={saving}
             >
-              Not yet
+              {L((m) => m.reviews.complete.notYet)}
             </Button>
           </div>
         </>
       ) : (
         <>
           <p className="text-[15px] text-stone-700">
-            Once the work is finished, mark the job complete. We&apos;ll tell{" "}
-            {view.worker.name}, and you can rate their work.
+            {t((m) => m.reviews.complete.text, { name: view.worker.name })}
           </p>
           <Button className="mt-5 w-full" onClick={() => setAsking(true)}>
             <CheckCheck aria-hidden />
-            Mark as complete
+            {L((m) => m.reviews.complete.button)}
           </Button>
         </>
       )}
@@ -393,15 +394,17 @@ function ReviewForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L, t } = useI18n();
+  const x = m.reviews.form;
 
   async function submit() {
     const found: Record<string, string> = {};
     for (const area of REVIEW_AREAS) {
-      if (!scores[area]) found[area] = "Choose 1 to 5 stars.";
+      if (!scores[area]) found[area] = x.chooseStars;
     }
     setErrors(found);
     if (Object.keys(found).length) {
-      setProblem("Rate each of the five areas.");
+      setProblem(x.rateAll);
       return;
     }
     setSaving(true);
@@ -425,10 +428,7 @@ function ReviewForm({
         );
       } else {
         setProblem(
-          errorMessage(
-            error,
-            "We couldn't save your review. Please try again.",
-          ),
+          errorMessage(error, x.saveFailed),
         );
       }
       setSaving(false);
@@ -436,12 +436,12 @@ function ReviewForm({
   }
 
   return (
-    <SectionCard title={editing ? "Change your review" : "Your review"}>
+    <SectionCard title={editing ? m.reviews.page.change : m.reviews.page.yours}>
       <div className="grid gap-5 sm:grid-cols-2">
         {REVIEW_AREAS.map((area) => (
           <StarInput
             key={area}
-            label={AREA_LABELS[area]}
+            label={L((m) => m.reviews.areas[area], undefined, "start")}
             value={scores[area]}
             onChange={(stars) => {
               setScores((s) => ({ ...s, [area]: stars }));
@@ -452,8 +452,8 @@ function ReviewForm({
         ))}
       </div>
       <TextArea
-        label="Tell others about the work"
-        hint="What went well, and what could have been better"
+        label={L((m) => m.reviews.form.comment, undefined, "start")}
+        hint={x.commentHint}
         optional
         rows={5}
         maxLength={REVIEW_LIMITS.commentMax}
@@ -463,9 +463,10 @@ function ReviewForm({
         error={errors.comment}
       />
       <p className="mt-3 text-sm text-stone-500">
-        Shown on {view.worker.name}&apos;s profile with your first name and last
-        initial. You can change it for {REVIEW_LIMITS.editDays} days after
-        posting.
+        {t((m) => m.reviews.form.shown, {
+          name: view.worker.name,
+          days: REVIEW_LIMITS.editDays,
+        })}
       </p>
       {problem && (
         <div className="mt-4">
@@ -475,17 +476,17 @@ function ReviewForm({
       <div className="mt-5 flex flex-col gap-3 sm:flex-row">
         <Button onClick={submit} disabled={saving}>
           {saving ? (
-            <Busy>Saving…</Busy>
+            <Busy>{L((m) => m.common.saving)}</Busy>
           ) : (
             <>
               <Star aria-hidden />
-              {editing ? "Save changes" : "Post review"}
+              {L((m) => (editing ? m.common.saveChanges : m.reviews.form.post))}
             </>
           )}
         </Button>
         {onCancel && (
           <Button variant="outline" onClick={onCancel} disabled={saving}>
-            Cancel
+            {L((m) => m.common.cancel)}
           </Button>
         )}
       </div>
@@ -505,11 +506,13 @@ function ReplyForm({
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L } = useI18n();
+  const x = m.reviews.reply;
 
   async function send() {
     const text = reply.trim();
     if (text.length < REVIEW_LIMITS.replyMin) {
-      setError("Write a short reply first.");
+      setError(x.tooShort);
       return;
     }
     setError(undefined);
@@ -518,18 +521,16 @@ function ReplyForm({
     try {
       onChange(await replyToReview(view.jobId, text));
     } catch (e) {
-      setProblem(
-        errorMessage(e, "We couldn't post your reply. Please try again."),
-      );
+      setProblem(errorMessage(e, x.failed));
       setSaving(false);
     }
   }
 
   return (
-    <SectionCard title="Reply publicly">
+    <SectionCard title={x.title}>
       <TextArea
-        label="Your reply"
-        hint="Shown under the review on your profile. You can reply once."
+        label={L((m) => m.reviews.reply.label, undefined, "start")}
+        hint={x.hint}
         rows={4}
         maxLength={REVIEW_LIMITS.replyMax}
         value={reply}
@@ -543,11 +544,11 @@ function ReplyForm({
       )}
       <Button className="mt-5" onClick={send} disabled={saving}>
         {saving ? (
-          <Busy>Posting…</Busy>
+          <Busy>{L((m) => m.reviews.reply.posting)}</Busy>
         ) : (
           <>
             <Reply aria-hidden />
-            Post reply
+            {L((m) => m.reviews.reply.post)}
           </>
         )}
       </Button>

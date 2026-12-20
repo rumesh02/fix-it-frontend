@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useRef, useState, type FormEvent } from "react";
 import { ArrowLeft, ArrowRight, Check, Lock } from "lucide-react";
 import { AuthAside, AuthShell } from "@/components/auth/auth-shell";
@@ -20,6 +20,10 @@ import { ROUTES, jobHref } from "@/constants/routes";
 import { SERVICE_CATEGORIES } from "@/constants/services";
 import { WORK_FIELDS } from "@/constants/work-fields";
 import { errorMessage } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { fmt, type Formatters } from "@/i18n/format";
+import type { Messages } from "@/i18n/messages";
+import { districtName, provinceName } from "@/i18n/places";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { JOB_LIMITS, postJob, updateJob } from "@/services/jobs";
@@ -31,7 +35,6 @@ import type {
   ScheduleType,
 } from "@/types/job";
 import { DocumentPicker, PhotoPicker } from "./file-pickers";
-import { BUDGET_TYPE_LABELS, DURATION_LABELS } from "./labels";
 import { VoiceNoteInput } from "./voice-note";
 
 const TITLE_MIN = 10;
@@ -69,30 +72,18 @@ export type JobFormValues = {
 
 type Errors = Record<string, string>;
 
-const STEPS = [
-  {
-    label: "The job",
-    title: "What needs doing?",
-    description:
-      "A clear title and description help professionals quote accurately.",
-  },
-  {
-    label: "Where",
-    title: "Where is the job?",
-    description:
-      "Professionals see only the general area until you both confirm.",
-  },
-  {
-    label: "When",
-    title: "When should it happen?",
-    description: "Tell professionals when to start and what the job needs.",
-  },
-  {
-    label: "Budget & files",
-    title: "Budget and photos",
-    description: "Both are optional, but photos get you better quotations.",
-  },
-] as const;
+/** The form's screens; their texts are in m.jobs.form.steps, in this order. */
+const STEP_COUNT = 4;
+
+const DURATIONS: JobDuration[] = [
+  "few_hours",
+  "one_day",
+  "few_days",
+  "one_week",
+  "few_weeks",
+  "over_month",
+  "not_sure",
+];
 
 /** Which step each API field belongs to, so a server error opens the right step. */
 const FIELD_STEP: Record<string, number> = {
@@ -176,75 +167,78 @@ const rupees = (text: string) => {
   return /^\d+$/.test(digits) ? Number(digits) : NaN;
 };
 
+type Texts = { m: Messages; f: Formatters };
+
 function checkAmount(
   errors: Errors,
   field: string,
   text: string,
   required: boolean,
+  { m, f }: Texts,
 ) {
+  const e = m.jobs.form.errors;
   if (!text.trim()) {
-    if (required) errors[field] = "Enter an amount.";
+    if (required) errors[field] = e.amount;
     return;
   }
   const amount = rupees(text);
-  if (Number.isNaN(amount)) errors[field] = "Enter whole rupees, like 15000.";
+  if (Number.isNaN(amount)) errors[field] = e.wholeRupees;
   else if (amount < MIN_BUDGET)
-    errors[field] = `Enter at least LKR ${MIN_BUDGET}.`;
-  else if (amount > MAX_BUDGET) errors[field] = "That amount is too large.";
+    errors[field] = fmt(e.atLeast, { amount: f.lkr(MIN_BUDGET) });
+  else if (amount > MAX_BUDGET) errors[field] = e.tooLarge;
 }
 
 function validate(
   step: number,
   v: JobFormValues,
+  texts: Texts,
   originalDate?: string,
 ): Errors {
+  const e = texts.m.jobs.form.errors;
   const errors: Errors = {};
   if (step === 0) {
-    if (!v.category) errors.category = "Choose the type of work.";
+    if (!v.category) errors.category = e.category;
     const title = v.title.trim().length;
-    if (title < TITLE_MIN)
-      errors.title = `Write at least ${TITLE_MIN} characters.`;
-    if (title > TITLE_MAX)
-      errors.title = `Keep it under ${TITLE_MAX} characters.`;
+    if (title < TITLE_MIN) errors.title = fmt(e.min, { min: TITLE_MIN });
+    if (title > TITLE_MAX) errors.title = fmt(e.max, { max: TITLE_MAX });
     const description = v.description.trim().length;
     if (description < DESCRIPTION_MIN)
-      errors.description = `Write at least ${DESCRIPTION_MIN} characters.`;
+      errors.description = fmt(e.min, { min: DESCRIPTION_MIN });
     if (description > DESCRIPTION_MAX)
-      errors.description = `Keep it under ${DESCRIPTION_MAX} characters.`;
+      errors.description = fmt(e.max, { max: DESCRIPTION_MAX });
   }
   if (step === 1) {
-    if (!v.province) errors.province = "Choose a province.";
-    if (!v.district) errors.district = "Choose a district.";
-    if (!v.city.trim()) errors.city = "Enter the city or town.";
+    if (!v.province) errors.province = e.province;
+    if (!v.district) errors.district = e.district;
+    if (!v.city.trim()) errors.city = e.city;
   }
   if (step === 2) {
-    if (!v.preferredStartDate) errors.preferredStartDate = "Choose a date.";
+    if (!v.preferredStartDate) errors.preferredStartDate = e.date;
     else if (
       v.preferredStartDate < today() &&
       v.preferredStartDate !== originalDate
     )
-      errors.preferredStartDate = "Choose today or a later date.";
-    if (!v.scheduleType) errors.scheduleType = "Choose one.";
-    if (!v.expectedDuration)
-      errors.expectedDuration = "Choose how long it may take.";
+      errors.preferredStartDate = e.datePast;
+    if (!v.scheduleType) errors.scheduleType = e.chooseOne;
+    if (!v.expectedDuration) errors.expectedDuration = e.duration;
     const workers = Number(v.workersNeeded);
     if (!Number.isInteger(workers) || workers < 1 || workers > 20)
-      errors.workersNeeded = "Enter a number from 1 to 20.";
+      errors.workersNeeded = e.workers;
   }
   if (step === 3) {
     if (v.budgetType === "fixed")
-      checkAmount(errors, "budgetAmount", v.budgetAmount, true);
+      checkAmount(errors, "budgetAmount", v.budgetAmount, true, texts);
     if (v.budgetType === "negotiable")
-      checkAmount(errors, "budgetAmount", v.budgetAmount, false);
+      checkAmount(errors, "budgetAmount", v.budgetAmount, false, texts);
     if (v.budgetType === "range") {
-      checkAmount(errors, "budgetMin", v.budgetMin, true);
-      checkAmount(errors, "budgetMax", v.budgetMax, true);
+      checkAmount(errors, "budgetMin", v.budgetMin, true, texts);
+      checkAmount(errors, "budgetMax", v.budgetMax, true, texts);
       if (
         !errors.budgetMin &&
         !errors.budgetMax &&
         rupees(v.budgetMax) <= rupees(v.budgetMin)
       )
-        errors.budgetMax = "Must be more than the lowest amount.";
+        errors.budgetMax = e.maxBelowMin;
     }
   }
   return errors;
@@ -291,6 +285,8 @@ export function JobForm({
   job?: Job;
 }) {
   const router = useRouter();
+  const { m, L, f } = useI18n();
+  const x = m.jobs.form;
   const editing = !!job;
   const [values, setValues] = useState(initial);
   const [step, setStep] = useState(0);
@@ -309,8 +305,8 @@ export function JobForm({
       return rest;
     });
   };
-  const isLast = step === STEPS.length - 1;
-  const screen = STEPS[step];
+  const isLast = step === STEP_COUNT - 1;
+  const screen = x.steps[step];
 
   function goTo(next: number) {
     setStep(next);
@@ -326,7 +322,7 @@ export function JobForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const found = validate(step, values, job?.preferredStartDate);
+    const found = validate(step, values, { m, f }, job?.preferredStartDate);
     setErrors(found);
     setFailure(null);
     if (Object.keys(found).length) return;
@@ -354,16 +350,14 @@ export function JobForm({
       if (error instanceof ApiError && Object.keys(error.fieldErrors).length) {
         const fields = Object.keys(error.fieldErrors);
         setStep(
-          Math.min(...fields.map((f) => FIELD_STEP[f] ?? STEPS.length - 1)),
+          Math.min(...fields.map((name) => FIELD_STEP[name] ?? STEP_COUNT - 1)),
         );
         setErrors(fieldErrorsFromApi(error.fieldErrors));
       }
       setFailure(
         errorMessage(
           error,
-          editing
-            ? "We couldn't save your changes. Please try again."
-            : "We couldn't post your job. Please try again.",
+          editing ? x.saveFailed : x.postFailed,
         ),
       );
     }
@@ -374,13 +368,10 @@ export function JobForm({
       aside={
         <AuthAside
           image="/images/service-plumbing.jpeg"
-          eyebrow={editing ? "Edit your job" : "Post a job"}
-          title="Get quotations from trusted professionals."
-          points={[
-            "Free to post, no obligation",
-            "Compare private quotations side by side",
-            "Your address stays private until you confirm",
-          ]}
+          fitId="jobForm.aside"
+          eyebrow={editing ? x.asideEdit : x.asidePost}
+          title={x.asideTitle}
+          points={x.asidePoints}
         />
       }
     >
@@ -388,14 +379,16 @@ export function JobForm({
         <div className="mb-8">
           <p className="flex items-center justify-between gap-4 text-sm">
             <span className="font-semibold text-brand-700">
-              Step {step + 1} of {STEPS.length}
+              {L((m) => m.jobs.form.step, { number: step + 1, total: STEP_COUNT }, "start")}
             </span>
-            <span className="text-stone-500">{screen.label}</span>
+            <span className="text-stone-500">
+              {L((m) => m.jobs.form.steps[step].label, undefined, "end")}
+            </span>
           </p>
           <div aria-hidden className="mt-3 flex gap-2">
-            {STEPS.map((s, index) => (
+            {x.steps.map((s, index) => (
               <span
-                key={s.label}
+                key={index}
                 className={cn(
                   "h-2 flex-1 rounded-full transition-colors duration-500",
                   index <= step ? "bg-brand-600" : "bg-stone-200",
@@ -448,7 +441,7 @@ export function JobForm({
               fullWidthOnMobile
             >
               <ArrowLeft aria-hidden />
-              Cancel
+              {L((m) => m.common.cancel)}
             </ButtonLink>
           ) : (
             <Button
@@ -459,20 +452,22 @@ export function JobForm({
               onClick={() => goTo(step - 1)}
             >
               <ArrowLeft aria-hidden />
-              Back
+              {L((m) => m.common.back)}
             </Button>
           )}
           <Button type="submit" size="lg" fullWidthOnMobile disabled={saving}>
             {saving ? (
-              <Busy>{editing ? "Saving…" : "Posting…"}</Busy>
+              <Busy>
+                {L((m) => (editing ? m.common.saving : m.jobs.form.posting))}
+              </Busy>
             ) : isLast ? (
               <>
-                {editing ? "Save changes" : "Post my job"}
+                {L((m) => (editing ? m.common.saveChanges : m.jobs.form.postMyJob))}
                 <Check aria-hidden />
               </>
             ) : (
               <>
-                Continue
+                {L((m) => m.common.continue)}
                 <ArrowRight aria-hidden />
               </>
             )}
@@ -490,14 +485,16 @@ type StepProps = {
 };
 
 function JobStep({ values, errors, update }: StepProps) {
-  const suggestions =
-    SERVICE_CATEGORIES.find((c) => c.slug === values.category)?.jobs ?? [];
+  const { m, L, t, locale } = useI18n();
+  const x = m.jobs.form;
+  const service = SERVICE_CATEGORIES.find((c) => c.slug === values.category);
+  const suggestions = service ? m.serviceCatalog[service.slug].jobs : [];
   const length = values.description.trim().length;
   return (
     <>
-      <Choices label="Type of work" error={errors.category}>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {WORK_FIELDS.map(({ slug, name, icon: Icon }) => {
+      <Choices label={L((m) => m.jobs.form.typeOfWork, undefined, "start")} error={errors.category}>
+        <div className="grid auto-rows-fr gap-3 sm:grid-cols-2">
+          {WORK_FIELDS.map(({ slug, icon: Icon }) => {
             const checked = values.category === slug;
             return (
               <label key={slug} className="relative cursor-pointer">
@@ -525,8 +522,8 @@ function JobStep({ values, errors, update }: StepProps) {
                   >
                     <Icon className="size-5" aria-hidden />
                   </span>
-                  <span className="text-[15px] leading-snug font-semibold text-stone-900">
-                    {name}
+                  <span className="min-w-0 flex-1 text-[15px] leading-snug font-semibold text-stone-900">
+                    {L((m) => m.workFields[slug], undefined, "start")}
                   </span>
                 </span>
               </label>
@@ -537,12 +534,14 @@ function JobStep({ values, errors, update }: StepProps) {
       {values.category && (
         <div>
           <TextInput
-            label="What kind of job?"
+            label={L((m) => m.jobs.form.kind, undefined, "start")}
             optional
             placeholder={
               suggestions[0]
-                ? `Like ${suggestions[0].toLowerCase()}`
-                : "Like a repair or an installation"
+                ? t((m) => m.jobs.form.kindPlaceholder, {
+                    job: locale === "en" ? suggestions[0].toLowerCase() : suggestions[0],
+                  })
+                : x.kindPlaceholderAny
             }
             maxLength={100}
             value={values.subcategory}
@@ -553,7 +552,7 @@ function JobStep({ values, errors, update }: StepProps) {
             <div
               className="mt-3 flex flex-wrap gap-2"
               role="group"
-              aria-label="Common jobs"
+              aria-label={x.commonJobs}
             >
               {suggestions.map((s) => (
                 <ChipToggle
@@ -570,19 +569,19 @@ function JobStep({ values, errors, update }: StepProps) {
         </div>
       )}
       <TextInput
-        label="Job title"
-        placeholder="Like: Fix a leaking kitchen sink"
+        label={L((m) => m.jobs.form.title, undefined, "start")}
+        placeholder={x.titlePlaceholder}
         maxLength={TITLE_MAX}
         value={values.title}
         onChange={(title) => update({ title })}
         error={errors.title}
       />
       <TextArea
-        label="Describe the job"
+        label={L((m) => m.jobs.form.description, undefined, "start")}
         rows={7}
         maxLength={DESCRIPTION_MAX}
-        hint={`What's wrong or what you need, and anything a professional should know. At least ${DESCRIPTION_MIN} characters.`}
-        placeholder="The pipe under the kitchen sink leaks whenever the tap is on…"
+        hint={t((m) => m.jobs.form.descriptionHint, { min: DESCRIPTION_MIN })}
+        placeholder={x.descriptionPlaceholder}
         value={values.description}
         onChange={(description) => update({ description })}
         error={errors.description}
@@ -595,11 +594,13 @@ function JobStep({ values, errors, update }: StepProps) {
 }
 
 function WhereStep({ values, errors, update }: StepProps) {
+  const { m, L } = useI18n();
+  const x = m.jobs.form;
   return (
     <>
       <div className="grid gap-6 sm:grid-cols-2">
         <SelectInput
-          label="Province"
+          label={L((m) => m.jobs.form.province, undefined, "start")}
           value={values.province}
           onChange={(province) =>
             update({
@@ -609,51 +610,58 @@ function WhereStep({ values, errors, update }: StepProps) {
                 : "",
             })
           }
-          options={SRI_LANKA_PROVINCES.map((p) => p.name)}
+          options={SRI_LANKA_PROVINCES.map((p) => ({
+            value: p.name,
+            label: provinceName(m, p.name),
+          }))}
           error={errors.province}
         />
         <SelectInput
-          label="District"
+          label={L((m) => m.jobs.form.district, undefined, "start")}
           value={values.district}
           onChange={(district) => update({ district })}
-          options={districtsIn(values.province)}
-          placeholder={values.province ? "Choose…" : "Choose a province first"}
+          options={districtsIn(values.province).map((d) => ({
+            value: d,
+            label: districtName(m, d),
+          }))}
+          placeholder={values.province ? m.common.choose : x.provinceFirst}
           error={errors.district}
         />
       </div>
       <TextInput
-        label="City or town"
+        label={L((m) => m.jobs.form.city, undefined, "start")}
         autoComplete="address-level2"
-        placeholder="Like Peradeniya"
+        placeholder={x.cityPlaceholder}
         maxLength={100}
         value={values.city}
         onChange={(city) => update({ city })}
         error={errors.city}
       />
       <TextInput
-        label="Describe the area"
+        label={L((m) => m.jobs.form.area, undefined, "start")}
         optional
         maxLength={300}
-        hint="A landmark or neighbourhood, like 'near the university'. Not your house number or street."
+        hint={x.areaHint}
         value={values.areaDescription}
         onChange={(areaDescription) => update({ areaDescription })}
         error={errors.areaDescription}
       />
       <p className="flex gap-3 rounded-2xl bg-brand-50 p-4 text-[15px] text-brand-900">
         <Lock className="mt-0.5 size-5 shrink-0" aria-hidden />
-        Your exact address and phone number are shared only with the
-        professional you choose, after you both confirm the job.
+        <span className="min-w-0 flex-1">{x.private}</span>
       </p>
     </>
   );
 }
 
 function WhenStep({ values, errors, update }: StepProps) {
+  const { m, L } = useI18n();
+  const x = m.jobs.form;
   return (
     <>
       <div className="grid gap-6 sm:grid-cols-2">
         <TextInput
-          label="Preferred start date"
+          label={L((m) => m.jobs.form.startDate, undefined, "start")}
           type="date"
           min={today()}
           value={values.preferredStartDate}
@@ -661,7 +669,7 @@ function WhenStep({ values, errors, update }: StepProps) {
           error={errors.preferredStartDate}
         />
         <TextInput
-          label="Preferred time"
+          label={L((m) => m.jobs.form.startTime, undefined, "start")}
           optional
           type="time"
           value={values.preferredStartTime}
@@ -669,19 +677,15 @@ function WhenStep({ values, errors, update }: StepProps) {
           error={errors.preferredStartTime}
         />
       </div>
-      <Choices label="Is the date fixed?" error={errors.scheduleType}>
+      <Choices label={L((m) => m.jobs.form.dateFixed, undefined, "start")} error={errors.scheduleType}>
         <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ["flexible", "Flexible, a few days either way is fine"],
-              ["fixed", "Fixed, it must start that day"],
-            ] as const
-          ).map(([value, label]) => (
+          {(["flexible", "fixed"] as const).map((value) => (
             <ChipToggle
               key={value}
               type="radio"
               name="scheduleType"
-              label={label}
+              value={value}
+              label={L((m) => m.jobs.form[value])}
               checked={values.scheduleType === value}
               invalid={!!errors.scheduleType}
               onChange={() => update({ scheduleType: value })}
@@ -689,14 +693,15 @@ function WhenStep({ values, errors, update }: StepProps) {
           ))}
         </div>
       </Choices>
-      <Choices label="How long might it take?" error={errors.expectedDuration}>
+      <Choices label={L((m) => m.jobs.form.duration, undefined, "start")} error={errors.expectedDuration}>
         <div className="flex flex-wrap gap-2">
-          {(Object.keys(DURATION_LABELS) as JobDuration[]).map((value) => (
+          {DURATIONS.map((value) => (
             <ChipToggle
               key={value}
               type="radio"
               name="expectedDuration"
-              label={DURATION_LABELS[value]}
+              value={value}
+              label={L((m) => m.labels.duration[value])}
               checked={values.expectedDuration === value}
               invalid={!!errors.expectedDuration}
               onChange={() => update({ expectedDuration: value })}
@@ -705,7 +710,7 @@ function WhenStep({ values, errors, update }: StepProps) {
         </div>
       </Choices>
       <TextInput
-        label="How many workers are needed?"
+        label={L((m) => m.jobs.form.workers, undefined, "start")}
         type="number"
         inputMode="numeric"
         min={1}
@@ -716,29 +721,29 @@ function WhenStep({ values, errors, update }: StepProps) {
         error={errors.workersNeeded}
       />
       <TextInput
-        label="Skills needed"
+        label={L((m) => m.jobs.form.skills, undefined, "start")}
         optional
         maxLength={300}
-        placeholder="Like tiling, or a licensed electrician"
+        placeholder={x.skillsPlaceholder}
         value={values.requiredSkills}
         onChange={(requiredSkills) => update({ requiredSkills })}
         error={errors.requiredSkills}
       />
       <TextInput
-        label="Tools or materials"
+        label={L((m) => m.jobs.form.tools, undefined, "start")}
         optional
         maxLength={300}
-        placeholder="Like 'I have the tiles; bring your own tools'"
+        placeholder={x.toolsPlaceholder}
         value={values.toolsEquipment}
         onChange={(toolsEquipment) => update({ toolsEquipment })}
         error={errors.toolsEquipment}
       />
       <TextArea
-        label="Anything else?"
+        label={L((m) => m.jobs.form.extra, undefined, "start")}
         optional
         rows={3}
         maxLength={1000}
-        placeholder="Parking, pets, the best time to call…"
+        placeholder={x.extraPlaceholder}
         value={values.extraInstructions}
         onChange={(extraInstructions) => update({ extraInstructions })}
         error={errors.extraInstructions}
@@ -753,16 +758,18 @@ function BudgetStep({
   update,
   editing,
 }: StepProps & { editing: boolean }) {
+  const { m, L, t } = useI18n();
+  const x = m.jobs.form;
   const amountInput = (
     field: "budgetAmount" | "budgetMin" | "budgetMax",
-    label: string,
+    label: "amount" | "around" | "from" | "to",
     optional = false,
   ) => (
     <TextInput
-      label={label}
+      label={L((m) => m.jobs.form[label], undefined, "start")}
       optional={optional}
       inputMode="numeric"
-      placeholder="LKR"
+      placeholder={m.common.lkr}
       maxLength={12}
       value={values[field]}
       onChange={(value) => update({ [field]: value })}
@@ -772,9 +779,9 @@ function BudgetStep({
   return (
     <>
       <Choices
-        label="Your budget"
+        label={L((m) => m.jobs.form.budget, undefined, "start")}
         optional
-        hint="In Sri Lankan rupees. Professionals quote their own price either way."
+        hint={x.budgetHint}
       >
         <div className="flex flex-wrap gap-2">
           {(["not_specified", "fixed", "range", "negotiable"] as const).map(
@@ -783,7 +790,8 @@ function BudgetStep({
                 key={value}
                 type="radio"
                 name="budgetType"
-                label={BUDGET_TYPE_LABELS[value]}
+                value={value}
+                label={L((m) => m.labels.budgetType[value])}
                 checked={values.budgetType === value}
                 onChange={() => update({ budgetType: value })}
               />
@@ -792,26 +800,25 @@ function BudgetStep({
         </div>
       </Choices>
       {values.budgetType === "fixed" &&
-        amountInput("budgetAmount", "Amount (LKR)")}
+        amountInput("budgetAmount", "amount")}
       {values.budgetType === "negotiable" &&
-        amountInput("budgetAmount", "Around (LKR)", true)}
+        amountInput("budgetAmount", "around", true)}
       {values.budgetType === "range" && (
         <div className="grid gap-6 sm:grid-cols-2">
-          {amountInput("budgetMin", "From (LKR)")}
-          {amountInput("budgetMax", "To (LKR)")}
+          {amountInput("budgetMin", "from")}
+          {amountInput("budgetMax", "to")}
         </div>
       )}
       {editing ? (
         <p className="rounded-2xl bg-stone-100 p-4 text-[15px] text-stone-700">
-          You can add or remove photos, documents and the voice note on the
-          job&apos;s page.
+          {x.filesOnJobPage}
         </p>
       ) : (
         <>
           <Choices
-            label="Photos"
+            label={L((m) => m.jobs.form.photos, undefined, "start")}
             optional
-            hint={`Up to ${JOB_LIMITS.photos} photos of the problem or the space. JPG, PNG or WebP.`}
+            hint={t((m) => m.jobs.form.photosHint, { max: JOB_LIMITS.photos })}
           >
             <PhotoPicker
               files={values.photos}
@@ -822,9 +829,9 @@ function BudgetStep({
             />
           </Choices>
           <Choices
-            label="Documents"
+            label={L((m) => m.jobs.form.documents, undefined, "start")}
             optional
-            hint={`Plans, quotes or lists, up to ${JOB_LIMITS.documents} PDFs.`}
+            hint={t((m) => m.jobs.form.documentsHint, { max: JOB_LIMITS.documents })}
           >
             <DocumentPicker
               files={values.documents}
@@ -835,9 +842,9 @@ function BudgetStep({
             />
           </Choices>
           <Choices
-            label="Voice note"
+            label={L((m) => m.jobs.form.voiceNote, undefined, "start")}
             optional
-            hint="Easier to say than to type? Describe the job in your own words."
+            hint={x.voiceNoteHint}
           >
             <VoiceNoteInput
               value={values.voiceNote}
@@ -846,7 +853,7 @@ function BudgetStep({
             />
           </Choices>
           <p className="text-sm text-stone-500">
-            Only professionals who can see your job can open these files.
+            {x.filesPrivate}
           </p>
         </>
       )}

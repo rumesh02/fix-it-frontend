@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import { Download, FileText, X } from "lucide-react";
-import { formatDate, formatSize } from "@/components/profile/labels";
+import { formatSize } from "@/components/profile/labels";
 import { DetailList } from "@/components/profile/parts";
-import { formatLkr } from "@/components/jobs/labels";
+import { useI18n } from "@/i18n/client";
+import type { I18n } from "@/i18n/core";
 import { cn } from "@/lib/cn";
 import type { JobAttachment } from "@/types/job";
 import type {
@@ -13,62 +14,19 @@ import type {
   QuotationStatus,
 } from "@/types/quotation";
 
-const UNIT: Record<DurationUnit, [string, string]> = {
-  hours: ["hour", "hours"],
-  days: ["day", "days"],
-  weeks: ["week", "weeks"],
-};
+/** 3, "days" → "3 days" / "දින 3". Names of the units are in m.quotes.unitNames. */
+export const formatDuration = (value: number, unit: DurationUnit, p: I18n["p"]) =>
+  p((m) => m.quotes.units[unit], value);
 
-export const DURATION_UNIT_LABELS: Record<DurationUnit, string> = {
-  hours: "Hours",
-  days: "Days",
-  weeks: "Weeks",
-};
-
-/** 3, "days" → "3 days". */
-export const formatDuration = (value: number, unit: DurationUnit) =>
-  `${value} ${UNIT[unit][value === 1 ? 0 : 1]}`;
-
-/** How each status reads to the worker who sent it and to the customer who got it. */
-const STATUS: Record<
-  QuotationStatus,
-  { worker: string; customer: string; className: string }
-> = {
-  pending: {
-    worker: "Waiting for the customer",
-    customer: "New",
-    className: "bg-amber-50 text-amber-800 ring-amber-200",
-  },
-  selected: {
-    worker: "You were selected",
-    customer: "Selected",
-    className: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  },
-  accepted: {
-    worker: "The job is yours",
-    customer: "Booked",
-    className: "bg-emerald-50 text-emerald-800 ring-emerald-200",
-  },
-  declined: {
-    worker: "Not chosen",
-    customer: "Declined",
-    className: "bg-stone-100 text-stone-600 ring-stone-200",
-  },
-  worker_declined: {
-    worker: "You turned it down",
-    customer: "Turned down",
-    className: "bg-stone-100 text-stone-600 ring-stone-200",
-  },
-  withdrawn: {
-    worker: "Withdrawn",
-    customer: "Withdrawn",
-    className: "bg-stone-100 text-stone-600 ring-stone-200",
-  },
-  closed: {
-    worker: "Job closed",
-    customer: "Closed",
-    className: "bg-stone-100 text-stone-600 ring-stone-200",
-  },
+/** How each status looks; how it reads to each side is in m.quotes.status.worker / .customer. */
+const STATUS: Record<QuotationStatus, string> = {
+  pending: "bg-amber-50 text-amber-800 ring-amber-200",
+  selected: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  accepted: "bg-emerald-50 text-emerald-800 ring-emerald-200",
+  declined: "bg-stone-100 text-stone-600 ring-stone-200",
+  worker_declined: "bg-stone-100 text-stone-600 ring-stone-200",
+  withdrawn: "bg-stone-100 text-stone-600 ring-stone-200",
+  closed: "bg-stone-100 text-stone-600 ring-stone-200",
 };
 
 export function QuotationStatusBadge({
@@ -78,14 +36,15 @@ export function QuotationStatusBadge({
   status: QuotationStatus;
   viewer: "worker" | "customer";
 }) {
+  const { L } = useI18n();
   return (
     <span
       className={cn(
         "inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold ring-1",
-        STATUS[status].className,
+        STATUS[status],
       )}
     >
-      {STATUS[status][viewer]}
+      {L((m) => m.quotes.status[viewer][status])}
     </span>
   );
 }
@@ -104,24 +63,20 @@ export type Terms = Pick<
 
 /** Price, time, start date and the scope of a quotation. */
 export function QuotationTerms({ quotation }: { quotation: Terms }) {
+  const { m, p, f } = useI18n();
+  const x = m.quotes.terms;
   return (
     <DetailList
       rows={[
-        { label: "Price", value: formatLkr(quotation.price) },
+        { label: x.price, value: f.lkr(quotation.price) },
         {
-          label: "Time to finish",
-          value: formatDuration(
-            quotation.durationValue,
-            quotation.durationUnit,
-          ),
+          label: x.time,
+          value: formatDuration(quotation.durationValue, quotation.durationUnit, p),
         },
-        { label: "Can start", value: formatDate(quotation.proposedStartDate) },
-        { label: "Included", value: quotation.includedServices },
-        { label: "Not included", value: quotation.excludedServices },
-        {
-          label: "Needs from the customer",
-          value: quotation.additionalRequirements,
-        },
+        { label: x.canStart, value: f.date(quotation.proposedStartDate) },
+        { label: x.included, value: quotation.includedServices },
+        { label: x.notIncluded, value: quotation.excludedServices },
+        { label: x.needs, value: quotation.additionalRequirements },
       ]}
     />
   );
@@ -138,6 +93,7 @@ export function QuotationFiles({
   onRemove?: (attachment: JobAttachment) => void;
   removing?: number | null;
 }) {
+  const { m, t } = useI18n();
   if (attachments.length === 0) return null;
   const photos = attachments.filter((a) => a.kind === "photo");
   const documents = attachments.filter((a) => a.kind !== "photo");
@@ -147,7 +103,7 @@ export function QuotationFiles({
         type="button"
         onClick={() => onRemove(a)}
         disabled={removing === a.id}
-        aria-label={`Remove ${a.filename ?? a.kind}`}
+        aria-label={t((m) => m.common.removeFile, { name: a.filename ?? a.kind })}
         className={
           light
             ? "absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full bg-stone-900/70 text-white hover:bg-stone-900 disabled:opacity-50"
@@ -174,7 +130,7 @@ export function QuotationFiles({
               >
                 <Image
                   src={photo.url}
-                  alt={photo.filename ?? "Photo"}
+                  alt={photo.filename ?? m.quotes.photo}
                   fill
                   unoptimized
                   className="object-cover transition hover:scale-105"
@@ -200,10 +156,10 @@ export function QuotationFiles({
                 href={doc.url}
                 className="min-w-0 flex-1 truncate text-[15px] font-medium text-stone-900 hover:text-brand-700 hover:underline"
               >
-                {doc.filename ?? "Document"}
+                {doc.filename ?? m.quotes.document}
               </a>
               <span className="text-sm text-stone-500">
-                {formatSize(doc.sizeBytes)}
+                {formatSize(doc.sizeBytes, m)}
               </span>
               <Download className="size-4 text-stone-400" aria-hidden />
               {remove(doc, false)}

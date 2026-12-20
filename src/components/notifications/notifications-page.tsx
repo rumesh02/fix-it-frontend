@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { useState } from "react";
 import {
   BadgeCheck,
@@ -28,6 +28,7 @@ import { CardSkeleton, LoadFailed } from "@/components/profile/parts";
 import { Button } from "@/components/ui/button";
 import { errorMessage, useApi } from "@/hooks/use-api";
 import { useLiveEvent } from "@/hooks/use-live";
+import { useI18n } from "@/i18n/client";
 import { setCounts } from "@/lib/live";
 import { cn } from "@/lib/cn";
 import {
@@ -68,12 +69,13 @@ const ICONS: Record<AppNotification["type"], LucideIcon> = {
 
 /** /notifications: everything that happened on the user's jobs and quotations, newest first. */
 export function NotificationsPage() {
+  const { m } = useI18n();
   return (
     <RoleGate
       roles={["customer", "provider", "admin"]}
       loggedOut={{
-        title: "Log in to see your notifications",
-        text: "Updates on your jobs, quotations and messages are here once you log in.",
+        title: m.notifications.loggedOutTitle,
+        text: m.notifications.loggedOutText,
       }}
       wrongRole={null}
     >
@@ -120,6 +122,8 @@ function NotificationsView({
   const [loadingMore, setLoadingMore] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m: words, L } = useI18n();
+  const x = words.notifications;
 
   // A new notification (or a chat's, raised again) goes to the top.
   useLiveEvent<{ notification: AppNotification; counts: Counts }>(
@@ -146,7 +150,7 @@ function NotificationsView({
         ...next.content.filter((n) => !list.some((m) => m.id === n.id)),
       ]);
     } catch (error) {
-      setProblem(errorMessage(error, "We couldn't load more just now."));
+      setProblem(errorMessage(error, x.moreFailed));
     } finally {
       setLoadingMore(false);
     }
@@ -159,7 +163,7 @@ function NotificationsView({
       setCounts(await markAllNotificationsRead());
       setItems((list) => list.map((n) => ({ ...n, read: true })));
     } catch (error) {
-      setProblem(errorMessage(error, "That didn't work. Please try again."));
+      setProblem(errorMessage(error, words.compare.card.failed));
     } finally {
       setMarkingAll(false);
     }
@@ -180,20 +184,18 @@ function NotificationsView({
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-            Notifications
+            {x.title}
           </h1>
-          <p className="mt-2 text-lg text-stone-600">
-            What happened on your jobs, quotations and messages.
-          </p>
+          <p className="mt-2 text-lg text-stone-600">{x.intro}</p>
         </div>
         {unread && (
           <Button variant="outline" onClick={markAll} disabled={markingAll}>
             {markingAll ? (
-              <Busy>Marking…</Busy>
+              <Busy>{L((m) => m.notifications.marking)}</Busy>
             ) : (
               <>
                 <CheckCheck aria-hidden />
-                Mark all as read
+                {L((m) => m.notifications.markAll)}
               </>
             )}
           </Button>
@@ -209,10 +211,7 @@ function NotificationsView({
       {items.length === 0 ? (
         <div className="mt-8 rounded-3xl bg-white p-10 text-center ring-1 ring-stone-200">
           <Bell className="mx-auto size-8 text-stone-400" aria-hidden />
-          <p className="mt-3 text-stone-600">
-            Nothing yet. We&apos;ll let you know here when something happens on
-            your jobs.
-          </p>
+          <p className="mt-3 text-stone-600">{x.empty}</p>
         </div>
       ) : (
         <ul className="mt-8 grid gap-3">
@@ -225,7 +224,11 @@ function NotificationsView({
       {!page.last && items.length > 0 && (
         <div className="mt-6 text-center">
           <Button variant="outline" onClick={loadMore} disabled={loadingMore}>
-            {loadingMore ? <Busy>Loading…</Busy> : "Show older"}
+            {loadingMore ? (
+              <Busy>{L((m) => m.common.loading)}</Busy>
+            ) : (
+              L((m) => m.notifications.older)
+            )}
           </Button>
         </div>
       )}
@@ -241,6 +244,7 @@ function NotificationRow({
   onOpen: (notification: AppNotification) => void;
 }) {
   const Icon = ICONS[n.type] ?? Bell;
+  const { m, f } = useI18n();
   const content = (
     <>
       <span
@@ -266,13 +270,13 @@ function NotificationRow({
           </span>
         )}
         <span className="mt-1 block text-sm text-stone-500">
-          {timeAgo(n.notifiedAt)}
+          {timeAgo(n.notifiedAt, { m, f })}
         </span>
       </span>
       {!n.read && (
         <span
           className="mt-2 size-2.5 shrink-0 rounded-full bg-brand-600"
-          aria-label="Unread"
+          aria-label={m.notifications.unread}
         />
       )}
     </>

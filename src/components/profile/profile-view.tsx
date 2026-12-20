@@ -1,10 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { UserRound } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { useSession } from "@/hooks/use-session";
+import { useI18n } from "@/i18n/client";
 import { logOut } from "@/services/auth";
 import { AdminHome } from "./admin-home";
 import { CustomerDashboard } from "./customer-dashboard";
@@ -14,6 +15,7 @@ import { WorkerDashboard } from "./worker-dashboard";
 export function ProfileView() {
   const user = useSession();
   const router = useRouter();
+  const { m, L } = useI18n();
 
   if (user === undefined) return <ProfileSkeleton />;
 
@@ -24,17 +26,15 @@ export function ProfileView() {
           <UserRound className="size-8" aria-hidden />
         </span>
         <h1 className="mt-6 text-2xl font-bold tracking-tight text-stone-900">
-          You&apos;re not logged in
+          {m.profile.notLoggedIn}
         </h1>
-        <p className="mt-2 max-w-sm text-stone-600">
-          Log in to see your profile, or create a free account.
-        </p>
+        <p className="mt-2 max-w-sm text-stone-600">{m.profile.notLoggedInText}</p>
         <div className="mt-8 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
           <ButtonLink href={ROUTES.login} size="lg">
-            Log in
+            {L((m) => m.nav.logIn)}
           </ButtonLink>
           <ButtonLink href={ROUTES.register} size="lg" variant="outline">
-            Create an account
+            {L((m) => m.common.createAccount)}
           </ButtonLink>
         </div>
       </div>
@@ -56,9 +56,10 @@ export function ProfileView() {
 }
 
 function ProfileSkeleton() {
+  const { m } = useI18n();
   return (
     <div aria-busy className="space-y-6 motion-safe:animate-pulse">
-      <span className="sr-only">Loading your profile…</span>
+      <span className="sr-only">{m.profile.loading}</span>
       <div className="h-52 rounded-3xl bg-stone-200" />
       <div className="h-56 rounded-3xl bg-stone-100" />
     </div>

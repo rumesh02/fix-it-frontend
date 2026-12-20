@@ -1,26 +1,12 @@
 "use client";
 
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { Star } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
-import type { Rating, ReviewArea } from "@/types/review";
+import type { Rating } from "@/types/review";
 
-export const AREA_LABELS: Record<ReviewArea, string> = {
-  quality: "Quality of work",
-  professionalism: "Professionalism",
-  communication: "Communication",
-  punctuality: "Punctuality",
-  overall: "Overall satisfaction",
-};
-
-export const STAR_WORDS = [
-  "",
-  "Poor",
-  "Fair",
-  "Good",
-  "Very good",
-  "Excellent",
-];
+// The names of the five review areas are in m.reviews.areas; the words for 1–5 stars in m.reviews.starWords.
 
 /** Five stars, filled up to `value` (rounded to the nearest whole star). */
 export function Stars({
@@ -31,10 +17,11 @@ export function Stars({
   className?: string;
 }) {
   const filled = Math.round(value);
+  const { t } = useI18n();
   return (
     <span
       role="img"
-      aria-label={`${formatStars(value)} out of 5 stars`}
+      aria-label={t((m) => m.reviews.outOf5, { value: formatStars(value) })}
       className={cn("inline-flex shrink-0 gap-0.5", className)}
     >
       {[1, 2, 3, 4, 5].map((i) => (
@@ -63,6 +50,7 @@ export function RatingBadge({
   className?: string;
   dark?: boolean;
 }) {
+  const { L, p } = useI18n();
   if (rating.count === 0) {
     return (
       <span
@@ -72,7 +60,7 @@ export function RatingBadge({
           className,
         )}
       >
-        No reviews yet
+        {L((m) => m.reviews.noReviews, undefined, "start")}
       </span>
     );
   }
@@ -85,7 +73,7 @@ export function RatingBadge({
         {formatStars(rating.average)}
       </span>
       <span className={dark ? "text-white/70" : "text-stone-500"}>
-        ({rating.count} {rating.count === 1 ? "review" : "reviews"})
+        ({p((m) => m.reviews.count, rating.count)})
       </span>
     </span>
   );
@@ -98,12 +86,14 @@ export function StarInput({
   onChange,
   error,
 }: {
-  label: string;
+  label: ReactNode;
   value: number;
   onChange: (value: number) => void;
   error?: string;
 }) {
   const name = useId();
+  const { m, p } = useI18n();
+  const words = m.reviews.starWords;
   return (
     <fieldset>
       <legend className="text-[15px] font-medium text-stone-900">
@@ -134,13 +124,13 @@ export function StarInput({
                 )}
               />
               <span className="sr-only">
-                {i} {i === 1 ? "star" : "stars"}: {STAR_WORDS[i]}
+                {p((m) => m.reviews.starOption, i, { word: words[i] })}
               </span>
             </label>
           ))}
         </div>
         <span className="text-sm text-stone-600" aria-hidden>
-          {value ? STAR_WORDS[value] : ""}
+          {value ? words[value] : ""}
         </span>
       </div>
       {error && <p className="mt-1 text-sm text-red-700">{error}</p>}

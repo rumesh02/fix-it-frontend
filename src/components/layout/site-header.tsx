@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import Link from "@/i18n/navigation";
+import { usePathname } from "@/i18n/navigation";
 import { useEffect, useState } from "react";
 import {
   ArrowUpRight,
@@ -13,12 +13,14 @@ import {
 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { Logo } from "@/components/layout/logo";
 import { MAIN_NAV, isActivePath } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
 import { useCounts, useCountsSync } from "@/hooks/use-live";
 import { useScrolledPast } from "@/hooks/use-scrolled-past";
 import { useSession } from "@/hooks/use-session";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 /** Pages whose first section is a full-bleed image the header sits on top of. */
@@ -33,6 +35,7 @@ export function SiteHeader() {
  * fallback during prerendering), in which case no link is marked active.
  */
 export function SiteHeaderView({ pathname }: { pathname: string | null }) {
+  const { m, L, t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const scrolled = useScrolledPast(24);
   const user = useSession();
@@ -47,14 +50,16 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
           : [
               {
                 href: ROUTES.messages,
-                label: "Messages",
+                label: m.nav.messages,
+                key: "messages" as const,
                 icon: MessagesSquare,
                 count: counts?.messages ?? 0,
               },
             ]),
         {
           href: ROUTES.notifications,
-          label: "Notifications",
+          label: m.nav.notifications,
+          key: "notifications" as const,
           icon: Bell,
           count: counts?.notifications ?? 0,
         },
@@ -62,8 +67,8 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
     : [];
   const unreadAny = inbox.some((item) => item.count > 0);
   const account = loggedIn
-    ? { href: ROUTES.profile, label: "My profile" }
-    : { href: ROUTES.login, label: "Log in" };
+    ? { href: ROUTES.profile, key: "myProfile" as const }
+    : { href: ROUTES.login, key: "logIn" as const };
 
   const overlay = pathname !== null && OVERLAY_ROUTES.includes(pathname);
   // Transparent only while sitting on top of a hero image.
@@ -95,12 +100,12 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
         <Logo tone={transparent ? "light" : "dark"} />
 
         {/* Desktop navigation */}
-        <nav aria-label="Main" className="hidden lg:block">
+        <nav aria-label={m.nav.mainLabel} className="hidden lg:block">
           <ul className="flex items-center gap-1">
             {MAIN_NAV.map((item) => {
               const active = isActivePath(pathname, item.href);
               return (
-                <li key={item.href}>
+                <li key={item.href} className="flex">
                   <Link
                     href={item.href}
                     aria-current={active ? "page" : undefined}
@@ -115,7 +120,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
                           : "text-stone-700 hover:bg-stone-100 hover:text-stone-900",
                     )}
                   >
-                    {item.label}
+                    {L((m) => m.nav[item.key])}
                   </Link>
                 </li>
               );
@@ -124,13 +129,17 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <LanguageSwitcher pathname={pathname} tone={transparent ? "light" : "dark"} />
           {inbox.map((item) => (
             <Link
               key={item.href}
               href={item.href}
               aria-label={
                 item.count > 0
-                  ? `${item.label}: ${item.count} unread`
+                  ? t((m) => m.nav.unreadLabel, {
+                      label: item.label,
+                      count: item.count,
+                    })
                   : item.label
               }
               title={item.label}
@@ -155,10 +164,10 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
             )}
           >
             {loggedIn && <UserRound className="size-4.5" aria-hidden />}
-            {account.label}
+            {L((m) => m.nav[account.key])}
           </Link>
           <ButtonLink href={ROUTES.postJob}>
-            Post a Job
+            {L((m) => m.nav.postJob)}
             <ArrowUpRight aria-hidden />
           </ButtonLink>
         </div>
@@ -169,7 +178,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
           onClick={() => setMenuOpen((open) => !open)}
           aria-expanded={menuOpen}
           aria-controls="mobile-menu"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-label={menuOpen ? m.nav.closeMenu : m.nav.openMenu}
           className={cn(
             "relative grid size-11 place-items-center rounded-full transition-colors lg:hidden",
             transparent
@@ -198,7 +207,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
         className="border-t border-stone-200 bg-white lg:hidden"
       >
         <Container className="py-4">
-          <nav aria-label="Mobile">
+          <nav aria-label={m.nav.mobileLabel}>
             <ul className="flex flex-col">
               {MAIN_NAV.map((item) => {
                 const active = isActivePath(pathname, item.href);
@@ -215,7 +224,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
                           : "text-stone-800 hover:bg-stone-100",
                       )}
                     >
-                      {item.label}
+                      {L((m) => m.nav[item.key], undefined, "start")}
                     </Link>
                   </li>
                 );
@@ -223,8 +232,14 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
             </ul>
           </nav>
           <div className="mt-4 grid gap-3 border-t border-stone-200 pt-4">
+            <div className="flex items-center justify-between gap-4 px-4">
+              <span className="text-base font-medium text-stone-700">
+                {L((m) => m.language.label, undefined, "start")}
+              </span>
+              <LanguageSwitcher pathname={pathname} />
+            </div>
             <ButtonLink href={ROUTES.postJob} size="lg" onClick={closeMenu}>
-              Post a Job
+              {L((m) => m.nav.postJob)}
               <ArrowUpRight aria-hidden />
             </ButtonLink>
             {inbox.map((item) => (
@@ -236,11 +251,11 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
                 onClick={closeMenu}
               >
                 <item.icon aria-hidden />
-                {item.label}
+                {L((m) => m.nav[item.key])}
                 {item.count > 0 && (
                   <span className="rounded-full bg-brand-600 px-2 py-0.5 text-sm text-white">
                     {item.count}
-                    <span className="sr-only"> unread</span>
+                    <span className="sr-only"> {m.nav.unread}</span>
                   </span>
                 )}
               </ButtonLink>
@@ -252,7 +267,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
               onClick={closeMenu}
             >
               {loggedIn && <UserRound aria-hidden />}
-              {account.label}
+              {L((m) => m.nav[account.key])}
             </ButtonLink>
           </div>
         </Container>

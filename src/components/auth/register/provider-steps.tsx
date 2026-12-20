@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { ALL_DISTRICTS, SRI_LANKA_PROVINCES } from "@/constants/districts";
 import { WORK_FIELDS } from "@/constants/work-fields";
+import { useI18n } from "@/i18n/client";
 import { AccountFields, NameFields } from "./account-fields";
 import {
   CardRadioField,
@@ -18,43 +19,34 @@ import {
   TextField,
   type CardOption,
 } from "./fields";
-import { EXPERIENCE_OPTIONS, type RegisterForm } from "./form";
+import {
+  EXPERIENCE_OPTIONS,
+  type ExperienceOption,
+  type RegisterForm,
+} from "./form";
 import { DocumentsField, PhotoField } from "./upload-fields";
 
-const PROVIDER_TYPES: CardOption[] = [
-  {
-    value: "person",
-    icon: UserRound,
-    title: "Person",
-    description: "I work under my own name",
-  },
-  {
-    value: "company",
-    icon: Building2,
-    title: "Company",
-    description: "We are a registered business",
-  },
-];
+type Fields = ReturnType<typeof useI18n>["m"]["register"]["fields"];
+type Labeller = ReturnType<typeof useI18n>["L"];
 
-const EMPLOYMENT_OPTIONS: CardOption[] = [
-  {
-    value: "contractor",
-    icon: HardHat,
-    title: "Contractor",
-    description: "I work for myself",
-  },
-  {
-    value: "employee",
-    icon: IdCard,
-    title: "Employee",
-    description: "I work for an employer",
-  },
-];
+/** Card options whose title and description are StableLabels of register.fields[key]. */
+const cardOptions = (
+  L: Labeller,
+  options: { value: string; icon: CardOption["icon"]; key: "person" | "company" | "contractor" | "employee" }[],
+): CardOption[] =>
+  options.map(({ value, icon, key }) => ({
+    value,
+    icon,
+    title: L((m) => (m.register.fields[key] as Fields["person"]).title, undefined, "start"),
+    description: L((m) => (m.register.fields[key] as Fields["person"]).description, undefined, "start"),
+  }));
 
 const toggle = (list: string[], item: string) =>
   list.includes(item) ? list.filter((i) => i !== item) : [...list, item];
 
 export function ProviderDetailsStep({ form }: { form: RegisterForm }) {
+  const { m, L } = useI18n();
+  const f = m.register.fields;
   const isCompany = form.values.providerType === "company";
 
   return (
@@ -62,17 +54,20 @@ export function ProviderDetailsStep({ form }: { form: RegisterForm }) {
       <CardRadioField
         form={form}
         name="providerType"
-        label="Are you a person or a company?"
-        options={PROVIDER_TYPES}
+        label={L((m) => m.register.fields.providerType, undefined, "start")}
+        options={cardOptions(L, [
+          { value: "person", icon: UserRound, key: "person" },
+          { value: "company", icon: Building2, key: "company" },
+        ])}
       />
       <PhotoField
         form={form}
-        label={isCompany ? "Company logo" : "Profile photo"}
-        hint={
-          isCompany
-            ? "Customers will see this on your profile."
-            : "A clear photo of your face. Customers will see it."
-        }
+        label={L(
+          (m) => (isCompany ? m.register.fields.companyLogo : m.register.fields.profilePhoto),
+          undefined,
+          "start",
+        )}
+        hint={isCompany ? f.logoHint : f.photoHint}
         shape={isCompany ? "logo" : "person"}
       />
       <div className="grid gap-5 sm:grid-cols-2">
@@ -80,7 +75,7 @@ export function ProviderDetailsStep({ form }: { form: RegisterForm }) {
           <TextField
             form={form}
             name="companyName"
-            label="Company name"
+            label={L((m) => m.register.fields.companyName, undefined, "start")}
             autoComplete="organization"
             className="sm:col-span-2"
           />
@@ -94,6 +89,8 @@ export function ProviderDetailsStep({ form }: { form: RegisterForm }) {
 }
 
 export function ProviderLocationStep({ form }: { form: RegisterForm }) {
+  const { m, L } = useI18n();
+  const f = m.register.fields;
   const { providerType, sameAddress } = form.values;
   const isCompany = providerType === "company";
 
@@ -102,13 +99,17 @@ export function ProviderLocationStep({ form }: { form: RegisterForm }) {
       <TextAreaField
         form={form}
         name="permanentAddress"
-        label="Permanent address"
+        label={L((m) => m.register.fields.permanentAddress, undefined, "start")}
         autoComplete="street-address"
-        placeholder="House number, street, town"
+        placeholder={f.addressPlaceholder}
       />
       <div>
         <p className="text-[15px] font-semibold text-stone-900">
-          {isCompany ? "Where is your company now?" : "Where do you live now?"}
+          {L(
+            (m) => (isCompany ? m.register.fields.whereCompanyNow : m.register.fields.whereLiveNow),
+            undefined,
+            "start",
+          )}
         </p>
         <label className="mt-1 flex min-h-11 cursor-pointer items-center gap-3 text-[15px] text-stone-700">
           <input
@@ -118,15 +119,22 @@ export function ProviderLocationStep({ form }: { form: RegisterForm }) {
             onChange={(e) => form.update({ sameAddress: e.target.checked })}
             className="size-5 shrink-0 cursor-pointer accent-brand-600"
           />
-          Same as permanent address
+          {L((m) => m.register.fields.sameAddress, undefined, "start")}
         </label>
         {!sameAddress && (
           <TextAreaField
             form={form}
             name="currentAddress"
-            label={isCompany ? "Current location" : "Current living location"}
+            label={L(
+              (m) =>
+                isCompany
+                  ? m.register.fields.currentLocation
+                  : m.register.fields.currentLivingLocation,
+              undefined,
+              "start",
+            )}
             autoComplete="off"
-            placeholder="House number, street, town"
+            placeholder={f.addressPlaceholder}
             className="mt-3"
           />
         )}
@@ -138,6 +146,7 @@ export function ProviderLocationStep({ form }: { form: RegisterForm }) {
 
 /** Districts grouped by province, with shortcuts for whole areas. */
 function CoverageField({ form }: { form: RegisterForm }) {
+  const { m, L, t } = useI18n();
   const { coverage } = form.values;
   const hasAll = (districts: string[]) =>
     districts.every((district) => coverage.includes(district));
@@ -152,40 +161,57 @@ function CoverageField({ form }: { form: RegisterForm }) {
     <ChoiceGroup
       form={form}
       name="coverage"
-      label="Which districts do you take jobs in?"
-      hint="Tap every district you can travel to."
+      label={L((m) => m.register.fields.coverage, undefined, "start")}
+      hint={m.register.fields.coverageHint}
     >
       <div className="flex min-h-11 items-center justify-between gap-4">
         <p aria-live="polite" className="text-[15px] text-stone-700">
           {coverage.length === ALL_DISTRICTS.length
-            ? "All 25 districts chosen"
-            : `${coverage.length} of ${ALL_DISTRICTS.length} chosen`}
+            ? L((m) => m.register.fields.allChosen, undefined, "start")
+            : L(
+                (m) => m.register.fields.someChosen,
+                { count: coverage.length, total: ALL_DISTRICTS.length },
+                "start",
+              )}
         </p>
         <button
           type="button"
           onClick={() => toggleAll(ALL_DISTRICTS)}
           className="min-h-11 text-[15px] font-semibold text-brand-700 hover:underline"
         >
-          {hasAll(ALL_DISTRICTS) ? "Clear all" : "Choose all of Sri Lanka"}
+          {hasAll(ALL_DISTRICTS)
+            ? L((m) => m.register.fields.clearAll, undefined, "end")
+            : L((m) => m.register.fields.chooseAllSriLanka, undefined, "end")}
         </button>
       </div>
       <div className="divide-y divide-stone-200 rounded-2xl px-4 ring-1 ring-stone-200">
-        {SRI_LANKA_PROVINCES.map(({ name, districts }) => (
+        {SRI_LANKA_PROVINCES.map(({ name, districts }) => {
+          const provinceName = t((m) => m.places.province, {
+            name: m.places.provinces[name as keyof typeof m.places.provinces],
+          });
+          return (
           <div
             key={name}
             role="group"
-            aria-label={`${name} Province`}
+            aria-label={provinceName}
             className="py-3"
           >
             <div className="flex items-center justify-between gap-4">
-              <p className="text-sm font-semibold text-stone-600">{name}</p>
+              <p className="text-sm font-semibold text-stone-600">
+                {L((m) => m.places.provinces[name as keyof typeof m.places.provinces], undefined, "start")}
+              </p>
               <button
                 type="button"
                 onClick={() => toggleAll(districts)}
-                aria-label={`${hasAll(districts) ? "Clear" : "Choose all in"} ${name} Province`}
+                aria-label={t(
+                  (m) => (hasAll(districts) ? m.register.fields.clearIn : m.register.fields.chooseAllIn),
+                  { province: provinceName },
+                )}
                 className="min-h-9 text-sm font-semibold text-brand-700 hover:underline"
               >
-                {hasAll(districts) ? "Clear" : "Choose all"}
+                {hasAll(districts)
+                  ? L((m) => m.register.fields.clear, undefined, "end")
+                  : L((m) => m.register.fields.chooseAll, undefined, "end")}
               </button>
             </div>
             <div className="mt-1 flex flex-wrap gap-2">
@@ -195,6 +221,7 @@ function CoverageField({ form }: { form: RegisterForm }) {
                   type="checkbox"
                   name="coverage"
                   value={district}
+                  label={L((m) => m.places.districts[district as keyof typeof m.places.districts])}
                   checked={coverage.includes(district)}
                   invalid={!!form.errors.coverage}
                   onChange={() =>
@@ -204,13 +231,16 @@ function CoverageField({ form }: { form: RegisterForm }) {
               ))}
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
     </ChoiceGroup>
   );
 }
 
 export function ProviderWorkStep({ form }: { form: RegisterForm }) {
+  const { m, L } = useI18n();
+  const f = m.register.fields;
   const { providerType, workFields, employment } = form.values;
   const isCompany = providerType === "company";
 
@@ -219,16 +249,20 @@ export function ProviderWorkStep({ form }: { form: RegisterForm }) {
       <ChoiceGroup
         form={form}
         name="workFields"
-        label={isCompany ? "Your company's fields" : "Your fields"}
-        hint="Tap every type of work you do."
+        label={L(
+          (m) => (isCompany ? m.register.fields.companyFields : m.register.fields.yourFields),
+          undefined,
+          "start",
+        )}
+        hint={f.fieldsHint}
       >
         <div className="grid gap-3 sm:grid-cols-2">
-          {WORK_FIELDS.map(({ slug, name, icon }) => (
+          {WORK_FIELDS.map(({ slug, icon }) => (
             <ChoiceCard
               key={slug}
               type="checkbox"
               name="workFields"
-              option={{ value: slug, icon, title: name }}
+              option={{ value: slug, icon, title: L((m) => m.workFields[slug], undefined, "start") }}
               checked={workFields.includes(slug)}
               invalid={!!form.errors.workFields}
               onChange={() =>
@@ -241,23 +275,27 @@ export function ProviderWorkStep({ form }: { form: RegisterForm }) {
       <TextField
         form={form}
         name="otherWork"
-        label="Any other work you do?"
+        label={L((m) => m.register.fields.otherWork, undefined, "start")}
         optional
-        placeholder="Like solar panels or pool cleaning"
+        placeholder={f.otherWorkPlaceholder}
       />
       <ChipRadioField
         form={form}
         name="experience"
-        label="Years of experience"
+        label={L((m) => m.register.fields.experience, undefined, "start")}
         options={EXPERIENCE_OPTIONS}
+        optionLabel={(option) => L((m) => m.register.experience[option as ExperienceOption])}
       />
       {/* A company is always a contractor, so only people are asked this. */}
       {!isCompany && (
         <CardRadioField
           form={form}
           name="employment"
-          label="How do you work now?"
-          options={EMPLOYMENT_OPTIONS}
+          label={L((m) => m.register.fields.employment, undefined, "start")}
+          options={cardOptions(L, [
+            { value: "contractor", icon: HardHat, key: "contractor" },
+            { value: "employee", icon: IdCard, key: "employee" },
+          ])}
         />
       )}
       {!isCompany && employment === "employee" && (
@@ -265,15 +303,15 @@ export function ProviderWorkStep({ form }: { form: RegisterForm }) {
           <TextField
             form={form}
             name="employerName"
-            label="Current employer"
-            placeholder="Company name"
+            label={L((m) => m.register.fields.employer, undefined, "start")}
+            placeholder={f.employerPlaceholder}
             autoComplete="organization"
           />
           <TextField
             form={form}
             name="designation"
-            label="Your job title"
-            placeholder="Like Senior Technician"
+            label={L((m) => m.register.fields.designation, undefined, "start")}
+            placeholder={f.designationPlaceholder}
             autoComplete="organization-title"
           />
         </div>
@@ -283,6 +321,8 @@ export function ProviderWorkStep({ form }: { form: RegisterForm }) {
 }
 
 export function ProviderDocumentsStep({ form }: { form: RegisterForm }) {
+  const { m, L } = useI18n();
+  const f = m.register.fields;
   const isCompany = form.values.providerType === "company";
 
   return (
@@ -292,8 +332,9 @@ export function ProviderDocumentsStep({ form }: { form: RegisterForm }) {
           className="mt-0.5 size-5 shrink-0 text-brand-600"
           aria-hidden
         />
-        Your documents are kept private. We only use them to check your
-        account.
+        <span data-fit="register.docsPrivate" className="min-w-0 flex-1">
+          {f.docsPrivate}
+        </span>
       </p>
       <div className="mt-7 space-y-7">
         {isCompany ? (
@@ -301,8 +342,8 @@ export function ProviderDocumentsStep({ form }: { form: RegisterForm }) {
             <TextField
               form={form}
               name="brNumber"
-              label="Business registration (BR) number"
-              hint="You'll find it on your BR certificate."
+              label={L((m) => m.register.fields.brNumber, undefined, "start")}
+              hint={f.brHint}
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
@@ -312,15 +353,15 @@ export function ProviderDocumentsStep({ form }: { form: RegisterForm }) {
             <DocumentsField
               form={form}
               name="brFiles"
-              label="Copy of your BR certificate"
-              hint="A scan or a clear photo of every page."
+              label={L((m) => m.register.fields.brFiles, undefined, "start")}
+              hint={f.brFilesHint}
             />
             <DocumentsField
               form={form}
               name="companyFiles"
-              label="Company profile and proof"
+              label={L((m) => m.register.fields.companyFiles, undefined, "start")}
               optional
-              hint="Your company profile, CIDA registration or other certificates."
+              hint={f.companyFilesHint}
             />
           </>
         ) : (
@@ -328,8 +369,8 @@ export function ProviderDocumentsStep({ form }: { form: RegisterForm }) {
             <TextField
               form={form}
               name="nicNumber"
-              label="NIC number"
-              hint="12 numbers (like 198512345678), or 9 numbers and a V (like 851234567V)."
+              label={L((m) => m.register.fields.nicNumber, undefined, "start")}
+              hint={f.nicHint}
               autoComplete="off"
               autoCapitalize="characters"
               spellCheck={false}
@@ -339,24 +380,24 @@ export function ProviderDocumentsStep({ form }: { form: RegisterForm }) {
             <DocumentsField
               form={form}
               name="nicFiles"
-              label="Copy of your NIC"
-              hint="Show both the front and the back. You can add two photos or one scan."
+              label={L((m) => m.register.fields.nicFiles, undefined, "start")}
+              hint={f.nicFilesHint}
             />
             <DocumentsField
               form={form}
               name="qualificationFiles"
-              label="Qualifications"
+              label={L((m) => m.register.fields.qualifications, undefined, "start")}
               optional
-              hint="NVQ, diploma, licence or other certificates."
+              hint={f.qualificationsHint}
             />
           </>
         )}
         <DocumentsField
           form={form}
           name="experienceFiles"
-          label="Proof of work experience"
+          label={L((m) => m.register.fields.experienceFiles, undefined, "start")}
           optional
-          hint="Service letters, or letters from past customers."
+          hint={f.experienceFilesHint}
         />
       </div>
     </>

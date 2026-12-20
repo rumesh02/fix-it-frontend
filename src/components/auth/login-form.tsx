@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, CircleAlert, LoaderCircle } from "lucide-react";
 import { PasswordInput } from "@/components/auth/password-input";
@@ -13,6 +13,7 @@ import {
   inputState,
 } from "@/components/ui/form-field";
 import { ROUTES } from "@/constants/routes";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { logIn } from "@/services/auth";
 
@@ -22,6 +23,7 @@ type Errors = Partial<Record<FieldName, string>>;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function LoginForm() {
+  const { m, L, r } = useI18n();
   const id = useId();
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
@@ -38,10 +40,10 @@ export function LoginForm() {
     const password = String(data.get("password") ?? "");
 
     const nextErrors: Errors = {};
-    if (!email) nextErrors.email = "Please enter your email address.";
+    if (!email) nextErrors.email = m.register.errors.emailRequired;
     else if (!EMAIL_PATTERN.test(email))
-      nextErrors.email = "Please check your email, like name@example.com.";
-    if (!password) nextErrors.password = "Please enter your password.";
+      nextErrors.email = m.register.errors.emailInvalid;
+    if (!password) nextErrors.password = m.register.errors.passwordRequired;
 
     setErrors(nextErrors);
     const firstInvalid = (Object.keys(nextErrors) as FieldName[])[0];
@@ -78,16 +80,19 @@ export function LoginForm() {
       aria-busy={sending}
       className="mx-auto w-full max-w-md"
     >
-      <h1 className="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-        Welcome back
+      <h1
+        data-fit="login.title"
+        className="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl"
+      >
+        {m.auth.login.title}
       </h1>
-      <p className="mt-2 text-lg text-stone-600">
-        Log in to see your jobs and messages.
+      <p data-fit="login.intro" className="mt-2 text-lg text-stone-600">
+        {m.auth.login.intro}
       </p>
 
       <div className="mt-8 space-y-5">
         <Field
-          label="Email address"
+          label={L((m) => m.auth.login.email, undefined, "start")}
           htmlFor={fieldId("email")}
           error={errors.email}
           errorId={errorId("email")}
@@ -98,7 +103,7 @@ export function LoginForm() {
             type="email"
             autoComplete="email"
             inputMode="email"
-            placeholder="name@example.com"
+            placeholder={m.auth.emailPlaceholder}
             aria-invalid={!!errors.email}
             aria-describedby={describedBy(errors.email && errorId("email"))}
             className={cn(inputBase, "h-13", inputState(!!errors.email))}
@@ -106,7 +111,7 @@ export function LoginForm() {
         </Field>
 
         <Field
-          label="Password"
+          label={L((m) => m.auth.login.password, undefined, "start")}
           htmlFor={fieldId("password")}
           error={errors.password}
           errorId={errorId("password")}
@@ -129,8 +134,7 @@ export function LoginForm() {
           className="mt-6 flex items-start gap-3 rounded-xl bg-red-50 p-4 text-[15px] text-red-800 ring-1 ring-red-200"
         >
           <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-          We couldn&apos;t log you in just now. Please check your connection
-          and try again.
+          {m.auth.login.failed}
         </p>
       )}
 
@@ -138,24 +142,30 @@ export function LoginForm() {
         {sending ? (
           <>
             <LoaderCircle className="motion-safe:animate-spin" aria-hidden />
-            Logging in…
+            {L((m) => m.auth.login.sending)}
           </>
         ) : (
           <>
-            Log in
+            {L((m) => m.auth.login.submit)}
             <ArrowRight aria-hidden />
           </>
         )}
       </Button>
 
-      <p className="mt-8 rounded-2xl bg-stone-50 p-4 text-center text-stone-600 ring-1 ring-stone-200">
-        New to FixIT?{" "}
-        <Link
-          href={ROUTES.register}
-          className="rounded-sm font-semibold text-brand-700 hover:underline"
-        >
-          Create a free account
-        </Link>
+      <p
+        data-fit="login.newHere"
+        className="mt-8 rounded-2xl bg-stone-50 p-4 text-center text-stone-600 ring-1 ring-stone-200"
+      >
+        {r((m) => m.auth.login.newHere, {
+          link: (
+            <Link
+              href={ROUTES.register}
+              className="rounded-sm font-semibold text-brand-700 hover:underline"
+            >
+              {m.auth.login.createAccount}
+            </Link>
+          ),
+        })}
       </p>
     </form>
   );

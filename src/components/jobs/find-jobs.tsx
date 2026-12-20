@@ -10,11 +10,12 @@ import { ALL_DISTRICTS } from "@/constants/districts";
 import { ROUTES } from "@/constants/routes";
 import { WORK_FIELDS } from "@/constants/work-fields";
 import { useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { districtName } from "@/i18n/places";
 import { cn } from "@/lib/cn";
 import { searchJobs } from "@/services/jobs";
 import type { JobSearch, JobSummary } from "@/types/job";
 import { JobCard } from "./job-card";
-import { formatLkr } from "./labels";
 import { JobsFrame, Notice, RoleGate } from "./role-gate";
 
 const PAGE_SIZE = 10;
@@ -47,6 +48,7 @@ function Results({
   const [page, setPage] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const { result, reload } = useApi(() => searchJobs(toSearch(filters, 0)));
+  const { m, L, p } = useI18n();
 
   if (result.state === "loading") {
     return (
@@ -65,15 +67,13 @@ function Results({
     return (
       <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
         <SearchX className="size-8 text-brand-500" aria-hidden />
-        <h2 className="mt-4 text-xl font-bold text-stone-900">No jobs found</h2>
+        <h2 className="mt-4 text-xl font-bold text-stone-900">{m.jobs.find.noneTitle}</h2>
         <p className="mt-2 max-w-sm text-stone-600">
-          {filters.forMe
-            ? "No open jobs match your types of work and districts right now."
-            : "Try other words, or fewer filters."}
+          {filters.forMe ? m.jobs.find.noneMine : m.jobs.find.noneAll}
         </p>
         {filters.forMe && (
           <Button variant="outline" className="mt-6" onClick={onShowAll}>
-            Show all open jobs
+            {L((m) => m.jobs.find.showAll)}
           </Button>
         )}
       </div>
@@ -94,7 +94,7 @@ function Results({
   return (
     <>
       <p aria-live="polite" className="mb-4 text-[15px] text-stone-600">
-        {first.totalElements} open job{first.totalElements === 1 ? "" : "s"}
+        {p((m) => m.jobs.find.count, first.totalElements)}
       </p>
       <ul className="space-y-4">
         {jobs.map((job) => (
@@ -104,7 +104,7 @@ function Results({
       {jobs.length < first.totalElements && (
         <div className="mt-6 text-center">
           <Button variant="outline" onClick={loadMore} disabled={loadingMore}>
-            {loadingMore ? "Loading…" : "Show more"}
+            {L((m) => (loadingMore ? m.common.loading : m.common.showMore))}
           </Button>
         </div>
       )}
@@ -122,6 +122,8 @@ function FindJobsView() {
     sort: "newest",
   });
   const [query, setQuery] = useState("");
+  const { m, L, f } = useI18n();
+  const x = m.jobs.find;
   const set = (patch: Partial<Filters>) =>
     setFilters((f) => ({ ...f, ...patch }));
 
@@ -133,61 +135,58 @@ function FindJobsView() {
   return (
     <JobsFrame wide>
       <h1 className="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-        Find jobs
+        {x.title}
       </h1>
-      <p className="mt-2 text-lg text-stone-600">
-        Open jobs from customers. You see the general area; the address is
-        shared once a job is confirmed.
-      </p>
+      <p className="mt-2 text-lg text-stone-600">{x.intro}</p>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-[18rem_1fr]">
         <aside
-          aria-label="Filters"
+          aria-label={x.filters}
           className="space-y-6 self-start rounded-3xl bg-white p-6 ring-1 ring-stone-200"
         >
           <CheckboxRow
             checked={filters.forMe}
             onChange={(forMe) => set({ forMe })}
           >
-            Only jobs in my work and districts
+            {L((m) => m.jobs.find.onlyMine, undefined, "start")}
           </CheckboxRow>
           <SelectInput
-            label="Type of work"
+            label={L((m) => m.jobs.find.typeOfWork, undefined, "start")}
             optional
-            placeholder="Any"
+            placeholder={m.common.any}
             value={filters.category}
             onChange={(category) => set({ category })}
-            options={WORK_FIELDS.map((f) => ({ value: f.slug, label: f.name }))}
+            options={WORK_FIELDS.map((w) => ({ value: w.slug, label: m.workFields[w.slug] }))}
           />
           <SelectInput
-            label="District"
+            label={L((m) => m.jobs.find.district, undefined, "start")}
             optional
-            placeholder="Any"
+            placeholder={m.common.any}
             value={filters.district}
             onChange={(district) => set({ district })}
-            options={ALL_DISTRICTS}
+            options={ALL_DISTRICTS.map((d) => ({ value: d, label: districtName(m, d) }))}
           />
           <SelectInput
-            label="Budget of at least"
+            label={L((m) => m.jobs.find.minBudget, undefined, "start")}
             optional
-            placeholder="Any budget"
+            placeholder={x.anyBudget}
             value={filters.minBudget}
             onChange={(minBudget) => set({ minBudget })}
             options={BUDGET_STEPS.map((b) => ({
               value: String(b),
-              label: formatLkr(b),
+              label: f.lkr(b),
             }))}
           />
           <SelectInput
-            label="Sort by"
-            placeholder="Newest first"
+            label={L((m) => m.jobs.find.sortBy, undefined, "start")}
+            placeholder={x.newest}
             value={filters.sort === "newest" ? "" : filters.sort}
             onChange={(sort) =>
               set({ sort: (sort || "newest") as Filters["sort"] })
             }
             options={[
-              { value: "start_date", label: "Starting soonest" },
-              { value: "budget", label: "Highest budget" },
+              { value: "start_date", label: x.soonest },
+              { value: "budget", label: x.highest },
             ]}
           />
         </aside>
@@ -195,7 +194,7 @@ function FindJobsView() {
         <div>
           <form role="search" onSubmit={search} className="mb-6 flex gap-3">
             <label htmlFor="job-search" className="sr-only">
-              Search jobs
+              {x.searchLabel}
             </label>
             <div className="relative flex-1">
               <Search
@@ -208,12 +207,12 @@ function FindJobsView() {
                 value={query}
                 maxLength={100}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search, like 'leaking tap' or 'Kandy'"
+                placeholder={x.placeholder}
                 className={cn(inputBase, "h-13 pl-12", inputState(false))}
               />
             </div>
             <Button type="submit" className="h-13">
-              Search
+              {L((m) => m.common.search)}
             </Button>
           </form>
           <Results
@@ -228,23 +227,22 @@ function FindJobsView() {
 }
 
 export function FindJobs() {
+  const { m, L } = useI18n();
+  const g = m.jobs.gate;
   return (
     <RoleGate
       roles={["provider"]}
-      loggedOut={{
-        title: "Log in to find jobs",
-        text: "Open jobs are shown to FixIT professionals. Log in, or sign up as a professional.",
-      }}
+      loggedOut={{ title: g.findTitle, text: g.findText }}
       wrongRole={
         <Notice
-          title="This page is for professionals"
+          title={g.professionalsOnly}
           actions={
             <ButtonLink href={ROUTES.myJobs} size="lg" fullWidthOnMobile>
-              Go to my jobs
+              {L((m) => m.jobs.gate.goToMyJobs)}
             </ButtonLink>
           }
         >
-          Customers see their own jobs and quotations on My Jobs.
+          {g.professionalsOnlyText}
         </Notice>
       }
     >

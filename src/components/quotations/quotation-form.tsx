@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import Link from "@/i18n/navigation";
+import { useParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useState, type FormEvent } from "react";
 import {
   ArrowLeft,
@@ -19,13 +20,9 @@ import {
   TextInput,
 } from "@/components/forms/controls";
 import { DocumentPicker, PhotoPicker } from "@/components/jobs/file-pickers";
-import { DURATION_LABELS, formatBudget } from "@/components/jobs/labels";
+import { formatBudget } from "@/components/jobs/labels";
 import { JobsFrame, Notice, RoleGate } from "@/components/jobs/role-gate";
-import {
-  fieldErrorsFromApi,
-  formatDate,
-  workFieldName,
-} from "@/components/profile/labels";
+import { fieldErrorsFromApi, workFieldName } from "@/components/profile/labels";
 import {
   CardSkeleton,
   LoadFailed,
@@ -34,6 +31,10 @@ import {
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES, jobHref } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { fmt, type Formatters } from "@/i18n/format";
+import type { Messages } from "@/i18n/messages";
+import { districtName } from "@/i18n/places";
 import { ApiError } from "@/lib/api";
 import { getJob } from "@/services/jobs";
 import {
@@ -50,7 +51,7 @@ import type {
   Quotation,
   QuotationDetails,
 } from "@/types/quotation";
-import { DURATION_UNIT_LABELS, QuotationFiles } from "./parts";
+import { QuotationFiles } from "./parts";
 
 type Values = {
   price: string;
@@ -103,38 +104,40 @@ const wholeNumber = (text: string) => {
   return /^\d+$/.test(digits) ? Number(digits) : NaN;
 };
 
-function validate(v: Values, originalDate?: string): Errors {
+function validate(
+  v: Values,
+  { m, f }: { m: Messages; f: Formatters },
+  originalDate?: string,
+): Errors {
+  const e = m.quoteForm.errors;
   const errors: Errors = {};
   const price = wholeNumber(v.price);
-  if (!v.price.trim()) errors.price = "Enter your price.";
-  else if (Number.isNaN(price))
-    errors.price = "Enter whole rupees, like 15000.";
+  if (!v.price.trim()) errors.price = e.price;
+  else if (Number.isNaN(price)) errors.price = e.wholeRupees;
   else if (price < LIMITS.minPrice)
-    errors.price = `Enter at least LKR ${LIMITS.minPrice}.`;
-  else if (price > LIMITS.maxPrice) errors.price = "That price is too large.";
+    errors.price = fmt(e.atLeast, { amount: f.lkr(LIMITS.minPrice) });
+  else if (price > LIMITS.maxPrice) errors.price = e.tooLarge;
 
   const duration = wholeNumber(v.durationValue);
-  if (!v.durationValue.trim()) errors.durationValue = "Enter how long.";
+  if (!v.durationValue.trim()) errors.durationValue = e.duration;
   else if (
     Number.isNaN(duration) ||
     duration < 1 ||
     duration > LIMITS.durationMax
   )
-    errors.durationValue = `Enter a number from 1 to ${LIMITS.durationMax}.`;
-  if (!v.durationUnit) errors.durationUnit = "Choose hours, days or weeks.";
+    errors.durationValue = fmt(e.durationRange, { max: LIMITS.durationMax });
+  if (!v.durationUnit) errors.durationUnit = e.unit;
 
-  if (!v.proposedStartDate) errors.proposedStartDate = "Choose a date.";
+  if (!v.proposedStartDate) errors.proposedStartDate = e.date;
   else if (v.proposedStartDate !== originalDate) {
-    if (v.proposedStartDate < dayFromToday())
-      errors.proposedStartDate = "Choose today or a later date.";
-    else if (v.proposedStartDate > dayFromToday(365))
-      errors.proposedStartDate = "Choose a date within a year.";
+    if (v.proposedStartDate < dayFromToday()) errors.proposedStartDate = e.datePast;
+    else if (v.proposedStartDate > dayFromToday(365)) errors.proposedStartDate = e.dateYear;
   }
 
   const proposal = v.proposal.trim().length;
-  if (!proposal) errors.proposal = "Say how you'll do the work.";
+  if (!proposal) errors.proposal = e.proposal;
   else if (proposal < LIMITS.proposalMin)
-    errors.proposal = `Write at least ${LIMITS.proposalMin} characters.`;
+    errors.proposal = fmt(e.proposalMin, { min: LIMITS.proposalMin });
   return errors;
 }
 
@@ -155,23 +158,22 @@ function toDetails(v: Values): QuotationDetails {
 /** /jobs/[id]/quote: a worker sends a quotation for a job, or changes theirs. */
 export function QuotePage() {
   const { id } = useParams<{ id: string }>();
+  const { m, L } = useI18n();
+  const x = m.quoteForm;
   return (
     <RoleGate
       roles={["provider"]}
-      loggedOut={{
-        title: "Log in to send a quotation",
-        text: "Quotations are sent by FixIT professionals.",
-      }}
+      loggedOut={{ title: x.loggedOutTitle, text: x.loggedOutText }}
       wrongRole={
         <Notice
-          title="Quotations are sent by professionals"
+          title={x.professionalsOnly}
           actions={
             <ButtonLink href={jobHref(id)} size="lg" fullWidthOnMobile>
-              Back to the job
+              {L((m) => m.quoteForm.backToJob)}
             </ButtonLink>
           }
         >
-          Log in with a professional account to send a quotation.
+          {x.professionalsOnlyText}
         </Notice>
       }
     >
@@ -184,6 +186,8 @@ function QuoteLoader({ id }: { id: string }) {
   const { result, reload } = useApi(() =>
     Promise.all([getJob(id), getMyQuotation(id)]),
   );
+  const { m, L } = useI18n();
+  const x = m.quoteForm;
   if (result.state === "loading") {
     return (
       <JobsFrame wide>
@@ -199,14 +203,14 @@ function QuoteLoader({ id }: { id: string }) {
       <JobsFrame>
         {gone ? (
           <Notice
-            title="This job isn't taking quotations"
+            title={x.notTaking}
             actions={
               <ButtonLink href={ROUTES.findJobs} size="lg" fullWidthOnMobile>
-                Find other jobs
+                {L((m) => m.jobs.detail.findOther)}
               </ButtonLink>
             }
           >
-            It may have been cancelled, or the customer has chosen someone.
+            {x.notTakingText}
           </Notice>
         ) : (
           <LoadFailed onRetry={reload} />
@@ -217,16 +221,14 @@ function QuoteLoader({ id }: { id: string }) {
   const [job, mine] = result.data;
   const back = (
     <ButtonLink href={jobHref(job.id)} size="lg" fullWidthOnMobile>
-      Back to the job
+      {L((m) => m.quoteForm.backToJob)}
     </ButtonLink>
   );
   if (mine.quotation && !mine.quotation.editable) {
     return (
       <JobsFrame>
-        <Notice title="Your quotation can't be changed now" actions={back}>
-          {mine.quotation.status === "pending"
-            ? "The customer has selected a professional, so quotations are on hold."
-            : "It's no longer waiting for the customer."}
+        <Notice title={x.cantChange} actions={back}>
+          {mine.quotation.status === "pending" ? x.onHold : x.notWaiting}
         </Notice>
       </JobsFrame>
     );
@@ -234,7 +236,7 @@ function QuoteLoader({ id }: { id: string }) {
   if (!mine.quotation && !mine.canQuote) {
     return (
       <JobsFrame>
-        <Notice title="You can't quote for this job" actions={back}>
+        <Notice title={x.cantQuote} actions={back}>
           {mine.reason}
         </Notice>
       </JobsFrame>
@@ -261,6 +263,8 @@ function QuotationForm({
   quotation?: Quotation;
 }) {
   const router = useRouter();
+  const { m, L, Lp, t, f } = useI18n();
+  const x = m.quoteForm;
   const editing = !!quotation;
   const [values, setValues] = useState<Values>(() =>
     quotation ? toValues(quotation) : emptyValues(),
@@ -282,7 +286,7 @@ function QuotationForm({
     });
   };
   const chosen = values.photos.length + values.documents.length;
-  const limitMessage = `A quotation can have at most ${LIMITS.files} files.`;
+  const limitMessage = t((m) => m.quoteForm.filesLimit, { max: LIMITS.files });
 
   async function removeExisting(attachment: JobAttachment) {
     if (!quotation) return;
@@ -293,9 +297,7 @@ function QuotationForm({
         (await removeQuotationFile(quotation.id, attachment.id)).attachments,
       );
     } catch (error) {
-      setFailure(
-        errorMessage(error, "We couldn't remove that file. Please try again."),
-      );
+      setFailure(errorMessage(error, x.removeFailed));
     } finally {
       setRemoving(null);
     }
@@ -303,7 +305,7 @@ function QuotationForm({
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const found = validate(values, quotation?.proposedStartDate);
+    const found = validate(values, { m, f }, quotation?.proposedStartDate);
     setErrors(found);
     setFailure(null);
     if (Object.keys(found).length) {
@@ -334,9 +336,7 @@ function QuotationForm({
       setFailure(
         errorMessage(
           error,
-          editing
-            ? "We couldn't save your changes. Please try again."
-            : "We couldn't send your quotation. Please try again.",
+          editing ? x.saveFailed : x.sendFailed,
         ),
       );
     }
@@ -349,15 +349,13 @@ function QuotationForm({
         className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-stone-700 hover:text-stone-900"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        Back to the job
+        {L((m) => m.quoteForm.backToJob, undefined, "start")}
       </Link>
       <h1 className="mt-4 text-3xl font-bold tracking-tight text-balance text-stone-900 sm:text-4xl">
-        {editing ? "Change your quotation" : "Send a quotation"}
+        {editing ? x.changeTitle : x.sendTitle}
       </h1>
       <p className="mt-2 text-lg text-stone-600">
-        {editing
-          ? "The customer sees that you updated it."
-          : "Your price and plan go to the customer only."}
+        {editing ? x.changeIntro : x.sendIntro}
       </p>
 
       <form
@@ -366,13 +364,13 @@ function QuotationForm({
         className="mt-8 grid gap-6 lg:grid-cols-[1fr_22rem]"
       >
         <div className="min-w-0 space-y-6">
-          <SectionCard title="Price and time">
+          <SectionCard title={x.priceAndTime}>
             <div className="grid gap-5 sm:grid-cols-2">
               <TextInput
-                label="Your price (LKR)"
-                hint="The full price for the job, in whole rupees."
+                label={L((m) => m.quoteForm.price, undefined, "start")}
+                hint={x.priceHint}
                 inputMode="numeric"
-                placeholder="LKR"
+                placeholder={m.common.lkr}
                 maxLength={12}
                 value={values.price}
                 onChange={(price) => update({ price })}
@@ -380,7 +378,7 @@ function QuotationForm({
                 className="sm:col-span-2"
               />
               <TextInput
-                label="Time to finish"
+                label={L((m) => m.quoteForm.time, undefined, "start")}
                 inputMode="numeric"
                 maxLength={3}
                 value={values.durationValue}
@@ -388,20 +386,20 @@ function QuotationForm({
                 error={errors.durationValue}
               />
               <SelectInput
-                label="In"
+                label={L((m) => m.quoteForm.in, undefined, "start")}
                 value={values.durationUnit}
                 onChange={(unit) =>
                   update({ durationUnit: unit as DurationUnit | "" })
                 }
                 options={(["hours", "days", "weeks"] as const).map((u) => ({
                   value: u,
-                  label: DURATION_UNIT_LABELS[u],
+                  label: m.quotes.unitNames[u],
                 }))}
                 error={errors.durationUnit}
               />
               <TextInput
                 type="date"
-                label="When you can start"
+                label={L((m) => m.quoteForm.start, undefined, "start")}
                 min={dayFromToday()}
                 max={dayFromToday(365)}
                 value={values.proposedStartDate}
@@ -412,11 +410,11 @@ function QuotationForm({
             </div>
           </SectionCard>
 
-          <SectionCard title="How you'll do it">
+          <SectionCard title={x.how}>
             <div className="space-y-5">
               <TextArea
-                label="Your plan"
-                hint="What you'll do, the materials you'll use and anything the customer should know."
+                label={L((m) => m.quoteForm.plan, undefined, "start")}
+                hint={x.planHint}
                 rows={6}
                 maxLength={LIMITS.proposalMax}
                 value={values.proposal}
@@ -424,7 +422,7 @@ function QuotationForm({
                 error={errors.proposal}
               />
               <TextArea
-                label="Included in the price"
+                label={L((m) => m.quoteForm.included, undefined, "start")}
                 optional
                 rows={2}
                 maxLength={LIMITS.textMax}
@@ -433,7 +431,7 @@ function QuotationForm({
                 error={errors.includedServices}
               />
               <TextArea
-                label="Not included"
+                label={L((m) => m.quoteForm.notIncluded, undefined, "start")}
                 optional
                 rows={2}
                 maxLength={LIMITS.textMax}
@@ -442,9 +440,9 @@ function QuotationForm({
                 error={errors.excludedServices}
               />
               <TextArea
-                label="What you need from the customer"
+                label={L((m) => m.quoteForm.needs, undefined, "start")}
                 optional
-                hint="For example, the water turned off at the main, or parking for a van."
+                hint={x.needsHint}
                 rows={2}
                 maxLength={LIMITS.textMax}
                 value={values.additionalRequirements}
@@ -456,10 +454,9 @@ function QuotationForm({
             </div>
           </SectionCard>
 
-          <SectionCard title="Files">
+          <SectionCard title={x.files}>
             <p className="-mt-2 mb-4 text-[15px] text-stone-600">
-              Optional: up to {LIMITS.files} photos of similar work or PDFs such
-              as a cost breakdown, {LIMITS.fileMb} MB each.
+              {t((m) => m.quoteForm.filesHint, { max: LIMITS.files, mb: LIMITS.fileMb })}
             </p>
             {existing.length > 0 && (
               <div className="mb-5">
@@ -500,18 +497,18 @@ function QuotationForm({
               size="lg"
               fullWidthOnMobile
             >
-              Cancel
+              {L((m) => m.common.cancel)}
             </ButtonLink>
             <Button type="submit" size="lg" fullWidthOnMobile disabled={saving}>
               {saving ? (
-                <Busy>{editing ? "Saving…" : "Sending…"}</Busy>
+                <Busy>{L((m) => (editing ? m.common.saving : m.quoteForm.sending))}</Busy>
               ) : (
                 <>
                   {editing
                     ? chosen
-                      ? `Save and add ${chosen} file${chosen === 1 ? "" : "s"}`
-                      : "Save changes"
-                    : "Send quotation"}
+                      ? Lp((m) => m.quoteForm.saveAndAdd, chosen)
+                      : L((m) => m.common.saveChanges)
+                    : L((m) => m.quoteForm.send)}
                   <Send aria-hidden />
                 </>
               )}
@@ -520,34 +517,37 @@ function QuotationForm({
         </div>
 
         <aside className="space-y-6">
-          <SectionCard title="The job">
+          <SectionCard title={x.theJob}>
             <p className="text-sm font-semibold text-brand-700">
-              {workFieldName(job.category)}
+              {workFieldName(m, job.category)}
             </p>
             <p className="mt-1 text-lg font-bold text-stone-900">{job.title}</p>
             <ul className="mt-3 space-y-2 text-[15px] text-stone-600">
               <li className="flex items-center gap-2">
                 <MapPin className="size-4 shrink-0" aria-hidden />
-                {job.city}, {job.district}
+                {t((m) => m.jobs.card.place, (m) => ({
+                  city: job.city,
+                  district: districtName(m, job.district),
+                }))}
               </li>
               <li className="flex items-center gap-2">
                 <CalendarDays className="size-4 shrink-0" aria-hidden />
-                From {formatDate(job.preferredStartDate)} ·{" "}
-                {DURATION_LABELS[job.expectedDuration]}
+                {t((m) => m.quoteForm.fromDuration, {
+                  date: f.date(job.preferredStartDate),
+                  duration: m.labels.duration[job.expectedDuration],
+                })}
               </li>
               <li className="flex items-center gap-2">
                 <Wallet className="size-4 shrink-0" aria-hidden />
-                Budget: {formatBudget(job.budget)}
+                {t((m) => m.quoteForm.budget, {
+                  budget: formatBudget(job.budget, { m, f, t }),
+                })}
               </li>
             </ul>
           </SectionCard>
           <p className="flex gap-3 rounded-2xl bg-brand-50 p-4 text-[15px] text-brand-900">
             <Lock className="mt-0.5 size-5 shrink-0" aria-hidden />
-            <span>
-              Only the customer sees your quotation. Other professionals never
-              see your price or plan. You can change or withdraw it until the
-              customer chooses.
-            </span>
+            <span className="min-w-0 flex-1">{x.private}</span>
           </p>
         </aside>
       </form>

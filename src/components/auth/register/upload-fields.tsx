@@ -1,5 +1,7 @@
 import { Camera, FileText, ImageIcon, Upload, X } from "lucide-react";
-import { FieldError } from "@/components/ui/form-field";
+import type { ReactNode } from "react";
+import { FieldError, OptionalMark } from "@/components/ui/form-field";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import { controlProps } from "./fields";
 import type { FieldsOf, RegisterForm } from "./form";
@@ -24,22 +26,23 @@ export function PhotoField({
   shape,
 }: {
   form: RegisterForm;
-  label: string;
+  label: ReactNode;
   hint: string;
   /** Photos of people fill a circle; logos are shown whole in a square. */
   shape: "person" | "logo";
 }) {
   const { photo } = form.values;
+  const { m, L, t } = useI18n();
   const control = controlProps(form, "photo", true);
   const labelId = `${control.id}-label`;
 
   function select(file: File) {
     if (!PHOTO_TYPES.includes(file.type)) {
-      form.setError("photo", "Please choose a JPG, PNG or WebP picture.");
+      form.setError("photo", m.register.upload.photoType);
       return;
     }
     if (isTooLarge(file)) {
-      form.setError("photo", `Please choose a picture under ${MAX_MB} MB.`);
+      form.setError("photo", t((m) => m.register.upload.photoSize, { mb: MAX_MB }));
       return;
     }
     if (photo) URL.revokeObjectURL(photo.previewUrl);
@@ -71,7 +74,7 @@ export function PhotoField({
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={photo.previewUrl}
-              alt={shape === "person" ? "Your photo" : "Your company logo"}
+              alt={shape === "person" ? m.register.upload.yourPhoto : m.register.upload.yourLogo}
               className={cn(
                 "size-full",
                 shape === "person" ? "object-cover" : "object-contain p-1.5",
@@ -83,11 +86,15 @@ export function PhotoField({
             <ImageIcon className="size-8" aria-hidden />
           )}
         </span>
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p id={labelId} className="text-[15px] font-semibold text-stone-900">
             {label}
           </p>
-          <p id={control.hintId} className="mt-0.5 text-sm text-stone-500">
+          <p
+            id={control.hintId}
+            data-fit="register.photo.hint"
+            className="mt-0.5 text-sm text-stone-500"
+          >
             {hint}
           </p>
           <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -109,7 +116,9 @@ export function PhotoField({
                 }}
               />
               <Upload className="size-4" aria-hidden />
-              {photo ? "Change" : "Choose a picture"}
+              {photo
+                ? L((m) => m.register.upload.change)
+                : L((m) => m.register.upload.choosePicture)}
             </label>
             {photo && (
               <button
@@ -117,7 +126,7 @@ export function PhotoField({
                 onClick={remove}
                 className="min-h-11 rounded-full px-3 text-[15px] font-semibold text-stone-600 transition-colors hover:text-red-700"
               >
-                Remove
+                {L((m) => m.register.upload.remove)}
               </button>
             )}
           </div>
@@ -138,11 +147,12 @@ export function DocumentsField({
 }: {
   form: RegisterForm;
   name: FieldsOf<File[]>;
-  label: string;
+  label: ReactNode;
   hint: string;
   optional?: boolean;
 }) {
   const files = form.values[name];
+  const { m, L, t } = useI18n();
   const control = controlProps(form, name, true);
   const labelId = `${control.id}-label`;
   const isFull = files.length >= MAX_FILES;
@@ -162,11 +172,11 @@ export function DocumentsField({
     // Keep the files that are fine, and explain any that were left out.
     form.update({ [name]: next.slice(0, MAX_FILES) });
     if (allowed.length < chosen.length)
-      form.setError(name, "Only PDF and JPG files can be added.");
+      form.setError(name, m.register.upload.docType);
     else if (usable.length < allowed.length)
-      form.setError(name, `Each file must be under ${MAX_MB} MB.`);
+      form.setError(name, t((m) => m.register.upload.docSize, { mb: MAX_MB }));
     else if (next.length > MAX_FILES)
-      form.setError(name, `You can add up to ${MAX_FILES} files here.`);
+      form.setError(name, t((m) => m.register.upload.tooMany, { max: MAX_FILES }));
   }
 
   function remove(index: number) {
@@ -180,11 +190,13 @@ export function DocumentsField({
     <div>
       <p id={labelId} className="text-[15px] font-semibold text-stone-900">
         {label}
-        {optional && (
-          <span className="ml-1.5 font-normal text-stone-500">(optional)</span>
-        )}
+        {optional && <OptionalMark />}
       </p>
-      <p id={control.hintId} className="mt-1 text-sm text-stone-500">
+      <p
+        id={control.hintId}
+        data-fit={`register.${name}.hint`}
+        className="mt-1 text-sm text-stone-500"
+      >
         {hint}
       </p>
 
@@ -209,7 +221,7 @@ export function DocumentsField({
               <button
                 type="button"
                 onClick={() => remove(index)}
-                aria-label={`Remove ${file.name}`}
+                aria-label={t((m) => m.common.remove, { name: file.name })}
                 className="grid size-11 shrink-0 place-items-center rounded-lg text-stone-500 transition-colors hover:bg-white hover:text-red-700"
               >
                 <X className="size-5" aria-hidden />
@@ -250,17 +262,17 @@ export function DocumentsField({
           }}
         />
         <Upload className="size-5 shrink-0" aria-hidden />
-        <span>
+        <span className="leading-[1.65]">
           <span className="font-semibold">
             {isFull
-              ? `${MAX_FILES} files added`
+              ? L((m) => m.register.upload.full, { max: MAX_FILES })
               : files.length > 0
-                ? "Add another file"
-                : "Choose files"}
+                ? L((m) => m.register.upload.addAnother)
+                : L((m) => m.register.upload.chooseFiles)}
           </span>
           {!isFull && (
             <span className="block text-sm text-stone-500 sm:ml-2 sm:inline">
-              PDF or JPG, up to {MAX_MB} MB
+              {L((m) => m.register.upload.accepted, { mb: MAX_MB })}
             </span>
           )}
         </span>

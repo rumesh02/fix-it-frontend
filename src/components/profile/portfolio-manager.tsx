@@ -16,6 +16,10 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { WORK_FIELDS } from "@/constants/work-fields";
 import { errorMessage, useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { fmt, plural } from "@/i18n/format";
+import type { Locale } from "@/i18n/config";
+import type { Messages } from "@/i18n/messages";
 import { ApiError } from "@/lib/api";
 import {
   MAX_PORTFOLIO_PHOTOS,
@@ -27,7 +31,7 @@ import {
   updatePortfolioItem,
 } from "@/services/portfolio";
 import type { PortfolioItem } from "@/types/profile";
-import { fieldErrorsFromApi, formatDate, workFieldName } from "./labels";
+import { fieldErrorsFromApi, workFieldName } from "./labels";
 import { CardSkeleton, LoadFailed } from "./parts";
 
 const PHOTO_TYPES = "image/jpeg,image/png,image/webp";
@@ -46,19 +50,18 @@ const EMPTY: Details = {
   description: "",
 };
 
-function checkDetails(d: Details) {
+function checkDetails(d: Details, m: Messages) {
   const errors: Record<string, string> = {};
-  if (!d.title.trim()) errors.title = "Give the job a title.";
+  if (!d.title.trim()) errors.title = m.portfolio.errors.title;
   if (d.completedOn && d.completedOn > new Date().toISOString().slice(0, 10))
-    errors.completedOn = "The date can't be in the future.";
+    errors.completedOn = m.portfolio.errors.future;
   return errors;
 }
 
-function checkPhotos(files: File[], room: number) {
-  if (files.length > room)
-    return `You can add ${room} more ${room === 1 ? "photo" : "photos"} to this job.`;
+function checkPhotos(files: File[], room: number, m: Messages, locale: Locale) {
+  if (files.length > room) return plural(locale, m.portfolio.errors.room, room);
   if (files.some((f) => f.size > MAX_MB * 1024 * 1024))
-    return `Each photo must be under ${MAX_MB} MB.`;
+    return fmt(m.portfolio.errors.tooBig, { mb: MAX_MB });
   return null;
 }
 
@@ -72,6 +75,8 @@ const toPayload = (d: Details) => ({
 export function PortfolioManager() {
   const { result, reload, set } = useApi(listPortfolio);
   const [adding, setAdding] = useState(false);
+  const { m, L } = useI18n();
+  const x = m.portfolio;
 
   if (result.state === "loading") return <CardSkeleton className="h-96" />;
   if (result.state === "failed") {
@@ -81,9 +86,9 @@ export function PortfolioManager() {
     ) {
       return (
         <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-stone-200">
-          <p className="text-stone-700">Only professionals have a portfolio.</p>
+          <p className="text-stone-700">{x.onlyProfessionals}</p>
           <ButtonLink href={ROUTES.login} className="mt-4">
-            Log in
+            {L((m) => m.nav.logIn)}
           </ButtonLink>
         </div>
       );
@@ -100,19 +105,17 @@ export function PortfolioManager() {
         <div>
           <ButtonLink href={ROUTES.profile} variant="outline">
             <ArrowLeft aria-hidden />
-            My profile
+            {L((m) => m.portfolio.myProfile)}
           </ButtonLink>
           <h1 className="mt-6 text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-            Your portfolio
+            {x.title}
           </h1>
-          <p className="mt-2 text-lg text-stone-600">
-            Photos of jobs you&apos;ve done. Customers see them on your profile.
-          </p>
+          <p className="mt-2 text-lg text-stone-600">{x.intro}</p>
         </div>
         {!adding && (
           <Button size="lg" onClick={() => setAdding(true)}>
             <Plus aria-hidden />
-            Add a job
+            {L((m) => m.portfolio.addJob)}
           </Button>
         )}
       </div>
@@ -130,10 +133,8 @@ export function PortfolioManager() {
       {items.length === 0 && !adding ? (
         <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
           <ImagePlus className="size-8 text-brand-500" aria-hidden />
-          <h2 className="mt-4 text-xl font-bold text-stone-900">No jobs yet</h2>
-          <p className="mt-2 max-w-sm text-stone-600">
-            Add a few of your best jobs with before and after photos.
-          </p>
+          <h2 className="mt-4 text-xl font-bold text-stone-900">{x.emptyTitle}</h2>
+          <p className="mt-2 max-w-sm text-stone-600">{x.emptyText}</p>
         </div>
       ) : (
         <ul className="space-y-6">
@@ -161,11 +162,12 @@ function DetailFields({
   errors: Record<string, string>;
   onChange: (patch: Partial<Details>) => void;
 }) {
+  const { m, L } = useI18n();
   return (
     <div className="grid gap-6 sm:grid-cols-2">
       <TextInput
-        label="Job title"
-        placeholder="Like kitchen rewiring in Kandy"
+        label={L((m) => m.portfolio.jobTitle, undefined, "start")}
+        placeholder={m.portfolio.jobTitlePlaceholder}
         maxLength={150}
         value={details.title}
         onChange={(title) => onChange({ title })}
@@ -173,15 +175,15 @@ function DetailFields({
         className="sm:col-span-2"
       />
       <SelectInput
-        label="Type of work"
+        label={L((m) => m.portfolio.typeOfWork, undefined, "start")}
         optional
         value={details.category}
         onChange={(category) => onChange({ category })}
-        options={WORK_FIELDS.map((f) => ({ value: f.slug, label: f.name }))}
+        options={WORK_FIELDS.map((w) => ({ value: w.slug, label: m.workFields[w.slug] }))}
         error={errors.category}
       />
       <TextInput
-        label="Finished on"
+        label={L((m) => m.portfolio.finishedOn, undefined, "start")}
         optional
         type="date"
         max={new Date().toISOString().slice(0, 10)}
@@ -190,7 +192,7 @@ function DetailFields({
         error={errors.completedOn}
       />
       <TextArea
-        label="What did you do?"
+        label={L((m) => m.portfolio.whatDidYouDo, undefined, "start")}
         optional
         rows={3}
         maxLength={1000}
@@ -215,17 +217,18 @@ function NewItemForm({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
+  const { m, L, t, locale } = useI18n();
 
   function pick(files: File[]) {
-    const problem = checkPhotos(files, MAX_PORTFOLIO_PHOTOS - photos.length);
+    const problem = checkPhotos(files, MAX_PORTFOLIO_PHOTOS - photos.length, m, locale);
     setErrors((e) => ({ ...e, images: problem ?? "" }));
     if (!problem) setPhotos([...photos, ...files]);
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const found = checkDetails(details);
-    if (photos.length === 0) found.images = "Add at least one photo.";
+    const found = checkDetails(details, m);
+    if (photos.length === 0) found.images = m.portfolio.errors.noPhotos;
     setErrors(found);
     setFailure(null);
     if (Object.values(found).some(Boolean)) return;
@@ -237,9 +240,7 @@ function NewItemForm({
       setSaving(false);
       if (error instanceof ApiError)
         setErrors(fieldErrorsFromApi(error.fieldErrors));
-      setFailure(
-        errorMessage(error, "We couldn't save this job. Please try again."),
-      );
+      setFailure(errorMessage(error, m.portfolio.saveFailed));
     }
   }
 
@@ -250,7 +251,7 @@ function NewItemForm({
       className="rounded-3xl bg-white p-6 ring-1 ring-stone-200 sm:p-8"
     >
       <h2 className="text-xl font-bold tracking-tight text-stone-900">
-        Add a job
+        {m.portfolio.addJob}
       </h2>
       <div className="mt-6">
         <DetailFields
@@ -260,10 +261,9 @@ function NewItemForm({
         />
       </div>
       <div className="mt-6">
-        <p className="text-[15px] font-semibold text-stone-900">Photos</p>
+        <p className="text-[15px] font-semibold text-stone-900">{m.portfolio.photos}</p>
         <p className="mt-1 text-sm text-stone-500">
-          1 to {MAX_PORTFOLIO_PHOTOS} photos. JPG, PNG or WebP, up to {MAX_MB}{" "}
-          MB each.
+          {t((m) => m.portfolio.photosHint, { max: MAX_PORTFOLIO_PHOTOS, mb: MAX_MB })}
         </p>
         {photos.length > 0 && (
           <ul className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
@@ -272,7 +272,7 @@ function NewItemForm({
                 <LocalPreview file={file} />
                 <button
                   type="button"
-                  aria-label={`Remove ${file.name}`}
+                  aria-label={t((m) => m.common.removeFile, { name: file.name })}
                   onClick={() => setPhotos(photos.filter((_, j) => j !== i))}
                   className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full bg-stone-950/70 text-white hover:bg-stone-950"
                 >
@@ -290,7 +290,7 @@ function NewItemForm({
             className="mt-3"
           >
             <ImagePlus aria-hidden />
-            Choose photos
+            {L((m) => m.portfolio.choosePhotos)}
           </FilePickerButton>
         )}
         <FieldError
@@ -305,10 +305,14 @@ function NewItemForm({
       )}
       <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
         <Button variant="outline" onClick={onCancel} disabled={saving}>
-          Cancel
+          {L((m) => m.common.cancel)}
         </Button>
         <Button type="submit" disabled={saving}>
-          {saving ? <Busy>Saving…</Busy> : "Add to portfolio"}
+          {saving ? (
+            <Busy>{L((m) => m.common.saving)}</Busy>
+          ) : (
+            L((m) => m.portfolio.addToPortfolio)
+          )}
         </Button>
       </div>
     </form>
@@ -345,6 +349,8 @@ function ItemCard({
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const { m, L, t, f, locale } = useI18n();
+  const x = m.portfolio;
 
   async function run(action: () => Promise<void>, fallback: string) {
     setBusy(true);
@@ -373,24 +379,26 @@ function ItemCard({
 
   function save(event: FormEvent) {
     event.preventDefault();
-    const found = checkDetails(details);
+    const found = checkDetails(details, m);
     setErrors(found);
     if (Object.keys(found).length) return;
     run(async () => {
       onChange(await updatePortfolioItem(item.id, toPayload(details)));
       setEditing(false);
-    }, "We couldn't save your changes.");
+    }, x.changesFailed);
   }
 
   function addPhotos(files: File[]) {
     const problem = checkPhotos(
       files,
       MAX_PORTFOLIO_PHOTOS - item.images.length,
+      m,
+      locale,
     );
     if (problem) return setFailure(problem);
     run(
       async () => onChange(await addPortfolioImages(item.id, files)),
-      "We couldn't add the photos.",
+      x.addPhotosFailed,
     );
   }
 
@@ -409,10 +417,10 @@ function ItemCard({
               onClick={() => setEditing(false)}
               disabled={busy}
             >
-              Cancel
+              {L((m) => m.common.cancel)}
             </Button>
             <Button type="submit" disabled={busy}>
-              {busy ? <Busy>Saving…</Busy> : "Save"}
+              {busy ? <Busy>{L((m) => m.common.saving)}</Busy> : L((m) => m.portfolio.save)}
             </Button>
           </div>
         </form>
@@ -424,8 +432,8 @@ function ItemCard({
             </h2>
             <p className="mt-1 text-sm text-stone-500">
               {[
-                workFieldName(item.category),
-                item.completedOn && formatDate(item.completedOn),
+                workFieldName(m, item.category),
+                item.completedOn && f.date(item.completedOn),
               ]
                 .filter(Boolean)
                 .join(" · ")}
@@ -439,7 +447,7 @@ function ItemCard({
           <div className="flex gap-2">
             <Button variant="outline" onClick={startEditing} disabled={busy}>
               <Pencil aria-hidden />
-              Edit
+              {L((m) => m.portfolio.edit)}
             </Button>
             {confirmDelete ? (
               <Button
@@ -447,17 +455,17 @@ function ItemCard({
                   run(async () => {
                     await deletePortfolioItem(item.id);
                     onDeleted();
-                  }, "We couldn't remove this job.")
+                  }, x.removeFailed)
                 }
                 disabled={busy}
                 className="bg-red-600 hover:bg-red-700 active:bg-red-800"
               >
-                Remove for good
+                {L((m) => m.portfolio.removeForGood)}
               </Button>
             ) : (
               <Button
                 variant="outline"
-                aria-label={`Remove ${item.title}`}
+                aria-label={t((m) => m.common.removeFile, { name: item.title })}
                 onClick={() => setConfirmDelete(true)}
                 disabled={busy}
               >
@@ -473,7 +481,7 @@ function ItemCard({
           <li key={image.id} className="relative aspect-square">
             <Image
               src={image.url}
-              alt={`${item.title}, photo ${i + 1}`}
+              alt={t((m) => m.portfolio.photoAlt, { title: item.title, number: i + 1 })}
               fill
               unoptimized
               className="rounded-xl object-cover ring-1 ring-stone-200"
@@ -481,13 +489,13 @@ function ItemCard({
             {item.images.length > 1 && (
               <button
                 type="button"
-                aria-label={`Remove photo ${i + 1}`}
+                aria-label={t((m) => m.portfolio.removePhoto, { number: i + 1 })}
                 disabled={busy}
                 onClick={() =>
                   run(
                     async () =>
                       onChange(await removePortfolioImage(item.id, image.id)),
-                    "We couldn't remove the photo.",
+                    x.removePhotoFailed,
                   )
                 }
                 className="absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full bg-stone-950/70 text-white hover:bg-stone-950 disabled:opacity-50"
@@ -507,11 +515,11 @@ function ItemCard({
               className="size-full! flex-col rounded-xl! border-2 border-dashed px-2 text-sm whitespace-normal"
             >
               {busy ? (
-                <Busy>Saving…</Busy>
+                <Busy>{L((m) => m.common.saving)}</Busy>
               ) : (
                 <>
                   <ImagePlus aria-hidden />
-                  Add photos
+                  {L((m) => m.portfolio.addPhotos)}
                 </>
               )}
             </FilePickerButton>

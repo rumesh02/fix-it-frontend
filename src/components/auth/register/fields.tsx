@@ -3,6 +3,7 @@ import { Check, ChevronDown, type LucideIcon } from "lucide-react";
 import {
   Field,
   FieldError,
+  OptionalMark,
   describedBy,
   inputBase,
   inputState,
@@ -18,7 +19,8 @@ import type { FieldName, FieldsOf, RegisterForm } from "./form";
 type ControlProps<Name extends FieldName> = {
   form: RegisterForm;
   name: Name;
-  label: string;
+  /** A StableLabel (L), so the label keeps its size in both languages. */
+  label: ReactNode;
   hint?: ReactNode;
   optional?: boolean;
   className?: string;
@@ -76,6 +78,7 @@ export function TextField({
       hintId={control.hintId}
       error={control.error}
       errorId={control.errorId}
+      fitId={`register.${name}`}
       className={className}
     >
       <input
@@ -119,6 +122,7 @@ export function TextAreaField({
       hintId={control.hintId}
       error={control.error}
       errorId={control.errorId}
+      fitId={`register.${name}`}
       className={className}
     >
       <textarea
@@ -150,11 +154,14 @@ export function SelectField({
   className,
   placeholder,
   options,
+  optionLabel = (option) => option,
   disabled,
   onChange,
 }: ControlProps<FieldsOf<string>> & {
   placeholder: string;
   options: string[];
+  /** The words shown for a value (values are sent in English). */
+  optionLabel?: (option: string) => string;
   disabled?: boolean;
   /** Replaces the default update, for fields that also change others. */
   onChange?: (value: string) => void;
@@ -170,6 +177,7 @@ export function SelectField({
       hintId={control.hintId}
       error={control.error}
       errorId={control.errorId}
+      fitId={`register.${name}`}
       className={className}
     >
       <div className="relative">
@@ -198,7 +206,7 @@ export function SelectField({
           </option>
           {options.map((option) => (
             <option key={option} value={option} className="text-stone-900">
-              {option}
+              {optionLabel(option)}
             </option>
           ))}
         </select>
@@ -229,12 +237,14 @@ export function ChoiceGroup({
     >
       <legend className="text-[15px] font-semibold text-stone-900">
         {label}
-        {optional && (
-          <span className="ml-1.5 font-normal text-stone-500">(optional)</span>
-        )}
+        {optional && <OptionalMark />}
       </legend>
       {hint && (
-        <p id={control.hintId} className="mt-1 text-sm text-stone-500">
+        <p
+          id={control.hintId}
+          data-fit={`register.${name}.hint`}
+          className="mt-1 text-sm text-stone-500"
+        >
           {hint}
         </p>
       )}
@@ -249,6 +259,7 @@ export function Chip({
   type,
   name,
   value,
+  label = value,
   checked,
   invalid,
   onChange,
@@ -256,6 +267,8 @@ export function Chip({
   type: "radio" | "checkbox";
   name: FieldName;
   value: string;
+  /** What the chip shows, when not the value itself: a StableLabel. */
+  label?: ReactNode;
   checked: boolean;
   invalid: boolean;
   onChange: () => void;
@@ -279,7 +292,7 @@ export function Chip({
         {type === "checkbox" && checked && (
           <Check className="size-4" strokeWidth={3} aria-hidden />
         )}
-        {value}
+        {label}
       </span>
     </label>
   );
@@ -288,8 +301,13 @@ export function Chip({
 /** Pick one from a short list of words. */
 export function ChipRadioField({
   options,
+  optionLabel,
   ...props
-}: ControlProps<FieldsOf<string>> & { options: string[] }) {
+}: ControlProps<FieldsOf<string>> & {
+  options: string[];
+  /** What each chip shows (a StableLabel); values are sent in English. */
+  optionLabel?: (option: string) => ReactNode;
+}) {
   const { form, name } = props;
   return (
     <ChoiceGroup {...props}>
@@ -300,6 +318,7 @@ export function ChipRadioField({
             type="radio"
             name={name}
             value={option}
+            label={optionLabel?.(option)}
             checked={form.values[name] === option}
             invalid={!!form.errors[name]}
             onChange={() => form.update({ [name]: option })}
@@ -313,8 +332,9 @@ export function ChipRadioField({
 export type CardOption = {
   value: string;
   icon: LucideIcon;
-  title: string;
-  description?: string;
+  /** StableLabels (L), so the card keeps its size in both languages. */
+  title: ReactNode;
+  description?: ReactNode;
 };
 
 /** A card-shaped radio button or checkbox with an icon. */

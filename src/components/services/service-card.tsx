@@ -1,9 +1,12 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { ArrowUpRight } from "lucide-react";
 import { serviceHref } from "@/constants/routes";
 import { cn } from "@/lib/cn";
-import type { ServiceCategory } from "@/types/service";
+import type { ServiceCategory } from "@/constants/services";
+import { useI18n } from "@/i18n/client";
 
 type ServiceCardProps = {
   service: ServiceCategory;
@@ -21,6 +24,8 @@ export function ServiceCard({
   sizes = "(min-width: 1024px) 25vw, 50vw",
   className,
 }: ServiceCardProps) {
+  const { m } = useI18n();
+  const text = m.serviceCatalog[service.slug];
   const large = size === "large";
 
   return (
@@ -57,20 +62,22 @@ export function ServiceCard({
         className="mb-3 block h-1 w-8 rounded-full bg-brand-500 transition-all duration-500 group-hover:w-16"
       />
       <span
+        data-fit={large ? "card.name.large" : "card.name"}
         className={cn(
           "font-semibold leading-tight",
           large ? "text-lg sm:text-xl lg:text-3xl" : "text-lg sm:text-xl",
         )}
       >
-        {service.name}
+        {text.name}
       </span>
       <span
+        data-fit={large ? "card.text.large" : "card.text"}
         className={cn(
           "mt-1.5 hidden leading-relaxed text-stone-200 sm:block",
           large ? "text-[15px] lg:max-w-sm lg:text-lg" : "text-[15px]",
         )}
       >
-        {service.description}
+        {text.description}
       </span>
     </Link>
   );

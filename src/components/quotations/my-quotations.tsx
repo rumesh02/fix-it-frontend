@@ -1,15 +1,16 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { useState } from "react";
 import { CalendarDays, MapPin, Paperclip, Search } from "lucide-react";
 import { JobsFrame, Notice, RoleGate } from "@/components/jobs/role-gate";
-import { formatLkr } from "@/components/jobs/labels";
-import { formatDate, workFieldName } from "@/components/profile/labels";
+import { workFieldName } from "@/components/profile/labels";
 import { CardSkeleton, LoadFailed } from "@/components/profile/parts";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES, jobHref } from "@/constants/routes";
 import { useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { districtName } from "@/i18n/places";
 import { cn } from "@/lib/cn";
 import { listMyQuotations } from "@/services/quotations";
 import type { QuotationSummary } from "@/types/quotation";
@@ -24,6 +25,7 @@ export function QuotationRow({
 }: {
   quotation: QuotationSummary;
 }) {
+  const { m, t, p, f } = useI18n();
   return (
     <li>
       <Link
@@ -32,7 +34,7 @@ export function QuotationRow({
       >
         <div className="min-w-0">
           <p className="text-sm font-semibold text-brand-700">
-            {workFieldName(q.job.category)}
+            {workFieldName(m, q.job.category)}
           </p>
           <h3 className="mt-1 text-lg font-bold tracking-tight text-stone-900 group-hover:text-brand-700">
             {q.job.title}
@@ -40,30 +42,37 @@ export function QuotationRow({
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-600">
             <li className="flex items-center gap-1.5">
               <MapPin className="size-4" aria-hidden />
-              {q.job.city}, {q.job.district}
+              {t((m) => m.jobs.card.place, (m) => ({
+                city: q.job.city,
+                district: districtName(m, q.job.district),
+              }))}
             </li>
             <li className="flex items-center gap-1.5">
               <CalendarDays className="size-4" aria-hidden />
-              Can start {formatDate(q.proposedStartDate)}
+              {t((m) => m.quotes.row.canStart, { date: f.date(q.proposedStartDate) })}
             </li>
             {q.attachmentCount > 0 && (
               <li className="flex items-center gap-1.5">
                 <Paperclip className="size-4" aria-hidden />
-                {q.attachmentCount} file{q.attachmentCount === 1 ? "" : "s"}
+                {p((m) => m.quotes.row.files, q.attachmentCount)}
               </li>
             )}
           </ul>
           <p className="mt-2 text-sm text-stone-500">
-            Sent {formatDate(q.submittedAt)}
-            {q.revisedAt && `, updated ${formatDate(q.revisedAt)}`}
+            {q.revisedAt
+              ? t((m) => m.quotes.row.sentUpdated, {
+                  date: f.date(q.submittedAt),
+                  updated: f.date(q.revisedAt),
+                })
+              : t((m) => m.quotes.row.sent, { date: f.date(q.submittedAt) })}
           </p>
         </div>
         <div className="flex shrink-0 flex-row items-center gap-3 sm:flex-col sm:items-end">
           <p className="text-xl font-bold text-stone-900">
-            {formatLkr(q.price)}
+            {f.lkr(q.price)}
           </p>
           <p className="text-sm text-stone-600">
-            {formatDuration(q.durationValue, q.durationUnit)}
+            {formatDuration(q.durationValue, q.durationUnit, p)}
           </p>
           <QuotationStatusBadge status={q.status} viewer="worker" />
         </div>
@@ -77,6 +86,7 @@ function QuotationList({ show }: { show: Show }) {
   const [page, setPage] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const { result, reload } = useApi(() => listMyQuotations(show, 0, PAGE_SIZE));
+  const { m, L } = useI18n();
 
   if (result.state === "loading") {
     return (
@@ -94,19 +104,15 @@ function QuotationList({ show }: { show: Show }) {
     return show === "active" ? (
       <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
         <Search className="size-8 text-brand-500" aria-hidden />
-        <h2 className="mt-4 text-xl font-bold text-stone-900">
-          No quotations waiting
-        </h2>
-        <p className="mt-2 max-w-sm text-stone-600">
-          Find a job in your line of work and send your price and plan.
-        </p>
+        <h2 className="mt-4 text-xl font-bold text-stone-900">{m.quotes.my.noneTitle}</h2>
+        <p className="mt-2 max-w-sm text-stone-600">{m.quotes.my.noneText}</p>
         <ButtonLink href={ROUTES.findJobs} className="mt-6">
-          Find jobs
+          {L((m) => m.jobs.gate.findJobs)}
         </ButtonLink>
       </div>
     ) : (
       <p className="rounded-3xl bg-white p-8 text-center text-stone-600 ring-1 ring-stone-200">
-        Quotations that were declined, withdrawn or closed will show here.
+        {m.quotes.my.pastEmpty}
       </p>
     );
   }
@@ -133,7 +139,7 @@ function QuotationList({ show }: { show: Show }) {
       {hasMore && (
         <div className="mt-6 text-center">
           <Button variant="outline" onClick={loadMore} disabled={loadingMore}>
-            {loadingMore ? "Loading…" : "Show more"}
+            {L((m) => (loadingMore ? m.common.loading : m.common.showMore))}
           </Button>
         </div>
       )}
@@ -143,31 +149,30 @@ function QuotationList({ show }: { show: Show }) {
 
 function MyQuotationsView() {
   const [show, setShow] = useState<Show>("active");
+  const { m, L } = useI18n();
   return (
     <JobsFrame>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-            My quotations
+            {m.quotes.my.title}
           </h1>
-          <p className="mt-2 text-lg text-stone-600">
-            The quotations you&apos;ve sent, and where each one stands.
-          </p>
+          <p className="mt-2 text-lg text-stone-600">{m.quotes.my.intro}</p>
         </div>
         <ButtonLink href={ROUTES.findJobs}>
           <Search aria-hidden />
-          Find jobs
+          {L((m) => m.jobs.gate.findJobs)}
         </ButtonLink>
       </div>
       <div
         role="tablist"
-        aria-label="Which quotations"
+        aria-label={m.quotes.my.tabs}
         className="mt-8 mb-6 flex gap-2"
       >
         {(
           [
-            ["active", "Active"],
-            ["past", "Past"],
+            ["active", L((m) => m.quotes.my.active)],
+            ["past", L((m) => m.quotes.my.past)],
           ] as const
         ).map(([value, label]) => (
           <button
@@ -194,23 +199,21 @@ function MyQuotationsView() {
 
 /** /my-quotations: the worker's quotations ("My Applications" in the overview). */
 export function MyQuotations() {
+  const { m, L } = useI18n();
   return (
     <RoleGate
       roles={["provider"]}
-      loggedOut={{
-        title: "Log in to see your quotations",
-        text: "The quotations you've sent are here once you log in.",
-      }}
+      loggedOut={{ title: m.quotes.my.loggedOutTitle, text: m.quotes.my.loggedOutText }}
       wrongRole={
         <Notice
-          title="This page is for professionals"
+          title={m.jobs.gate.professionalsOnly}
           actions={
             <ButtonLink href={ROUTES.myJobs} size="lg" fullWidthOnMobile>
-              My jobs
+              {L((m) => m.jobs.my.title)}
             </ButtonLink>
           }
         >
-          Customers find the quotations for their jobs on each job&apos;s page.
+          {m.quotes.my.customersText}
         </Notice>
       }
     >

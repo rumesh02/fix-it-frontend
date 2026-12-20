@@ -19,15 +19,11 @@ import {
   LoadFailed,
   SectionCard,
 } from "@/components/profile/parts";
-import {
-  WEEKDAYS,
-  WORK_TYPE_LABELS,
-  formatDate,
-  formatTime,
-  workFieldName,
-} from "@/components/profile/labels";
+import { WEEKDAYS, workFieldName } from "@/components/profile/labels";
 import { ROUTES } from "@/constants/routes";
 import { useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { districtName } from "@/i18n/places";
 import { ApiError } from "@/lib/api";
 import { getPublicWorker } from "@/services/profile";
 import type { PublicWorker } from "@/types/profile";
@@ -53,17 +49,17 @@ export function PublicWorkerView() {
 }
 
 function NotFound() {
+  const { m, L } = useI18n();
+  const x = m.publicWorker;
   return (
     <div className="flex flex-col items-center rounded-3xl bg-white px-6 py-16 text-center ring-1 ring-stone-200">
       <SearchX className="size-10 text-stone-400" aria-hidden />
       <h1 className="mt-4 text-2xl font-bold tracking-tight text-stone-900">
-        We couldn&apos;t find this professional
+        {x.notFound}
       </h1>
-      <p className="mt-2 max-w-sm text-stone-600">
-        Only verified professionals have a public profile.
-      </p>
+      <p className="mt-2 max-w-sm text-stone-600">{x.notFoundText}</p>
       <ButtonLink href={ROUTES.services} className="mt-6">
-        Browse services
+        {L((m) => m.publicWorker.browse)}
       </ButtonLink>
     </div>
   );
@@ -75,6 +71,8 @@ function Profile({ worker }: { worker: PublicWorker }) {
   const awayNow = worker.timeOff.find(
     (t) => t.startsOn <= today && t.endsOn >= today,
   );
+  const { m, L, t, f } = useI18n();
+  const x = m.publicWorker;
 
   return (
     <div className="space-y-6">
@@ -92,20 +90,21 @@ function Profile({ worker }: { worker: PublicWorker }) {
           <div className="min-w-0 flex-1">
             <p className="flex items-center gap-2 text-sm font-semibold tracking-wide text-emerald-300 uppercase">
               <BadgeCheck className="size-4" aria-hidden />
-              Verified professional
+              {L((m) => m.publicWorker.verified, undefined, "start")}
             </p>
             <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
               {worker.name}
             </h1>
             <p className="mt-2 text-lg text-white/85">
-              {workFieldName(worker.primaryCategory)}
-              {worker.experience && ` · ${worker.experience}`}
+              {workFieldName(m, worker.primaryCategory)}
+              {worker.experience &&
+                ` · ${(m.register.experience as Record<string, string>)[worker.experience] ?? worker.experience}`}
             </p>
             <ul className="mt-3 flex flex-wrap gap-x-6 gap-y-2 text-white/75">
               {(worker.baseCity || worker.baseDistrict) && (
                 <li className="flex items-center gap-2">
                   <MapPin className="size-4" aria-hidden />
-                  {[worker.baseCity, worker.baseDistrict]
+                  {[worker.baseCity, worker.baseDistrict && districtName(m, worker.baseDistrict)]
                     .filter(Boolean)
                     .join(", ")}
                 </li>
@@ -113,12 +112,12 @@ function Profile({ worker }: { worker: PublicWorker }) {
               {worker.workType && (
                 <li className="flex items-center gap-2">
                   <Clock className="size-4" aria-hidden />
-                  {WORK_TYPE_LABELS[worker.workType]}
+                  {m.labels.workType[worker.workType]}
                 </li>
               )}
               <li className="flex items-center gap-2">
                 <CalendarDays className="size-4" aria-hidden />
-                On FixIT since {formatDate(worker.memberSince)}
+                {t((m) => m.publicWorker.since, { date: f.date(worker.memberSince) })}
               </li>
             </ul>
             <a
@@ -133,14 +132,14 @@ function Profile({ worker }: { worker: PublicWorker }) {
 
       {awayNow && (
         <p className="rounded-2xl bg-amber-50 p-5 text-amber-900 ring-1 ring-amber-200">
-          Away until {formatDate(awayNow.endsOn)}.
+          {t((m) => m.publicWorker.away, { date: f.date(awayNow.endsOn) })}
         </p>
       )}
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {worker.description && (
-            <SectionCard title="About">
+            <SectionCard title={x.about}>
               <p className="whitespace-pre-line text-stone-700">
                 {worker.description}
               </p>
@@ -149,9 +148,9 @@ function Profile({ worker }: { worker: PublicWorker }) {
           <div id="reviews" className="scroll-mt-24">
             <WorkerReviews workerId={worker.id} workerName={worker.name} />
           </div>
-          <SectionCard title="Past work">
+          <SectionCard title={x.pastWork}>
             {worker.portfolio.length === 0 ? (
-              <p className="text-stone-600">No photos yet.</p>
+              <p className="text-stone-600">{x.noPhotos}</p>
             ) : (
               <ul className="space-y-8">
                 {worker.portfolio.map((item) => (
@@ -161,8 +160,8 @@ function Profile({ worker }: { worker: PublicWorker }) {
                     </h3>
                     <p className="text-sm text-stone-500">
                       {[
-                        workFieldName(item.category),
-                        item.completedOn && formatDate(item.completedOn),
+                        workFieldName(m, item.category),
+                        item.completedOn && f.date(item.completedOn),
                       ]
                         .filter(Boolean)
                         .join(" · ")}
@@ -175,7 +174,7 @@ function Profile({ worker }: { worker: PublicWorker }) {
                         <li key={image.id} className="relative aspect-[4/3]">
                           <Image
                             src={image.url}
-                            alt={`${item.title}, photo ${i + 1}`}
+                            alt={t((m) => m.publicWorker.photoAlt, { title: item.title, n: i + 1 })}
                             fill
                             unoptimized
                             className="rounded-xl object-cover ring-1 ring-stone-200"
@@ -191,7 +190,7 @@ function Profile({ worker }: { worker: PublicWorker }) {
         </div>
 
         <div className="space-y-6">
-          <SectionCard title="Services">
+          <SectionCard title={x.services}>
             <ul className="flex flex-wrap gap-2">
               {[worker.primaryCategory, ...others]
                 .filter(Boolean)
@@ -200,37 +199,42 @@ function Profile({ worker }: { worker: PublicWorker }) {
                     key={slug}
                     className="rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-800 ring-1 ring-brand-100"
                   >
-                    {workFieldName(slug)}
+                    {workFieldName(m, slug)}
                   </li>
                 ))}
             </ul>
             {worker.otherWork && (
               <p className="mt-3 text-sm text-stone-600">
-                Also: {worker.otherWork}
+                {t((m) => m.publicWorker.also, { text: worker.otherWork })}
               </p>
             )}
           </SectionCard>
-          <SectionCard title="Areas">
-            <p className="text-stone-700">{worker.coverage.join(", ")}</p>
+          <SectionCard title={x.areas}>
+            <p className="text-stone-700">
+              {worker.coverage.map((d) => districtName(m, d)).join(", ")}
+            </p>
             {worker.travelAvailable && (
               <p className="mt-3 flex items-center gap-2 text-sm text-stone-600">
                 <Plane className="size-4" aria-hidden />
-                Can travel further for bigger jobs
+                {x.travel}
               </p>
             )}
           </SectionCard>
           {worker.workingHours.length > 0 && (
-            <SectionCard title="Working hours">
+            <SectionCard title={x.hours}>
               <dl className="space-y-2 text-[15px]">
-                {WEEKDAYS.map((d) => {
-                  const h = worker.workingHours.find((x) => x.day === d.value);
+                {WEEKDAYS.map((day) => {
+                  const h = worker.workingHours.find((wh) => wh.day === day);
                   return (
-                    <div key={d.value} className="flex justify-between gap-4">
-                      <dt className="text-stone-600">{d.label}</dt>
+                    <div key={day} className="flex justify-between gap-4">
+                      <dt className="text-stone-600">{m.labels.weekdays[day]}</dt>
                       <dd className={h ? "text-stone-900" : "text-stone-400"}>
                         {h
-                          ? `${formatTime(h.start)} – ${formatTime(h.end)}`
-                          : "Closed"}
+                          ? t((m) => m.publicWorker.timeRange, {
+                              start: f.timeOfDay(h.start),
+                              end: f.timeOfDay(h.end),
+                            })
+                          : x.closed}
                       </dd>
                     </div>
                   );

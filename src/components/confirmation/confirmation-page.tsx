@@ -1,7 +1,8 @@
 "use client";
 
-import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import Link from "@/i18n/navigation";
+import { useParams } from "next/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
@@ -22,8 +23,6 @@ import {
 import { Busy, FormAlert, TextArea } from "@/components/forms/controls";
 import { JobStatusBadge } from "@/components/jobs/job-card";
 import { JobsFrame, Notice, RoleGate } from "@/components/jobs/role-gate";
-import { formatLkr } from "@/components/jobs/labels";
-import { formatDate } from "@/components/profile/labels";
 import {
   Avatar,
   CardSkeleton,
@@ -42,6 +41,8 @@ import {
 } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
 import { useLiveEvent } from "@/hooks/use-live";
+import { useI18n } from "@/i18n/client";
+import { formatters } from "@/i18n/format";
 import { ApiError } from "@/lib/api";
 import {
   CONFIRMATION_LIMITS,
@@ -57,13 +58,11 @@ import type { AppNotification } from "@/types/notification";
 /** /jobs/[id]/confirmation: both sides confirm the selected worker; afterwards, the booking and contacts. */
 export function ConfirmationPage() {
   const { id } = useParams<{ id: string }>();
+  const { m } = useI18n();
   return (
     <RoleGate
       roles={["customer", "provider", "admin"]}
-      loggedOut={{
-        title: "Log in to confirm the booking",
-        text: "Confirming a job, and the contact details that come with it, are here once you log in.",
-      }}
+      loggedOut={{ title: m.confirm.loggedOutTitle, text: m.confirm.loggedOutText }}
       wrongRole={null}
     >
       {() => <ConfirmationLoader id={id} />}
@@ -73,6 +72,7 @@ export function ConfirmationPage() {
 
 function ConfirmationLoader({ id }: { id: string }) {
   const { result, reload, set } = useApi(() => getConfirmation(id));
+  const { m, L } = useI18n();
   // The other side acted on this job: load again, quietly.
   useLiveEvent<{ notification: AppNotification }>(
     "notification",
@@ -100,15 +100,14 @@ function ConfirmationLoader({ id }: { id: string }) {
       <JobsFrame>
         {notFound ? (
           <Notice
-            title="There's nothing to confirm here"
+            title={m.confirm.nothing}
             actions={
               <ButtonLink href={jobHref(id)} size="lg" fullWidthOnMobile>
-                Go to the job
+                {L((m) => m.reviews.page.goToJob)}
               </ButtonLink>
             }
           >
-            Either nobody has been selected for this job, or the selection
-            changed.
+            {m.confirm.nothingText}
           </Notice>
         ) : (
           <LoadFailed onRetry={reload} />
@@ -126,27 +125,28 @@ function ConfirmationView({
   view: Confirmation;
   onChange: (view: Confirmation) => void;
 }) {
+  const { m, L, t, p, f } = useI18n();
+  const x = m.confirm;
   const assigned = view.status === "assigned";
-  const otherName =
-    view.you === "worker" ? view.customerName : view.worker.name;
+  const names = {
+    customer: view.customerName,
+    worker: view.worker.name,
+    other: view.you === "worker" ? view.customerName : view.worker.name,
+  };
   const heading = assigned
-    ? "Booked"
+    ? x.booked
     : view.status === "cancelled"
-      ? "This job was cancelled"
-      : "Confirm the booking";
+      ? x.cancelled
+      : x.confirmBooking;
   let intro: string;
   if (assigned) {
-    intro =
-      view.you === "admin"
-        ? `${view.customerName} and ${view.worker.name} both confirmed this job.`
-        : `You and ${otherName} have both confirmed. Here's how to reach each other.`;
+    intro = t((m) => (view.you === "admin" ? m.confirm.bookedAdmin : m.confirm.bookedYou), names);
   } else if (view.you === "worker") {
-    intro =
-      "The customer chose your quotation. Confirm to take the job on these terms, or turn it down.";
+    intro = x.workerIntro;
   } else if (view.you === "customer") {
-    intro = `You chose ${view.worker.name}. You both confirm the terms below; then the job is booked and you can see each other's contact details.`;
+    intro = t((m) => m.confirm.customerIntro, names);
   } else {
-    intro = "You're seeing this confirmation as an admin.";
+    intro = x.adminIntro;
   }
 
   return (
@@ -156,7 +156,7 @@ function ConfirmationView({
         className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-stone-700 hover:text-stone-900"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        Back to the job
+        {L((m) => m.quoteForm.backToJob, undefined, "start")}
       </Link>
 
       <header className="mt-4 rounded-3xl bg-white p-6 ring-1 ring-stone-200 sm:p-8">
@@ -170,16 +170,16 @@ function ConfirmationView({
           <Step
             who={
               view.you === "customer"
-                ? "You (customer)"
-                : `${view.customerName} (customer)`
+                ? x.youCustomer
+                : t((m) => m.confirm.nameCustomer, { name: view.customerName })
             }
             at={view.customerConfirmedAt}
           />
           <Step
             who={
               view.you === "worker"
-                ? "You (professional)"
-                : `${view.worker.name} (professional)`
+                ? x.youWorker
+                : t((m) => m.confirm.nameWorker, { name: view.worker.name })
             }
             at={view.workerConfirmedAt}
           />
@@ -189,21 +189,18 @@ function ConfirmationView({
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
         <div className="space-y-6">
           <SectionCard
-            title={assigned ? "What you agreed" : "What you're agreeing to"}
+            title={assigned ? x.agreed : x.agreeing}
           >
             <p className="text-3xl font-bold tracking-tight text-stone-900">
-              {formatLkr(view.terms.price)}
+              {f.lkr(view.terms.price)}
             </p>
             <p className="mt-1 text-[15px] text-stone-600">
-              {formatDuration(
-                view.terms.durationValue,
-                view.terms.durationUnit,
-              )}{" "}
-              to finish · can start {formatDate(view.terms.proposedStartDate)}
+              {t((m) => m.confirm.summary, {
+                duration: formatDuration(view.terms.durationValue, view.terms.durationUnit, p),
+                date: f.date(view.terms.proposedStartDate),
+              })}
             </p>
-            <h3 className="mt-6 text-sm font-medium text-stone-500">
-              The plan
-            </h3>
+            <h3 className="mt-6 text-sm font-medium text-stone-500">{x.plan}</h3>
             <p className="mt-1 text-[15px] whitespace-pre-line text-stone-900">
               {view.terms.proposal}
             </p>
@@ -225,10 +222,7 @@ function ConfirmationView({
           {!assigned && view.you !== "admin" && (
             <p className="flex gap-3 rounded-2xl bg-brand-50 p-4 text-[15px] text-brand-900">
               <Lock className="mt-0.5 size-5 shrink-0" aria-hidden />
-              <span>
-                The exact address and phone numbers are shared only once you
-                have both confirmed.
-              </span>
+              <span className="min-w-0 flex-1">{x.privateNote}</span>
             </p>
           )}
         </aside>
@@ -238,6 +232,7 @@ function ConfirmationView({
 }
 
 function Step({ who, at }: { who: string; at: string | null }) {
+  const { m, t, f } = useI18n();
   return (
     <li className="flex items-center gap-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
       {at ? (
@@ -250,7 +245,7 @@ function Step({ who, at }: { who: string; at: string | null }) {
           {who}
         </span>
         <span className="block text-sm text-stone-600">
-          {at ? `Confirmed ${formatDate(at)}` : "Not confirmed yet"}
+          {at ? t((m) => m.confirm.confirmedOn, { date: f.date(at) }) : m.confirm.notConfirmed}
         </span>
       </span>
     </li>
@@ -259,8 +254,9 @@ function Step({ who, at }: { who: string; at: string | null }) {
 
 function WorkerCard({ view }: { view: Confirmation }) {
   const w = view.worker;
+  const { m, L } = useI18n();
   return (
-    <SectionCard title="The professional">
+    <SectionCard title={m.reviews.page.theProfessional}>
       <div className="flex items-center gap-4">
         <Avatar
           name={w.name}
@@ -272,7 +268,7 @@ function WorkerCard({ view }: { view: Confirmation }) {
           {w.verified && (
             <p className="mt-0.5 inline-flex items-center gap-1 text-sm font-semibold text-emerald-700">
               <BadgeCheck className="size-4" aria-hidden />
-              Verified
+              {L((m) => m.compare.card.verified)}
             </p>
           )}
         </div>
@@ -282,7 +278,7 @@ function WorkerCard({ view }: { view: Confirmation }) {
         variant="outline"
         className="mt-5 w-full"
       >
-        See their profile
+        {L((m) => m.reviews.page.seeProfile)}
       </ButtonLink>
     </SectionCard>
   );
@@ -301,13 +297,18 @@ function CustomerActions({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L, t, all } = useI18n();
+  const x = m.confirm;
+  const price = (mm: typeof m) => ({
+    price: formatters(mm === all.si ? "si" : "en").lkr(view.terms.price),
+  });
 
   async function confirm() {
     const trimmed = address.trim();
     const found: Record<string, string> = {};
-    if (!trimmed) found.exactAddress = "Enter the address where the work is.";
+    if (!trimmed) found.exactAddress = x.addressRequired;
     else if (trimmed.length < CONFIRMATION_LIMITS.addressMin)
-      found.exactAddress = "Add a bit more: house number, street and town.";
+      found.exactAddress = x.addressShort;
     setErrors(found);
     if (Object.keys(found).length) return;
     setSaving(true);
@@ -330,12 +331,7 @@ function CustomerActions({
           ),
         );
       } else {
-        setProblem(
-          errorMessage(
-            error,
-            "We couldn't confirm just now. Please try again.",
-          ),
-        );
+        setProblem(errorMessage(error, x.failed));
       }
     } finally {
       setSaving(false);
@@ -345,14 +341,13 @@ function CustomerActions({
   return (
     <>
       {view.canConfirm ? (
-        <SectionCard title="Confirm and add the address">
+        <SectionCard title={x.addAddress}>
           <p className="text-[15px] text-stone-700">
-            Where should {view.worker.name} come? Only they see it, and only
-            once you&apos;ve both confirmed.
+            {t((m) => m.confirm.whereText, { worker: view.worker.name })}
           </p>
           <TextArea
-            label="Exact address"
-            hint="House number, street, town"
+            label={L((m) => m.confirm.address, undefined, "start")}
+            hint={x.addressHint}
             rows={3}
             maxLength={CONFIRMATION_LIMITS.addressMax}
             className="mt-4"
@@ -362,8 +357,8 @@ function CustomerActions({
             autoComplete="street-address"
           />
           <TextArea
-            label="Directions or access notes"
-            hint="Gate colour, parking, who to ask for"
+            label={L((m) => m.confirm.access, undefined, "start")}
+            hint={x.accessHint}
             optional
             rows={3}
             maxLength={CONFIRMATION_LIMITS.notesMax}
@@ -379,20 +374,19 @@ function CustomerActions({
           )}
           <Button className="mt-5 w-full" onClick={confirm} disabled={saving}>
             {saving ? (
-              <Busy>Confirming…</Busy>
+              <Busy>{L((m) => m.confirm.confirming)}</Busy>
             ) : (
               <>
                 <Handshake aria-hidden />
-                Confirm for {formatLkr(view.terms.price)}
+                {L((m) => m.confirm.confirmFor, price)}
               </>
             )}
           </Button>
         </SectionCard>
       ) : (
-        <SectionCard title="You've confirmed">
+        <SectionCard title={x.youConfirmed}>
           <p className="text-[15px] text-stone-700">
-            Now it&apos;s up to {view.worker.name}. We&apos;ll let you know as
-            soon as they confirm.
+            {t((m) => m.confirm.upToWorker, { worker: view.worker.name })}
           </p>
           {view.address && (
             <p className="mt-4 flex gap-3 text-[15px] text-stone-700">
@@ -400,7 +394,7 @@ function CustomerActions({
                 className="mt-0.5 size-5 shrink-0 text-stone-500"
                 aria-hidden
               />
-              <span>
+              <span className="min-w-0 flex-1">
                 {view.address.exactAddress}
                 {view.address.accessNotes && (
                   <span className="mt-1 block text-stone-500">
@@ -422,6 +416,7 @@ function UndoSelection({ view }: { view: Confirmation }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L, t } = useI18n();
 
   async function undo() {
     setSaving(true);
@@ -430,7 +425,7 @@ function UndoSelection({ view }: { view: Confirmation }) {
       await unselectQuotation(view.terms.quotationId);
       router.push(compareQuotationsHref(view.jobId));
     } catch (error) {
-      setProblem(errorMessage(error, "That didn't work. Please try again."));
+      setProblem(errorMessage(error, m.compare.card.failed));
       setSaving(false);
     }
   }
@@ -443,15 +438,15 @@ function UndoSelection({ view }: { view: Confirmation }) {
         onClick={() => setOpen(true)}
       >
         <Undo2 aria-hidden />
-        Choose someone else
+        {L((m) => m.confirm.chooseElse)}
       </Button>
     );
   }
   return (
     <ConfirmBox
-      title={`Undo choosing ${view.worker.name}?`}
-      text="The job takes quotations again and you can choose another. Anything you've confirmed is forgotten."
-      yes="Yes, undo"
+      title={t((m) => m.confirm.undoTitle, { worker: view.worker.name })}
+      text={m.confirm.undoText}
+      yes={L((m) => m.confirm.undoYes)}
       busy={saving}
       problem={problem}
       onYes={undo}
@@ -473,6 +468,8 @@ function WorkerActions({
   const [problem, setProblem] = useState<string | null>(null);
   const [declining, setDeclining] = useState(false);
   const [reason, setReason] = useState("");
+  const { m, L, r, f } = useI18n();
+  const x = m.confirm;
 
   async function confirm() {
     setSaving(true);
@@ -480,9 +477,7 @@ function WorkerActions({
     try {
       onChange(await confirmAsWorker(view.jobId));
     } catch (error) {
-      setProblem(
-        errorMessage(error, "We couldn't confirm just now. Please try again."),
-      );
+      setProblem(errorMessage(error, x.failed));
     } finally {
       setSaving(false);
     }
@@ -495,7 +490,7 @@ function WorkerActions({
       await declineJob(view.jobId, reason);
       router.push(jobHref(view.jobId));
     } catch (error) {
-      setProblem(errorMessage(error, "That didn't work. Please try again."));
+      setProblem(errorMessage(error, m.compare.card.failed));
       setSaving(false);
     }
   }
@@ -503,15 +498,13 @@ function WorkerActions({
   return (
     <>
       {view.canConfirm ? (
-        <SectionCard title="Take the job?">
+        <SectionCard title={x.takeJob}>
           <p className="text-[15px] text-stone-700">
-            By confirming, you agree to do this job for{" "}
-            <span className="font-semibold">{formatLkr(view.terms.price)}</span>
-            , starting {formatDate(view.terms.proposedStartDate)}, as in your
-            quotation.
-            {view.customerConfirmedAt
-              ? " The customer has already confirmed, so the job is booked as soon as you do."
-              : ""}
+            {r((m) => m.confirm.takeText, {
+              price: <span className="font-semibold">{f.lkr(view.terms.price)}</span>,
+              date: f.date(view.terms.proposedStartDate),
+            })}
+            {view.customerConfirmedAt ? x.alreadyConfirmed : ""}
           </p>
           {problem && !declining && (
             <div className="mt-4">
@@ -520,29 +513,26 @@ function WorkerActions({
           )}
           <Button className="mt-5 w-full" onClick={confirm} disabled={saving}>
             {saving && !declining ? (
-              <Busy>Confirming…</Busy>
+              <Busy>{L((m) => m.confirm.confirming)}</Busy>
             ) : (
               <>
                 <Handshake aria-hidden />
-                Confirm the job
+                {L((m) => m.confirm.confirmJob)}
               </>
             )}
           </Button>
         </SectionCard>
       ) : (
-        <SectionCard title="You've confirmed">
-          <p className="text-[15px] text-stone-700">
-            Now it&apos;s up to the customer. We&apos;ll let you know as soon as
-            they confirm; you&apos;ll get the address and phone number then.
-          </p>
+        <SectionCard title={x.youConfirmed}>
+          <p className="text-[15px] text-stone-700">{x.upToCustomer}</p>
         </SectionCard>
       )}
       {view.canDecline &&
         (declining ? (
           <ConfirmBox
-            title="Turn this job down?"
-            text="The customer is told and can choose someone else. You can't quote for this job again."
-            yes="Yes, turn it down"
+            title={x.turnDownTitle}
+            text={x.turnDownText}
+            yes={L((m) => m.confirm.turnDownYes)}
             busy={saving}
             problem={problem}
             onYes={decline}
@@ -552,7 +542,7 @@ function WorkerActions({
             }}
           >
             <TextArea
-              label="Tell the customer why"
+              label={L((m) => m.confirm.why, undefined, "start")}
               optional
               rows={3}
               maxLength={CONFIRMATION_LIMITS.reasonMax}
@@ -568,7 +558,7 @@ function WorkerActions({
             onClick={() => setDeclining(true)}
           >
             <X aria-hidden />
-            Turn the job down
+            {L((m) => m.confirm.turnDown)}
           </Button>
         ))}
     </>
@@ -578,15 +568,17 @@ function WorkerActions({
 /** Once both have confirmed: how to reach the other side, and where the work is. */
 function Contacts({ view }: { view: Confirmation }) {
   const contacts = view.contacts;
+  const { m, L, t } = useI18n();
+  const x = m.confirm;
   if (!contacts) return null;
   const cards: { title: string; contact: Contact }[] =
     view.you === "customer"
-      ? [{ title: "Your professional", contact: contacts.worker }]
+      ? [{ title: x.yourProfessional, contact: contacts.worker }]
       : view.you === "worker"
-        ? [{ title: "Your customer", contact: contacts.customer }]
+        ? [{ title: m.reviews.page.yourCustomer, contact: contacts.customer }]
         : [
-            { title: "Customer", contact: contacts.customer },
-            { title: "Professional", contact: contacts.worker },
+            { title: x.customer, contact: contacts.customer },
+            { title: x.professional, contact: contacts.worker },
           ];
   const otherName =
     view.you === "customer" ? contacts.worker.name : contacts.customer.name;
@@ -618,7 +610,7 @@ function Contacts({ view }: { view: Confirmation }) {
             )}
             {contact.otherContactName && (
               <ContactLine icon={<Phone className="size-4.5" aria-hidden />}>
-                Also: {contact.otherContactName}
+                {t((m) => m.confirm.also, { name: contact.otherContactName })}
                 {contact.otherContactPhone && `, ${contact.otherContactPhone}`}
               </ContactLine>
             )}
@@ -626,7 +618,7 @@ function Contacts({ view }: { view: Confirmation }) {
         </SectionCard>
       ))}
       {contacts.address && (
-        <SectionCard title="Where the work is">
+        <SectionCard title={x.where}>
           <p className="flex gap-3 text-[15px] text-stone-800">
             <MapPin
               className="mt-0.5 size-5 shrink-0 text-stone-500"
@@ -646,7 +638,7 @@ function Contacts({ view }: { view: Confirmation }) {
       {view.you !== "admin" && view.status === "assigned" && (
         <ButtonLink href={chatHref(view.jobId)} className="w-full">
           <MessagesSquare aria-hidden />
-          Message {otherName}
+          {L((m) => m.confirm.message, { name: otherName })}
         </ButtonLink>
       )}
       {view.status === "assigned" && (
@@ -656,7 +648,7 @@ function Contacts({ view }: { view: Confirmation }) {
           className="w-full"
         >
           <ClipboardList aria-hidden />
-          Job progress
+          {L((m) => m.quotes.panel.progress)}
         </ButtonLink>
       )}
       {view.status === "assigned" && view.jobStatus === "completed" && (
@@ -666,7 +658,7 @@ function Contacts({ view }: { view: Confirmation }) {
           className="w-full"
         >
           <Star aria-hidden />
-          Rating and review
+          {L((m) => m.quotes.panel.review)}
         </ButtonLink>
       )}
     </>
@@ -700,13 +692,14 @@ function ConfirmBox({
 }: {
   title: string;
   text: string;
-  yes: string;
+  yes: ReactNode;
   busy: boolean;
   problem: string | null;
   onYes: () => void;
   onNo: () => void;
   children?: ReactNode;
 }) {
+  const { L } = useI18n();
   return (
     <div className="rounded-3xl bg-white p-6 ring-1 ring-stone-200">
       <p className="text-[15px] font-semibold text-stone-900">{title}</p>
@@ -719,10 +712,10 @@ function ConfirmBox({
       )}
       <div className="mt-4 flex flex-col gap-3">
         <Button onClick={onYes} disabled={busy}>
-          {busy ? <Busy>Please wait…</Busy> : yes}
+          {busy ? <Busy>{L((m) => m.compare.card.pleaseWait)}</Busy> : yes}
         </Button>
         <Button variant="outline" onClick={onNo} disabled={busy}>
-          Go back
+          {L((m) => m.compare.card.goBack)}
         </Button>
       </div>
     </div>

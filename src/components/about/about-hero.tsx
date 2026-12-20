@@ -3,8 +3,10 @@ import { HeartHandshake, MapPin } from "lucide-react";
 import { Container } from "@/components/ui/container";
 import { Eyebrow } from "@/components/ui/eyebrow";
 import { Reveal } from "@/components/ui/reveal";
+import { getI18n } from "@/i18n/server";
 
-export function AboutHero() {
+export async function AboutHero() {
+  const { m, L } = await getI18n();
   return (
     <section
       aria-labelledby="about-heading"
@@ -19,20 +21,21 @@ export function AboutHero() {
       <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-12">
         <Reveal className="lg:col-span-6">
           <Eyebrow icon={<HeartHandshake aria-hidden />}>
-            A better connection
+            {L((m) => m.about.hero.eyebrow, undefined, "start")}
           </Eyebrow>
           <h1
             id="about-heading"
+            data-fit="about.hero.title"
             className="mt-5 text-4xl leading-[1.08] font-bold tracking-tight text-balance text-stone-900 sm:text-5xl lg:text-6xl"
           >
-            Good people. Good work.{" "}
-            <span className="block text-brand-600">
-              A place to bring them together.
-            </span>
+            {m.about.hero.title}{" "}
+            <span className="block text-brand-600">{m.about.hero.titleAccent}</span>
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-stone-600 sm:text-xl">
-            Every space needs a little care. And behind every well-maintained
-            home or business is someone with the right skills.
+          <p
+            data-fit="about.hero.text"
+            className="mt-6 max-w-xl text-lg leading-relaxed text-stone-600 sm:text-xl"
+          >
+            {m.about.hero.text}
           </p>
         </Reveal>
 
@@ -90,10 +93,10 @@ export function AboutHero() {
             </span>
             <span>
               <span className="block text-sm font-bold text-stone-900">
-                Made for Sri Lanka
+                {L((m) => m.about.hero.badgeTitle, undefined, "start")}
               </span>
               <span className="block text-xs text-stone-500">
-                For homes and businesses across the island
+                {L((m) => m.about.hero.badgeText, undefined, "start")}
               </span>
             </span>
           </div>

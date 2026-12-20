@@ -1,0 +1,2342 @@
+{
+  "meta": {
+    "siteTitle": "FixIT – Trusted home & business maintenance professionals",
+    "siteDescription": "Find trusted professionals for home and business maintenance in Sri Lanka. Post a job, compare quotations and choose the right expert with confidence.",
+    "tagline": "Your space. In trusted hands."
+  },
+  "common": {
+    "skipToContent": "Skip to main content",
+    "tryAgain": "Try again",
+    "cancel": "Cancel",
+    "back": "Back",
+    "next": "Next",
+    "close": "Close",
+    "optional": "(optional)",
+    "loading": "Loading…",
+    "saving": "Saving…",
+    "remove": "Remove {name}",
+    "previous": "Previous",
+    "pageOf": "Page {page} of {total}",
+    "createAccount": "Create an account",
+    "showMore": "Show more",
+    "choose": "Choose…",
+    "any": "Any",
+    "continue": "Continue",
+    "saveChanges": "Save changes",
+    "search": "Search",
+    "logOut": "Log out",
+    "lkr": "LKR",
+    "removeFile": "Remove {name}",
+    "uploading": "Uploading…"
+  },
+  "language": {
+    "label": "Language",
+    "en": "EN",
+    "si": "සිං",
+    "enName": "English",
+    "siName": "සිංහල"
+  },
+  "nav": {
+    "home": "Home",
+    "services": "Services",
+    "howItWorks": "How It Works",
+    "about": "About Us",
+    "contact": "Contact",
+    "mainLabel": "Main",
+    "mobileLabel": "Mobile",
+    "messages": "Messages",
+    "notifications": "Notifications",
+    "unreadLabel": "{label}: {count} unread",
+    "unread": "unread",
+    "myProfile": "My profile",
+    "logIn": "Log in",
+    "postJob": "Post a Job",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "homeLink": "FixIT home"
+  },
+  "footer": {
+    "ctaTitle": "Need something fixed?",
+    "ctaText": "Post your job for free and receive quotations from trusted professionals near you.",
+    "becomeProvider": "Become a Provider",
+    "blurb": "Good work starts with the right connection. Trusted home and business professionals, closer to you.",
+    "madeFor": "Made for Sri Lanka",
+    "navLabel": "Footer",
+    "groups": {
+      "explore": "Explore",
+      "popular": "Popular services",
+      "customers": "For customers",
+      "pros": "For professionals"
+    },
+    "links": {
+      "ourServices": "Our services",
+      "howItWorks": "How it works",
+      "aboutFixit": "About FixIT",
+      "contactUs": "Contact us",
+      "allServices": "All services",
+      "postJob": "Post a job",
+      "myJobs": "My jobs",
+      "createAccount": "Create an account",
+      "logIn": "Log in",
+      "becomeProvider": "Become a provider",
+      "findJobs": "Find jobs",
+      "providerDashboard": "Provider dashboard"
+    },
+    "rights": "All rights reserved.",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "backToTop": "Back to top"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "We couldn't find the page you were looking for.",
+    "home": "Go to the home page"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "text": "Please try again. If the problem continues, come back a little later."
+  },
+  "places": {
+    "provinces": {
+      "Western": "Western",
+      "Central": "Central",
+      "Southern": "Southern",
+      "Northern": "Northern",
+      "Eastern": "Eastern",
+      "North Western": "North Western",
+      "North Central": "North Central",
+      "Uva": "Uva",
+      "Sabaragamuwa": "Sabaragamuwa"
+    },
+    "districts": {
+      "Colombo": "Colombo",
+      "Gampaha": "Gampaha",
+      "Kalutara": "Kalutara",
+      "Kandy": "Kandy",
+      "Matale": "Matale",
+      "Nuwara Eliya": "Nuwara Eliya",
+      "Galle": "Galle",
+      "Hambantota": "Hambantota",
+      "Matara": "Matara",
+      "Jaffna": "Jaffna",
+      "Kilinochchi": "Kilinochchi",
+      "Mannar": "Mannar",
+      "Mullaitivu": "Mullaitivu",
+      "Vavuniya": "Vavuniya",
+      "Ampara": "Ampara",
+      "Batticaloa": "Batticaloa",
+      "Trincomalee": "Trincomalee",
+      "Kurunegala": "Kurunegala",
+      "Puttalam": "Puttalam",
+      "Anuradhapura": "Anuradhapura",
+      "Polonnaruwa": "Polonnaruwa",
+      "Badulla": "Badulla",
+      "Monaragala": "Monaragala",
+      "Kegalle": "Kegalle",
+      "Ratnapura": "Ratnapura"
+    },
+    "province": "{name} Province"
+  },
+  "workFields": {
+    "construction": "Civil & construction works",
+    "electrical": "Electrical works",
+    "plumbing": "Plumbing & sanitary works",
+    "air-conditioning": "HVAC & refrigeration works",
+    "carpentry": "Carpentry & wood works",
+    "painting": "Painting & finishing works",
+    "cleaning": "Cleaning & janitorial services",
+    "landscaping": "Landscaping & gardening works",
+    "security": "Security & surveillance systems",
+    "metal-fabrication": "Aluminium, steel & fabrication",
+    "it-networking": "IT & networking",
+    "property-management": "Building & property management",
+    "interior-design": "Interior design & fit-out",
+    "consultancy": "Professional & consultancy services"
+  },
+  "serviceCatalog": {
+    "plumbing": {
+      "name": "Plumbing",
+      "description": "Leaks, pipes, taps, tanks and everything water.",
+      "jobs": [
+        "Leaking taps",
+        "Pipe repairs",
+        "Water tanks",
+        "Bathroom fittings"
+      ],
+      "keywords": [
+        "plumber",
+        "leak",
+        "drain",
+        "toilet",
+        "pump",
+        "water"
+      ]
+    },
+    "electrical": {
+      "name": "Electrical",
+      "description": "Wiring, sockets, lighting and safe, reliable power.",
+      "jobs": [
+        "Wiring",
+        "Sockets & switches",
+        "Lighting",
+        "Breaker faults"
+      ],
+      "keywords": [
+        "electrician",
+        "power",
+        "fan",
+        "light",
+        "solar",
+        "generator"
+      ]
+    },
+    "air-conditioning": {
+      "name": "Air Conditioning",
+      "description": "Installation, servicing and repairs to keep you cool.",
+      "jobs": [
+        "AC service",
+        "Installation",
+        "Gas refill",
+        "Repairs"
+      ],
+      "keywords": [
+        "ac",
+        "a/c",
+        "aircon",
+        "cooling",
+        "hvac"
+      ]
+    },
+    "painting": {
+      "name": "Painting",
+      "description": "A fresh finish for walls, ceilings and exteriors.",
+      "jobs": [
+        "Interior walls",
+        "Exteriors",
+        "Waterproofing",
+        "Wood polish"
+      ],
+      "keywords": [
+        "painter",
+        "paint",
+        "colour",
+        "color",
+        "damp"
+      ]
+    },
+    "carpentry": {
+      "name": "Carpentry",
+      "description": "Doors, cabinets, shelving and furniture built to last.",
+      "jobs": [
+        "Doors & windows",
+        "Kitchen cabinets",
+        "Furniture repair",
+        "Shelving"
+      ],
+      "keywords": [
+        "carpenter",
+        "wood",
+        "wardrobe",
+        "pantry",
+        "termite"
+      ]
+    },
+    "cleaning": {
+      "name": "Cleaning",
+      "description": "Deep cleans for homes, offices and move-ins.",
+      "jobs": [
+        "Deep cleaning",
+        "Move-in / move-out",
+        "Offices",
+        "Sofas & carpets"
+      ],
+      "keywords": [
+        "cleaner",
+        "clean",
+        "housekeeping",
+        "sanitise",
+        "sanitize"
+      ]
+    },
+    "construction": {
+      "name": "Construction & Masonry",
+      "description": "Extensions, walls, tiling and renovation work.",
+      "jobs": [
+        "Tiling",
+        "Wall repairs",
+        "Extensions",
+        "Renovations"
+      ],
+      "keywords": [
+        "mason",
+        "builder",
+        "tiles",
+        "cement",
+        "plaster",
+        "concrete",
+        "roof"
+      ]
+    },
+    "appliance-repair": {
+      "name": "Appliance Repair",
+      "description": "Fridges, washing machines and other home appliances.",
+      "jobs": [
+        "Fridges",
+        "Washing machines",
+        "Microwaves",
+        "Water heaters"
+      ],
+      "keywords": [
+        "technician",
+        "refrigerator",
+        "oven",
+        "tv",
+        "geyser"
+      ]
+    }
+  },
+  "faq": [
+    {
+      "question": "Is it free to post a job?",
+      "answer": "Yes. Posting a job on FixIT is free, and you're never obliged to accept any of the quotations you receive."
+    },
+    {
+      "question": "How do I choose the right professional?",
+      "answer": "Compare the quotations you receive side by side. Each professional's profile shows their experience, past work and verification status, so you can choose on more than just price."
+    },
+    {
+      "question": "When are my address and phone number shared?",
+      "answer": "Only after you and the professional have both confirmed the job. Until then, your exact address and contact details stay private."
+    },
+    {
+      "question": "What if I'm not happy with the work?",
+      "answer": "You can inspect the completed work and request corrections before giving your approval. If you still can't agree, our dispute process helps both sides reach a fair outcome."
+    },
+    {
+      "question": "Can I join as a professional without certificates?",
+      "answer": "Yes. You can create a profile and start sending quotations based on your experience. Submitting your documents for review earns you a Verified badge, which helps customers choose you with confidence."
+    }
+  ],
+  "home": {
+    "hero": {
+      "title": "Your Space Deserves the",
+      "titleAccent": "Right Professional.",
+      "text": "Find trusted professionals for your home and business maintenance. Post a job, compare quotations and choose the right expert with confidence.",
+      "connecting": "Connecting Sri Lankan customers with skilled professionals.",
+      "trustTitle": "Real skills. Reliable professionals.",
+      "trustText": "Care for every corner of your space."
+    },
+    "trust": {
+      "label": "Why use FixIT",
+      "points": [
+        {
+          "title": "Verified professionals",
+          "description": "Confidence in who you choose"
+        },
+        {
+          "title": "Private quotations",
+          "description": "Your offers, just for you"
+        },
+        {
+          "title": "Free job posting",
+          "description": "No cost to get started"
+        },
+        {
+          "title": "You're in control",
+          "description": "Pick the right fit for your job"
+        }
+      ]
+    },
+    "services": {
+      "eyebrow": "Expert help for everyday life",
+      "title": "What can we help you with?",
+      "description": "From small fixes to bigger projects, find the right skills for your space.",
+      "exploreAll": "Explore all services",
+      "notSee": "Don't see what you need?",
+      "postJobLink": "Post a job",
+      "inYourWords": "and describe it in your own words."
+    },
+    "how": {
+      "eyebrow": "A simpler way to get things done",
+      "title": "From “needs fixing” to “all done”.",
+      "description": "Four simple steps. The right professional. One less thing to worry about.",
+      "steps": [
+        {
+          "title": "Post your job",
+          "description": "Tell us what you need, where you are and when you need it."
+        },
+        {
+          "title": "Receive quotations",
+          "description": "Skilled professionals send you their private offers."
+        },
+        {
+          "title": "Compare & choose",
+          "description": "Review experience, profiles and prices. The choice is yours."
+        },
+        {
+          "title": "Get it done",
+          "description": "Confirm the details together and bring your project to life."
+        }
+      ],
+      "cta": "Post your job for free",
+      "quick": "It only takes a couple of minutes."
+    },
+    "why": {
+      "eyebrow": "The FixIT difference",
+      "title": "Good work begins with trust.",
+      "description": "Every part of FixIT is designed to keep you safe, informed and in control, from the first quotation to the final approval.",
+      "getStarted": "Get started",
+      "features": [
+        {
+          "title": "Professionals you can trust",
+          "description": "Verified badges make it clear who has passed our document review."
+        },
+        {
+          "title": "Your privacy comes first",
+          "description": "Your exact address and contact details stay private until you both confirm."
+        },
+        {
+          "title": "Choose with confidence",
+          "description": "Compare private proposals, not just prices, and find the right person for you."
+        },
+        {
+          "title": "Stay connected",
+          "description": "Clear arrangements and a shared understanding, from start to finish."
+        },
+        {
+          "title": "Your approval matters",
+          "description": "Inspect completed work and request corrections before giving approval."
+        },
+        {
+          "title": "Support when it matters",
+          "description": "A clear dispute process to help both customers and professionals."
+        }
+      ]
+    },
+    "provider": {
+      "badge": "For skilled professionals",
+      "title": "Your skills. Your business. More possibilities.",
+      "text": "Connect with customers, showcase your work and build a reputation that opens doors.",
+      "perks": [
+        "Find jobs near you",
+        "Quote on your own terms",
+        "Showcase your work"
+      ]
+    },
+    "faq": {
+      "eyebrow": "A few things you might be wondering",
+      "title": "Your questions, answered.",
+      "description": "Quick answers about posting jobs, choosing professionals and keeping your details safe.",
+      "stillTitle": "Still have questions?",
+      "stillText": "Our team is happy to help with anything you need."
+    }
+  },
+  "servicesPage": {
+    "metaTitle": "Services",
+    "metaDescription": "Browse trusted professionals for plumbing, electrical, air conditioning, painting, carpentry, cleaning, construction and appliance repair in Sri Lanka.",
+    "eyebrow": "The right skills, closer to home",
+    "title": "Expert help for",
+    "titleAccent": "every space.",
+    "intro": "From an everyday repair to your next big project. Pick a service, post your job and compare quotations from trusted professionals.",
+    "notSureTitle": "Not sure which service fits your job?",
+    "notSureText": "Describe it in your own words. Professionals who can help will send you quotations to compare.",
+    "describe": "Describe your job",
+    "howItWorks": "How it works",
+    "searchLabel": "Search services",
+    "placeholder": "What needs fixing?",
+    "clearSearch": "Clear search",
+    "popular": "Popular:",
+    "popularSearches": [
+      "Leaking taps",
+      "AC service",
+      "Wiring",
+      "Deep cleaning"
+    ],
+    "matches": {
+      "one": "{count} service matches “{query}”",
+      "other": "{count} services match “{query}”"
+    },
+    "total": {
+      "one": "{count} service",
+      "other": "{count} services"
+    },
+    "noMatch": "No service matches “{query}”",
+    "noMatchText": "Describe the job in your own words and the right professionals can still send you quotations.",
+    "commonJobs": "Common {service} jobs",
+    "findPro": "Find a professional"
+  },
+  "auth": {
+    "login": {
+      "metaTitle": "Log in",
+      "metaDescription": "Log in to FixIT to manage your jobs, quotations and messages.",
+      "asideEyebrow": "Good to see you again",
+      "asideTitle": "Your jobs and messages, all in one place.",
+      "asidePoints": [
+        "Pick up where you left off",
+        "Reply to quotations and messages",
+        "Keep track of every job"
+      ],
+      "title": "Welcome back",
+      "intro": "Log in to see your jobs and messages.",
+      "email": "Email address",
+      "password": "Password",
+      "failed": "We couldn't log you in just now. Please check your connection and try again.",
+      "submit": "Log in",
+      "sending": "Logging in…",
+      "newHere": "New to FixIT? {link}",
+      "createAccount": "Create a free account"
+    },
+    "password": {
+      "show": "Show",
+      "hide": "Hide",
+      "showLabel": "Show password",
+      "hideLabel": "Hide password"
+    },
+    "emailPlaceholder": "name@example.com"
+  },
+  "register": {
+    "metaTitle": "Create an account",
+    "metaDescription": "Join FixIT for free. Post jobs and get quotes, or sign up as a professional and find work near you.",
+    "steps": {
+      "role": "Account type",
+      "customerDetails": "Your details",
+      "customerLocation": "Your location",
+      "providerDetails": "Your details",
+      "providerLocation": "Where you work",
+      "providerWork": "Your work",
+      "providerDocuments": "Documents"
+    },
+    "screens": {
+      "customerDetails": {
+        "title": "Tell us about yourself",
+        "description": "Just a few details, then your location."
+      },
+      "customerLocation": {
+        "title": "Where are you?",
+        "description": "This helps us find professionals near you."
+      },
+      "providerDetails": {
+        "title": "Tell us about yourself",
+        "description": "Let's start with the basics."
+      },
+      "providerLocation": {
+        "title": "Where do you work?",
+        "description": "We'll show you jobs in the districts you choose."
+      },
+      "providerWork": {
+        "title": "What work do you do?",
+        "description": "This helps us show you the right jobs."
+      },
+      "providerDocuments": {
+        "title": "Add your documents",
+        "description": "We check every professional, so customers can hire you with confidence."
+      }
+    },
+    "roles": {
+      "customer": {
+        "tag": "I'm a customer",
+        "title": "I need a job done",
+        "description": "Post a job and get quotes from trusted professionals.",
+        "cta": "Continue as customer"
+      },
+      "provider": {
+        "tag": "I'm a professional",
+        "title": "I want to find work",
+        "description": "Show your skills and get jobs from customers near you.",
+        "cta": "Continue as professional"
+      }
+    },
+    "asides": {
+      "start": {
+        "eyebrow": "Free to join",
+        "title": "One place for every fix, big or small.",
+        "points": [
+          "For customers and professionals",
+          "Set up in a few minutes",
+          "Trusted, verified professionals"
+        ]
+      },
+      "customer": {
+        "eyebrow": "For customers",
+        "title": "Get it fixed, without the guesswork.",
+        "points": [
+          "Explain what you need, in your own words",
+          "Compare quotations side by side",
+          "Choose the professional you trust"
+        ]
+      },
+      "provider": {
+        "eyebrow": "For professionals",
+        "title": "More work, closer to home.",
+        "points": [
+          "Find jobs near you",
+          "Quote on your own terms",
+          "Build a reputation with every job"
+        ]
+      }
+    },
+    "joinTitle": "Join FixIT",
+    "joinText": "First, tell us how you'll use FixIT.",
+    "failed": "We couldn't create your account just now. Please check your connection and try again.",
+    "creating": "Creating your account…",
+    "create": "Create my account",
+    "continue": "Continue",
+    "agree": "By creating an account, you agree to our {terms} and {privacy}.",
+    "terms": "Terms",
+    "privacy": "Privacy Policy",
+    "stepOf": "Step {current} of {total}",
+    "haveAccount": "Already have an account? {link}",
+    "titles": {
+      "Mr.": "Mr.",
+      "Mrs.": "Mrs.",
+      "Dr.": "Dr.",
+      "Prof.": "Prof.",
+      "Other": "Other"
+    },
+    "experience": {
+      "Less than 1 year": "Less than 1 year",
+      "1–3 years": "1–3 years",
+      "3–5 years": "3–5 years",
+      "5–10 years": "5–10 years",
+      "Over 10 years": "Over 10 years"
+    },
+    "fields": {
+      "title": "Title",
+      "customTitle": "Your title",
+      "customTitlePlaceholder": "Like Ms. or Rev.",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "mobile": "Mobile number",
+      "phone": "Phone number",
+      "email": "Email address",
+      "password": "Create a password",
+      "passwordHint": "At least {min} characters. You'll use it with your email to log in.",
+      "province": "Province",
+      "provincePlaceholder": "Choose your province",
+      "district": "District",
+      "districtPlaceholder": "Choose your district",
+      "districtFirst": "Choose a province first",
+      "landmark": "Nearest landmark",
+      "landmarkHint": "A well-known place nearby helps professionals find you.",
+      "landmarkPlaceholder": "Like “next to the Maharagama post office”",
+      "otherContact": "Other contact person",
+      "otherContactNote": "We'll call them only if we can't reach you.",
+      "otherContactPrompt": "Someone we can call if we can't reach you.",
+      "theirName": "Their name",
+      "theirPhone": "Their phone number",
+      "removePerson": "Remove this person",
+      "addPerson": "Add a person",
+      "providerType": "Are you a person or a company?",
+      "person": {
+        "title": "Person",
+        "description": "I work under my own name"
+      },
+      "company": {
+        "title": "Company",
+        "description": "We are a registered business"
+      },
+      "companyLogo": "Company logo",
+      "profilePhoto": "Profile photo",
+      "logoHint": "Customers will see this on your profile.",
+      "photoHint": "A clear photo of your face. Customers will see it.",
+      "companyName": "Company name",
+      "permanentAddress": "Permanent address",
+      "addressPlaceholder": "House number, street, town",
+      "whereCompanyNow": "Where is your company now?",
+      "whereLiveNow": "Where do you live now?",
+      "sameAddress": "Same as permanent address",
+      "currentLocation": "Current location",
+      "currentLivingLocation": "Current living location",
+      "coverage": "Which districts do you take jobs in?",
+      "coverageHint": "Tap every district you can travel to.",
+      "allChosen": "All 25 districts chosen",
+      "someChosen": "{count} of {total} chosen",
+      "clearAll": "Clear all",
+      "chooseAllSriLanka": "Choose all of Sri Lanka",
+      "clear": "Clear",
+      "chooseAll": "Choose all",
+      "clearIn": "Clear {province}",
+      "chooseAllIn": "Choose all in {province}",
+      "companyFields": "Your company's fields",
+      "yourFields": "Your fields",
+      "fieldsHint": "Tap every type of work you do.",
+      "otherWork": "Any other work you do?",
+      "otherWorkPlaceholder": "Like solar panels or pool cleaning",
+      "experience": "Years of experience",
+      "employment": "How do you work now?",
+      "contractor": {
+        "title": "Contractor",
+        "description": "I work for myself"
+      },
+      "employee": {
+        "title": "Employee",
+        "description": "I work for an employer"
+      },
+      "employer": "Current employer",
+      "employerPlaceholder": "Company name",
+      "designation": "Your job title",
+      "designationPlaceholder": "Like Senior Technician",
+      "docsPrivate": "Your documents are kept private. We only use them to check your account.",
+      "brNumber": "Business registration (BR) number",
+      "brHint": "You'll find it on your BR certificate.",
+      "brFiles": "Copy of your BR certificate",
+      "brFilesHint": "A scan or a clear photo of every page.",
+      "companyFiles": "Company profile and proof",
+      "companyFilesHint": "Your company profile, CIDA registration or other certificates.",
+      "nicNumber": "NIC number",
+      "nicHint": "12 numbers (like 198512345678), or 9 numbers and a V (like 851234567V).",
+      "nicFiles": "Copy of your NIC",
+      "nicFilesHint": "Show both the front and the back. You can add two photos or one scan.",
+      "qualifications": "Qualifications",
+      "qualificationsHint": "NVQ, diploma, licence or other certificates.",
+      "experienceFiles": "Proof of work experience",
+      "experienceFilesHint": "Service letters, or letters from past customers."
+    },
+    "upload": {
+      "yourPhoto": "Your photo",
+      "yourLogo": "Your company logo",
+      "change": "Change",
+      "choosePicture": "Choose a picture",
+      "remove": "Remove",
+      "photoType": "Please choose a JPG, PNG or WebP picture.",
+      "photoSize": "Please choose a picture under {mb} MB.",
+      "docType": "Only PDF and JPG files can be added.",
+      "docSize": "Each file must be under {mb} MB.",
+      "tooMany": "You can add up to {max} files here.",
+      "full": "{max} files added",
+      "addAnother": "Add another file",
+      "chooseFiles": "Choose files",
+      "accepted": "PDF or JPG, up to {mb} MB"
+    },
+    "errors": {
+      "phoneRequired": "Please enter your phone number.",
+      "mobileRequired": "Please enter your mobile number.",
+      "phoneInvalid": "Please check your phone number, like 011 234 5678.",
+      "mobileInvalid": "Please check your mobile number, like 077 123 4567.",
+      "emailRequired": "Please enter your email address.",
+      "emailInvalid": "Please check your email, like name@example.com.",
+      "passwordRequired": "Please enter your password.",
+      "passwordShort": "Your password needs at least {min} characters.",
+      "firstName": "Please enter your first name.",
+      "lastName": "Please enter your last name.",
+      "title": "Please choose your title.",
+      "customTitle": "Please enter your title.",
+      "province": "Please choose your province.",
+      "district": "Please choose your district.",
+      "provinceFirst": "Choose your province first, then your district.",
+      "otherName": "Please enter their name.",
+      "otherPhone": "Please enter their number, like 077 123 4567.",
+      "logo": "Please add your company logo.",
+      "photo": "Please add a photo of yourself.",
+      "companyName": "Please enter your company name.",
+      "companyAddress": "Please enter your company's permanent address.",
+      "address": "Please enter your permanent address.",
+      "companyNow": "Please enter where your company is now.",
+      "liveNow": "Please enter where you live now.",
+      "coverage": "Please choose at least one district.",
+      "workFields": "Please choose at least one type of work.",
+      "experience": "Please choose your years of experience.",
+      "employment": "Please choose how you work now.",
+      "employer": "Please enter your employer's name.",
+      "designation": "Please enter your job title.",
+      "brNumber": "Please enter your BR number.",
+      "brFiles": "Please add a copy of your BR certificate.",
+      "nicNumber": "Please enter your NIC number.",
+      "nicInvalid": "Please check your NIC number. It has 12 numbers, or 9 numbers and a V or X.",
+      "nicFiles": "Please add a copy of your NIC."
+    }
+  },
+  "about": {
+    "metaTitle": "About Us",
+    "metaDescription": "FixIT is being built to connect customers across Sri Lanka with skilled maintenance and repair professionals, built around trust and clarity.",
+    "hero": {
+      "eyebrow": "A better connection",
+      "title": "Good people. Good work.",
+      "titleAccent": "A place to bring them together.",
+      "text": "Every space needs a little care. And behind every well-maintained home or business is someone with the right skills.",
+      "badgeTitle": "Made for Sri Lanka",
+      "badgeText": "For homes and businesses across the island"
+    },
+    "mission": {
+      "label": "Our mission",
+      "lead": "FixIT is being built to connect customers across Sri Lanka with skilled maintenance and repair professionals.",
+      "rest": "A place where you can explain what you need, compare private quotations and choose the person who feels right for your job."
+    },
+    "values": {
+      "eyebrow": "What we stand for",
+      "title": "Trust starts with clarity.",
+      "description": "Four commitments shape every part of FixIT, for customers and professionals alike.",
+      "items": [
+        {
+          "title": "Honest profiles",
+          "description": "Experience and past work shown as they are, so you can judge for yourself."
+        },
+        {
+          "title": "Transparent verification",
+          "description": "A clear Verified badge for professionals whose documents we've reviewed."
+        },
+        {
+          "title": "Private contact details",
+          "description": "Your address and phone number stay private until a job is confirmed."
+        },
+        {
+          "title": "Arrangements both confirm",
+          "description": "Price, scope and timing are agreed by both sides before any work begins."
+        }
+      ]
+    },
+    "audiences": {
+      "eyebrow": "Built for both sides",
+      "title": "Fair for everyone involved.",
+      "description": "Customers stay in control. Professionals get the opportunity to let their work speak for itself.",
+      "customersTag": "For customers",
+      "customersTitle": "You stay in control.",
+      "customerPoints": [
+        "Explain what you need, in your own words",
+        "Compare private quotations side by side",
+        "Approve the work before you sign off"
+      ],
+      "providersTag": "For professionals",
+      "providersTitle": "Let your work speak for itself.",
+      "providerPoints": [
+        "Find jobs near you",
+        "Quote on your own terms",
+        "Build a reputation with every job"
+      ]
+    },
+    "closing": {
+      "title": "Built for Sri Lanka.",
+      "titleAccent": "Built around trust.",
+      "text": "We'd love to hear from you, whether you have a question, an idea or a job that needs doing.",
+      "contact": "Get in touch",
+      "how": "See how it works"
+    }
+  },
+  "howPage": {
+    "metaTitle": "How It Works",
+    "metaDescription": "Post a job for free, receive private quotations, choose the right professional and approve the work before you sign off. Here's how FixIT works, step by step.",
+    "eyebrow": "Simple from the start",
+    "title": "Your job. The right professional.",
+    "titleAccent": "A little less worry.",
+    "text": "You make the choices. We help you make the connection, from the first quotation to the final review.",
+    "postFirst": "Post your first job",
+    "browse": "Browse services",
+    "visual": {
+      "private": "Your details stay private",
+      "yourJob": "Your job",
+      "progress": [
+        "Job posted",
+        "Quotations received",
+        "Professional chosen",
+        "Work approved"
+      ]
+    },
+    "journey": {
+      "eyebrow": "Step by step",
+      "title": "From first post to final review.",
+      "description": "Here's exactly what happens at each stage, and how you stay in control the whole way.",
+      "part": "Part {number} · {label}",
+      "stepLabel": "Step {number}: ",
+      "freeNote": "Free to post. No obligation to accept.",
+      "phases": [
+        {
+          "label": "Before the work starts",
+          "title": "Find the right person, on your terms.",
+          "description": "Post once, hear from skilled professionals and choose who you're comfortable with. Nothing is agreed until you say so.",
+          "steps": [
+            {
+              "title": "Post your job",
+              "description": "Tell us what you need, where you are and when you need it. Posting is free, and you're never obliged to accept a quotation.",
+              "points": [
+                "Free to post",
+                "Takes a couple of minutes"
+              ],
+              "note": ""
+            },
+            {
+              "title": "Receive quotations",
+              "description": "Skilled professionals who can help send you their private offers, made for your job.",
+              "points": [
+                "Private offers",
+                "No obligation"
+              ],
+              "note": ""
+            },
+            {
+              "title": "Compare & choose",
+              "description": "Review experience, profiles and prices side by side, not just the lowest number. The choice is yours.",
+              "points": [
+                "Verified badges",
+                "Experience",
+                "Price & timing"
+              ],
+              "note": ""
+            },
+            {
+              "title": "Agree on the details, together",
+              "description": "Once you choose a professional, you both confirm the price, scope, start date and duration. The job is assigned only after both confirmations.",
+              "points": [
+                "Price",
+                "Scope",
+                "Start date",
+                "Duration"
+              ],
+              "note": "Your exact address and phone number stay private until you've both confirmed."
+            }
+          ]
+        },
+        {
+          "label": "Once work begins",
+          "title": "Stay in the loop until it's done right.",
+          "description": "Keep talking, keep track and only sign off when you're happy with the result.",
+          "steps": [
+            {
+              "title": "Stay informed as work moves forward",
+              "description": "Private messages and progress updates keep you connected with your professional from start to finish.",
+              "points": [
+                "Private messages",
+                "Progress updates"
+              ],
+              "note": ""
+            },
+            {
+              "title": "Inspect and approve",
+              "description": "When the work is finished, you inspect it first. Then approve it, request a correction or raise a dispute.",
+              "points": [
+                "Approve",
+                "Request a correction",
+                "Raise a dispute"
+              ],
+              "note": ""
+            },
+            {
+              "title": "Help good work get recognised",
+              "description": "Leave one review after the job is complete. Your experience helps the next customer choose with confidence.",
+              "points": [
+                "Quality",
+                "Professionalism",
+                "Communication",
+                "Punctuality"
+              ],
+              "note": ""
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "contact": {
+    "metaTitle": "Contact Us",
+    "metaDescription": "Questions about a job, joining as a professional or anything else? Send the FixIT team a message.",
+    "eyebrow": "We're here to help",
+    "title": "Let's talk.",
+    "titleAccent": "We're listening.",
+    "text": "A question about a job, joining as a professional or something else entirely? Send us a message and our team will get back to you.",
+    "email": "Email",
+    "phone": "Phone",
+    "hours": "Hours",
+    "helpTitle": "You might find your answer here",
+    "help": [
+      {
+        "title": "New to FixIT?",
+        "description": "See how posting a job and choosing a professional works."
+      },
+      {
+        "title": "Already working with a professional?",
+        "description": "Messages and updates for your job are in My jobs."
+      },
+      {
+        "title": "Want to join as a professional?",
+        "description": "Find out how to create your profile and start quoting."
+      }
+    ],
+    "form": {
+      "title": "Send us a message",
+      "intro": "Fields are required unless marked optional.",
+      "name": "Full name",
+      "email": "Email address",
+      "phone": "Phone number",
+      "topic": "What's this about?",
+      "message": "Your message",
+      "messagePlaceholder": "How can we help? If it's about a job, tell us what's happening.",
+      "failed": "We couldn't send your message just now. Please check your connection and try again.",
+      "privacy": "We only use your details to reply to you.",
+      "sending": "Sending…",
+      "send": "Send message",
+      "thanks": "Thanks, {name}. Your message is on its way.",
+      "replyTo": "Our team will reply to {email}.",
+      "another": "Send another message",
+      "topics": {
+        "General question": "General question",
+        "Help with a job": "Help with a job",
+        "Joining as a professional": "Joining as a professional",
+        "Report a problem": "Report a problem",
+        "Partnerships": "Partnerships"
+      },
+      "errors": {
+        "name": "Please enter your name.",
+        "email": "Please enter your email address.",
+        "emailInvalid": "Please enter a valid email address, like name@example.com.",
+        "phone": "Please enter a valid phone number, like 077 123 4567.",
+        "topic": "Please choose what your message is about.",
+        "message": "Please tell us a little more (at least {min} characters)."
+      }
+    }
+  },
+  "labels": {
+    "weekdays": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    },
+    "weekdaysShort": {
+      "monday": "Mon",
+      "tuesday": "Tue",
+      "wednesday": "Wed",
+      "thursday": "Thu",
+      "friday": "Fri",
+      "saturday": "Sat",
+      "sunday": "Sun"
+    },
+    "workType": {
+      "full_time": "Full-time",
+      "part_time": "Part-time"
+    },
+    "verification": {
+      "not_submitted": "Documents needed",
+      "pending": "Waiting for review",
+      "verified": "Verified",
+      "rejected": "Not approved",
+      "needs_more_info": "More information needed"
+    },
+    "document": {
+      "nic": "NIC copy",
+      "qualification": "Qualification",
+      "br": "Business registration",
+      "company_profile": "Company document",
+      "experience": "Proof of experience"
+    },
+    "duration": {
+      "few_hours": "A few hours",
+      "one_day": "About a day",
+      "few_days": "2–3 days",
+      "one_week": "About a week",
+      "few_weeks": "2–4 weeks",
+      "over_month": "Over a month",
+      "not_sure": "Not sure"
+    },
+    "schedule": {
+      "fixed": "Must start that day",
+      "flexible": "Flexible"
+    },
+    "budgetType": {
+      "fixed": "Fixed amount",
+      "range": "A range",
+      "negotiable": "Negotiable",
+      "not_specified": "Not sure yet"
+    },
+    "status": {
+      "open": "Open",
+      "applications_received": "Quotations received",
+      "awaiting_confirmation": "Awaiting confirmation",
+      "assigned": "Assigned",
+      "scheduled": "Scheduled",
+      "in_progress": "In progress",
+      "awaiting_inspection": "Awaiting inspection",
+      "revision_requested": "Revision requested",
+      "completed": "Completed",
+      "disputed": "Disputed",
+      "cancelled": "Cancelled"
+    },
+    "budget": {
+      "fixed": "Fixed",
+      "range": "A range",
+      "rangeAmount": "{min} – {max}",
+      "negotiable": "Negotiable",
+      "negotiableAmount": "{amount}, negotiable",
+      "open": "Open to quotes"
+    },
+    "posted": {
+      "today": "today",
+      "yesterday": "yesterday",
+      "daysAgo": {
+        "one": "{count} day ago",
+        "other": "{count} days ago"
+      }
+    },
+    "loadFailed": "We couldn't load this just now. Please check your connection and try again.",
+    "saveFailed": "We couldn't save this just now. Please check your connection and try again."
+  },
+  "jobs": {
+    "card": {
+      "youQuoted": "You quoted",
+      "from": "From {date}",
+      "posted": "Posted {when}",
+      "quotations": {
+        "one": "{count} quotation",
+        "other": "{count} quotations"
+      },
+      "photos": {
+        "one": "{count} photo",
+        "other": "{count} photos"
+      },
+      "pdfs": {
+        "one": "{count} PDF",
+        "other": "{count} PDFs"
+      },
+      "voiceNote": "Voice note",
+      "place": "{city}, {district}"
+    },
+    "gate": {
+      "myJobsTitle": "Log in to see your jobs",
+      "myJobsText": "Your jobs and the quotations for them are here once you log in.",
+      "customersOnly": "This page is for customers",
+      "customersOnlyText": "Professionals find work on the Find Jobs page.",
+      "findJobs": "Find jobs",
+      "findTitle": "Log in to find jobs",
+      "findText": "Open jobs are shown to FixIT professionals. Log in, or sign up as a professional.",
+      "professionalsOnly": "This page is for professionals",
+      "professionalsOnlyText": "Customers see their own jobs and quotations on My Jobs.",
+      "goToMyJobs": "Go to my jobs",
+      "postTitle": "Log in to post a job",
+      "postText": "Posting is free. Log in, or create a customer account in a minute.",
+      "postedByCustomers": "Jobs are posted by customers",
+      "findInstead": "Find jobs instead",
+      "postedByCustomersText": "You're logged in with a professional or admin account. To post a job, log in with a customer account.",
+      "editTitle": "Log in to edit your job",
+      "ownerOnly": "Only the customer who posted a job can change it."
+    },
+    "my": {
+      "title": "My jobs",
+      "intro": "The jobs you've posted.",
+      "post": "Post a job",
+      "tabs": "Which jobs",
+      "active": "Active",
+      "past": "Completed & cancelled",
+      "emptyTitle": "No jobs yet",
+      "emptyText": "Post a job and professionals near you will send their quotations.",
+      "pastEmpty": "Completed and cancelled jobs will show here."
+    },
+    "dashboard": {
+      "yourJobs": "Your jobs",
+      "allMyJobs": "All my jobs",
+      "jobsFailed": "We couldn't load your jobs just now.",
+      "noActive": "No active jobs. Post one and professionals near you will send quotations.",
+      "newJobs": "New jobs for you",
+      "noOpen": "No open jobs in your types of work and districts right now. Try Find jobs to see them all.",
+      "yourQuotations": "Your quotations",
+      "allQuotations": "All my quotations",
+      "quotationsFailed": "We couldn't load your quotations just now.",
+      "noQuotations": "No quotations waiting. Find a job below and send your price."
+    },
+    "find": {
+      "title": "Find jobs",
+      "intro": "Open jobs from customers. You see the general area; the address is shared once a job is confirmed.",
+      "filters": "Filters",
+      "onlyMine": "Only jobs in my work and districts",
+      "typeOfWork": "Type of work",
+      "district": "District",
+      "minBudget": "Budget of at least",
+      "anyBudget": "Any budget",
+      "sortBy": "Sort by",
+      "newest": "Newest first",
+      "soonest": "Starting soonest",
+      "highest": "Highest budget",
+      "searchLabel": "Search jobs",
+      "placeholder": "Search, like 'leaking tap' or 'Kandy'",
+      "count": {
+        "one": "{count} open job",
+        "other": "{count} open jobs"
+      },
+      "noneTitle": "No jobs found",
+      "noneMine": "No open jobs match your types of work and districts right now.",
+      "noneAll": "Try other words, or fewer filters.",
+      "showAll": "Show all open jobs"
+    },
+    "edit": {
+      "notFound": "We couldn't find this job",
+      "lockedTitle": "This job can't be changed now",
+      "backToJob": "Back to the job",
+      "cancelled": "It's cancelled.",
+      "responded": "Professionals have already responded to it."
+    },
+    "form": {
+      "steps": [
+        {
+          "label": "The job",
+          "title": "What needs doing?",
+          "description": "A clear title and description help professionals quote accurately."
+        },
+        {
+          "label": "Where",
+          "title": "Where is the job?",
+          "description": "Professionals see only the general area until you both confirm."
+        },
+        {
+          "label": "When",
+          "title": "When should it happen?",
+          "description": "Tell professionals when to start and what the job needs."
+        },
+        {
+          "label": "Budget & files",
+          "title": "Budget and photos",
+          "description": "Both are optional, but photos get you better quotations."
+        }
+      ],
+      "step": "Step {number} of {total}",
+      "asideEdit": "Edit your job",
+      "asidePost": "Post a job",
+      "asideTitle": "Get quotations from trusted professionals.",
+      "asidePoints": [
+        "Free to post, no obligation",
+        "Compare private quotations side by side",
+        "Your address stays private until you confirm"
+      ],
+      "saveFailed": "We couldn't save your changes. Please try again.",
+      "postFailed": "We couldn't post your job. Please try again.",
+      "posting": "Posting…",
+      "postMyJob": "Post my job",
+      "typeOfWork": "Type of work",
+      "kind": "What kind of job?",
+      "kindPlaceholder": "Like {job}",
+      "kindPlaceholderAny": "Like a repair or an installation",
+      "commonJobs": "Common jobs",
+      "title": "Job title",
+      "titlePlaceholder": "Like: Fix a leaking kitchen sink",
+      "description": "Describe the job",
+      "descriptionHint": "What's wrong or what you need, and anything a professional should know. At least {min} characters.",
+      "descriptionPlaceholder": "The pipe under the kitchen sink leaks whenever the tap is on…",
+      "province": "Province",
+      "district": "District",
+      "provinceFirst": "Choose a province first",
+      "city": "City or town",
+      "cityPlaceholder": "Like Peradeniya",
+      "area": "Describe the area",
+      "areaHint": "A landmark or neighbourhood, like 'near the university'. Not your house number or street.",
+      "private": "Your exact address and phone number are shared only with the professional you choose, after you both confirm the job.",
+      "startDate": "Preferred start date",
+      "startTime": "Preferred time",
+      "dateFixed": "Is the date fixed?",
+      "flexible": "Flexible, a few days either way is fine",
+      "fixed": "Fixed, it must start that day",
+      "duration": "How long might it take?",
+      "workers": "How many workers are needed?",
+      "skills": "Skills needed",
+      "skillsPlaceholder": "Like tiling, or a licensed electrician",
+      "tools": "Tools or materials",
+      "toolsPlaceholder": "Like 'I have the tiles; bring your own tools'",
+      "extra": "Anything else?",
+      "extraPlaceholder": "Parking, pets, the best time to call…",
+      "budget": "Your budget",
+      "budgetHint": "In Sri Lankan rupees. Professionals quote their own price either way.",
+      "amount": "Amount (LKR)",
+      "around": "Around (LKR)",
+      "from": "From (LKR)",
+      "to": "To (LKR)",
+      "filesOnJobPage": "You can add or remove photos, documents and the voice note on the job's page.",
+      "photos": "Photos",
+      "photosHint": "Up to {max} photos of the problem or the space. JPG, PNG or WebP.",
+      "documents": "Documents",
+      "documentsHint": "Plans, quotes or lists, up to {max} PDFs.",
+      "voiceNote": "Voice note",
+      "voiceNoteHint": "Easier to say than to type? Describe the job in your own words.",
+      "filesPrivate": "Only professionals who can see your job can open these files.",
+      "errors": {
+        "amount": "Enter an amount.",
+        "wholeRupees": "Enter whole rupees, like 15000.",
+        "atLeast": "Enter at least {amount}.",
+        "tooLarge": "That amount is too large.",
+        "category": "Choose the type of work.",
+        "min": "Write at least {min} characters.",
+        "max": "Keep it under {max} characters.",
+        "province": "Choose a province.",
+        "district": "Choose a district.",
+        "city": "Enter the city or town.",
+        "date": "Choose a date.",
+        "datePast": "Choose today or a later date.",
+        "chooseOne": "Choose one.",
+        "duration": "Choose how long it may take.",
+        "workers": "Enter a number from 1 to 20.",
+        "maxBelowMin": "Must be more than the lowest amount."
+      }
+    },
+    "detail": {
+      "loggedOutTitle": "Log in to see this job",
+      "loggedOutText": "Jobs are shown to the customer who posted them and to FixIT professionals.",
+      "notFoundText": "It may have been cancelled, or it's no longer taking quotations.",
+      "findOther": "Find other jobs",
+      "removeFailed": "We couldn't remove that file. Please try again.",
+      "back": "Back",
+      "place": "{city}, {district} District",
+      "posted": "Posted {when}",
+      "postedBy": "Posted {when} by {name}",
+      "about": "About the job",
+      "voiceNote": "Voice note",
+      "photos": "Photos ({count})",
+      "photoAlt": "Job photo",
+      "documents": "Documents",
+      "document": "Document",
+      "details": "Details",
+      "budget": "Budget",
+      "preferredStart": "Preferred start",
+      "startAt": "{date}, {time}",
+      "date": "Date",
+      "expectedTime": "Expected time",
+      "workersNeeded": "Workers needed",
+      "people": {
+        "one": "{count} person",
+        "other": "{count} people"
+      },
+      "area": "Area",
+      "skills": "Skills needed",
+      "tools": "Tools or materials",
+      "extra": "Anything else",
+      "adminView": "Admin view",
+      "adminText": "You're seeing this job as an admin.",
+      "adminCancelled": "It was cancelled: “{reason}”.",
+      "seeQuotations": "See quotations ({count} in the running)",
+      "seeConfirmation": "See the confirmation",
+      "workerPrivacy": "The customer's exact address and phone number are shared only after you both confirm the job.",
+      "cancelledTitle": "Cancelled",
+      "youCancelled": "You cancelled this job. Professionals can no longer see it.",
+      "youCancelledOn": "You cancelled this job on {date}. Professionals can no longer see it.",
+      "reason": "Reason: {reason}",
+      "postNew": "Post a new job",
+      "yourJob": "Your job",
+      "editDetails": "Edit details",
+      "ownerPrivacy": "Professionals see only the general area. Your address and phone number are shared with the one you choose, after you both confirm.",
+      "notAdded": "Not added: {reasons}.",
+      "addFailed": "We couldn't add those files. Please try again.",
+      "addFiles": "Add files",
+      "addCount": {
+        "one": "Add {count} file",
+        "other": "Add {count} files"
+      },
+      "cancelFailed": "We couldn't cancel this job. Please try again.",
+      "cancelJob": "Cancel this job",
+      "cancelTitle": "Cancel this job?",
+      "cancelText": "Professionals will no longer see it. You can't undo this, but you can post it again.",
+      "cancelWhy": "Why are you cancelling?",
+      "cancelling": "Cancelling…",
+      "confirmCancel": "Yes, cancel the job",
+      "keep": "Keep the job"
+    }
+  },
+  "files": {
+    "photosLeftOut": "Some files were left out: photos must be JPG, PNG or WebP, up to {mb} MB each.",
+    "photosLimit": "A job can have at most {max} photos.",
+    "addMorePhotos": "Add more photos",
+    "choosePhotos": "Choose photos",
+    "docsLeftOut": "Some files were left out: documents must be PDFs of up to {mb} MB.",
+    "docsLimit": "A job can have at most {max} documents.",
+    "addPdf": "Add another PDF",
+    "choosePdfs": "Choose PDFs",
+    "kb": "{size} KB",
+    "mb": "{size} MB"
+  },
+  "voice": {
+    "cantRecord": "This browser can't record sound. Upload a recording instead.",
+    "noMic": "We couldn't use your microphone. Allow it in your browser, or upload a recording instead.",
+    "tooBig": "Choose a recording of {mb} MB or less.",
+    "recording": "Recording… {time} / {max}",
+    "stop": "Stop",
+    "remove": "Remove",
+    "record": "Record a voice note",
+    "upload": "Upload a recording",
+    "limit": {
+      "one": "Up to {count} minute.",
+      "other": "Up to {count} minutes."
+    }
+  },
+  "profile": {
+    "notLoggedIn": "You're not logged in",
+    "notLoggedInText": "Log in to see your profile, or create a free account.",
+    "loading": "Loading your profile…",
+    "roles": {
+      "admin": "FixIT team",
+      "customer": "Customer",
+      "provider": "Professional"
+    },
+    "admin": {
+      "verification": "Worker verification",
+      "verificationText": "Check new professionals' documents and decide who gets verified.",
+      "openQueue": "Open the queue",
+      "disputes": "Disputes",
+      "disputesText": "Read both sides of a dispute on a job and decide what happens.",
+      "seeDisputes": "See disputes"
+    },
+    "photoFailed": "We couldn't save your photo. Please try again.",
+    "changePhoto": "Change photo",
+    "addPhoto": "Add a photo",
+    "removePhoto": "Remove photo",
+    "photoTypes": "JPG, PNG or WebP, up to 10 MB.",
+    "customer": {
+      "details": "Your details",
+      "editDetails": "Edit details",
+      "name": "Name",
+      "fullName": "{title} {first} {last}",
+      "mobile": "Mobile number",
+      "location": "Location",
+      "place": "{district}, {province}",
+      "landmark": "Landmark",
+      "business": "Business",
+      "otherContact": "Other contact",
+      "memberSince": "Member since"
+    },
+    "edit": {
+      "loggedOut": "Please log in to edit your details.",
+      "title": "Edit your details",
+      "intro": "Professionals see these when you post a job.",
+      "personTitle": "Title",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "mobile": "Mobile number",
+      "business": "Business name",
+      "businessHint": "If you hire for a shop, office or other business.",
+      "province": "Province",
+      "district": "District",
+      "provinceFirst": "Choose a province first",
+      "landmark": "Nearest landmark",
+      "addOther": "Add someone else we can call about your jobs",
+      "otherName": "Their name",
+      "otherPhone": "Their phone number",
+      "saveFailed": "We couldn't save your details. Please try again.",
+      "save": "Save details",
+      "errors": {
+        "title": "Enter your title.",
+        "firstName": "Enter your first name.",
+        "lastName": "Enter your last name.",
+        "mobile": "Enter a Sri Lankan mobile number, like 077 123 4567.",
+        "province": "Choose your province.",
+        "district": "Choose your district.",
+        "otherName": "Enter their name.",
+        "otherPhone": "Enter a Sri Lankan phone number."
+      }
+    },
+    "worker": {
+      "portfolio": "Portfolio",
+      "managePortfolio": "Manage portfolio",
+      "portfolioEmpty": "Show customers photos of jobs you've done. Profiles with photos get more replies.",
+      "portfolioCount": {
+        "one": "{count} job in your portfolio.",
+        "other": "{count} jobs in your portfolio."
+      },
+      "verified": "You're verified",
+      "verifiedText": "Customers can find your profile and hire you with confidence.",
+      "viewPublic": "View public profile",
+      "checking": "We're checking your documents",
+      "checkingText": "This usually takes 1–2 working days. We'll let you know when you can start sending quotations.",
+      "rejected": "We couldn't verify your account",
+      "needsMore": "We need a little more from you",
+      "sendDocs": "Send your documents to get verified",
+      "teamMessage": "Message from the FixIT team",
+      "uploadFailed": "We couldn't upload your files. Please try again.",
+      "sending": "What are you sending?",
+      "chooseFiles": "Choose files",
+      "docTypes": "PDF or JPG, up to 10 MB each. Your documents are kept private.",
+      "uploaded": "Uploaded. We'll check it soon.",
+      "fewMinutes": "A few minutes",
+      "complete": "Complete your profile",
+      "completeText": "Tell customers what you do, where you work and when you're available. Complete profiles are shown to customers once you're verified.",
+      "completeButton": "Complete my profile",
+      "workProfile": "Your work profile",
+      "edit": "Edit",
+      "mainWork": "Main work",
+      "alsoDoes": "Also does",
+      "otherWork": "Other work",
+      "experience": "Experience",
+      "basedIn": "Based in",
+      "takesJobsIn": "Takes jobs in",
+      "willTravel": "{districts} · will travel further",
+      "works": "Works",
+      "workingDays": "Working days",
+      "dayHours": "{day} {start}–{end}",
+      "timeOff": "Time off",
+      "dateRange": "{start} – {end}",
+      "documents": "Your documents",
+      "noDocuments": "No documents yet.",
+      "document": "Document",
+      "documentsPrivate": "Only you and the FixIT team can see these. Customers never do."
+    }
+  },
+  "portfolio": {
+    "errors": {
+      "title": "Give the job a title.",
+      "future": "The date can't be in the future.",
+      "room": {
+        "one": "You can add {count} more photo to this job.",
+        "other": "You can add {count} more photos to this job."
+      },
+      "tooBig": "Each photo must be under {mb} MB.",
+      "noPhotos": "Add at least one photo."
+    },
+    "onlyProfessionals": "Only professionals have a portfolio.",
+    "myProfile": "My profile",
+    "title": "Your portfolio",
+    "intro": "Photos of jobs you've done. Customers see them on your profile.",
+    "addJob": "Add a job",
+    "emptyTitle": "No jobs yet",
+    "emptyText": "Add a few of your best jobs with before and after photos.",
+    "jobTitle": "Job title",
+    "jobTitlePlaceholder": "Like kitchen rewiring in Kandy",
+    "typeOfWork": "Type of work",
+    "finishedOn": "Finished on",
+    "whatDidYouDo": "What did you do?",
+    "saveFailed": "We couldn't save this job. Please try again.",
+    "photos": "Photos",
+    "photosHint": "1 to {max} photos. JPG, PNG or WebP, up to {mb} MB each.",
+    "choosePhotos": "Choose photos",
+    "addToPortfolio": "Add to portfolio",
+    "changesFailed": "We couldn't save your changes.",
+    "addPhotosFailed": "We couldn't add the photos.",
+    "save": "Save",
+    "edit": "Edit",
+    "removeFailed": "We couldn't remove this job.",
+    "removeForGood": "Remove for good",
+    "photoAlt": "{title}, photo {number}",
+    "removePhoto": "Remove photo {number}",
+    "removePhotoFailed": "We couldn't remove the photo.",
+    "addPhotos": "Add photos"
+  },
+  "setup": {
+    "steps": [
+      {
+        "label": "Your work",
+        "title": "What do you do best?",
+        "description": "Choose your main type of work, and anything else you do."
+      },
+      {
+        "label": "Where you work",
+        "title": "Where do you work?",
+        "description": "We'll show you jobs in the districts you choose."
+      },
+      {
+        "label": "When you work",
+        "title": "When can customers book you?",
+        "description": "Your usual days and hours, and any time off coming up."
+      },
+      {
+        "label": "About you",
+        "title": "Introduce yourself",
+        "description": "This is the first thing customers read on your profile."
+      }
+    ],
+    "errors": {
+      "primary": "Choose your main type of work.",
+      "experience": "Choose how long you've done this work.",
+      "baseDistrict": "Choose the district you're based in.",
+      "baseCity": "Enter your city or town.",
+      "coverage": "Choose at least one district.",
+      "workType": "Choose full-time or part-time.",
+      "noDays": "Choose at least one working day.",
+      "dayHours": "On {day}, the end time must be after the start time.",
+      "bothDays": "Choose both days, or remove this period.",
+      "order": "The last day must be on or after the first day.",
+      "past": "This period is in the past. Remove it.",
+      "min": "Write at least {min} characters.",
+      "max": "Keep it under {max} characters."
+    },
+    "onlyProfessionals": "Only professionals can set up a work profile. Please log in with your professional account.",
+    "saveFailed": "We couldn't save your profile. Please try again.",
+    "asideEyebrow": "Your work profile",
+    "asideTitle": "Help customers choose you.",
+    "asidePoints": [
+      "Show the work you do best",
+      "Get jobs in the districts you choose",
+      "Set the days and hours that suit you"
+    ],
+    "later": "Later",
+    "saveProfile": "Save my profile",
+    "savedOnLast": "Changes are saved on the last step. {link}",
+    "backToProfile": "Back to my profile",
+    "mainWork": "Your main type of work",
+    "mainWorkHint": "Customers looking for this will see you first.",
+    "otherWork": "Other work you do",
+    "otherWorkHint": "Tap everything else you can take on.",
+    "anythingElse": "Anything else?",
+    "anythingElsePlaceholder": "Like solar panels or pool cleaning",
+    "experience": "Years of experience",
+    "baseDistrict": "District you're based in",
+    "city": "City or town",
+    "cityPlaceholder": "Like Peradeniya",
+    "coverage": "Which districts do you take jobs in?",
+    "coverageHint": "Tap every district you can travel to.",
+    "allChosen": "All {total} districts chosen",
+    "someChosen": "{count} of {total} chosen",
+    "clearAll": "Clear all",
+    "chooseAllSriLanka": "Choose all of Sri Lanka",
+    "clear": "Clear",
+    "chooseAll": "Choose all",
+    "clearIn": "Clear {province}",
+    "chooseAllIn": "Choose all in {province}",
+    "travel": "I can travel further for bigger jobs",
+    "workType": "How do you work?",
+    "hours": "Working days and hours",
+    "hoursHint": "Tick the days you usually work.",
+    "startTime": "{day} start time",
+    "endTime": "{day} end time",
+    "to": "to",
+    "notWorking": "Not working",
+    "timeOff": "Time off",
+    "timeOffHint": "Holidays or leave coming up. Customers will see you're away.",
+    "firstDay": "First day",
+    "lastDay": "Last day",
+    "removePeriod": "Remove this period",
+    "reason": "Reason",
+    "reasonPlaceholder": "Like a family event",
+    "addTimeOff": "Add time off",
+    "about": "About your work",
+    "aboutHint": "What you do, how long you've done it and what customers like about your work. At least {min} characters.",
+    "aboutPlaceholder": "I'm an electrician with 10 years of experience in house wiring, repairs and solar panel installation…"
+  },
+  "quotes": {
+    "units": {
+      "hours": {
+        "one": "{count} hour",
+        "other": "{count} hours"
+      },
+      "days": {
+        "one": "{count} day",
+        "other": "{count} days"
+      },
+      "weeks": {
+        "one": "{count} week",
+        "other": "{count} weeks"
+      }
+    },
+    "unitNames": {
+      "hours": "Hours",
+      "days": "Days",
+      "weeks": "Weeks"
+    },
+    "status": {
+      "worker": {
+        "pending": "Waiting for the customer",
+        "selected": "You were selected",
+        "accepted": "The job is yours",
+        "declined": "Not chosen",
+        "worker_declined": "You turned it down",
+        "withdrawn": "Withdrawn",
+        "closed": "Job closed"
+      },
+      "customer": {
+        "pending": "New",
+        "selected": "Selected",
+        "accepted": "Booked",
+        "declined": "Declined",
+        "worker_declined": "Turned down",
+        "withdrawn": "Withdrawn",
+        "closed": "Closed"
+      }
+    },
+    "terms": {
+      "price": "Price",
+      "time": "Time to finish",
+      "canStart": "Can start",
+      "included": "Included",
+      "notIncluded": "Not included",
+      "needs": "Needs from the customer"
+    },
+    "photo": "Photo",
+    "document": "Document",
+    "row": {
+      "canStart": "Can start {date}",
+      "files": {
+        "one": "{count} file",
+        "other": "{count} files"
+      },
+      "sent": "Sent {date}",
+      "sentUpdated": "Sent {date}, updated {updated}"
+    },
+    "my": {
+      "noneTitle": "No quotations waiting",
+      "noneText": "Find a job in your line of work and send your price and plan.",
+      "pastEmpty": "Quotations that were declined, withdrawn or closed will show here.",
+      "title": "My quotations",
+      "intro": "The quotations you've sent, and where each one stands.",
+      "tabs": "Which quotations",
+      "active": "Active",
+      "past": "Past",
+      "loggedOutTitle": "Log in to see your quotations",
+      "loggedOutText": "The quotations you've sent are here once you log in.",
+      "customersText": "Customers find the quotations for their jobs on each job's page."
+    },
+    "panel": {
+      "yours": "Your quotation",
+      "loadFailed": "We couldn't load your quotation just now.",
+      "interested": "Interested?",
+      "canQuote": "Send your price and plan. Only the customer sees it; other professionals never do.",
+      "send": "Send a quotation",
+      "goToProfile": "Go to my profile",
+      "notes": {
+        "selected": "The customer chose you. Next, you both confirm the job; you'll get the customer's address and phone number then.",
+        "accepted": "You've both confirmed: the job is yours. The address and the customer's phone number are with the booking.",
+        "declined": "The customer decided not to go ahead with your quotation.",
+        "worker_declined": "You turned this job down.",
+        "withdrawn": "You withdrew this quotation.",
+        "closed": "This job is closed: it was cancelled, or went to someone else.",
+        "waiting": "Waiting for the customer to choose. You can change or withdraw it until then.",
+        "onHold": "The customer has selected a professional, so quotations are on hold."
+      },
+      "withdrawFailed": "We couldn't withdraw it. Please try again.",
+      "summary": "{duration} · can start {date}",
+      "planAndFiles": "Your plan and files",
+      "reviewConfirm": "Review and confirm",
+      "progress": "Job progress",
+      "booking": "Booking and contacts",
+      "messageCustomer": "Message the customer",
+      "review": "Rating and review",
+      "change": "Change quotation",
+      "withdraw": "Withdraw",
+      "withdrawTitle": "Withdraw your quotation?",
+      "withdrawText": "The customer won't see it any more, and you can't send another for this job.",
+      "withdrawing": "Withdrawing…",
+      "confirmWithdraw": "Yes, withdraw it",
+      "keep": "Keep it",
+      "completed": "Completed",
+      "booked": "Booked",
+      "completedText": "This job is complete. Rate your professional's work to help other customers choose.",
+      "bookedText": "You and your professional have both confirmed. Follow the visit and their updates, and check the work when they finish. Their phone number is with the booking.",
+      "messages": "Messages",
+      "seeQuotations": "See quotations",
+      "awaitingText": "You've selected a professional. Confirm the booking with the job's address; until you both confirm, you can still change your mind.",
+      "countText": {
+        "one": "{count} quotation so far. Compare them and choose; nothing is picked for you.",
+        "other": "{count} quotations so far. Compare them and choose; nothing is picked for you."
+      },
+      "noneText": "No quotations yet. Professionals' quotations will show here; you compare them and choose.",
+      "quotations": "Quotations",
+      "confirmBooking": "Confirm the booking",
+      "compare": "Compare quotations"
+    }
+  },
+  "quoteForm": {
+    "errors": {
+      "price": "Enter your price.",
+      "wholeRupees": "Enter whole rupees, like 15000.",
+      "atLeast": "Enter at least {amount}.",
+      "tooLarge": "That price is too large.",
+      "duration": "Enter how long.",
+      "durationRange": "Enter a number from 1 to {max}.",
+      "unit": "Choose hours, days or weeks.",
+      "date": "Choose a date.",
+      "datePast": "Choose today or a later date.",
+      "dateYear": "Choose a date within a year.",
+      "proposal": "Say how you'll do the work.",
+      "proposalMin": "Write at least {min} characters."
+    },
+    "loggedOutTitle": "Log in to send a quotation",
+    "loggedOutText": "Quotations are sent by FixIT professionals.",
+    "professionalsOnly": "Quotations are sent by professionals",
+    "professionalsOnlyText": "Log in with a professional account to send a quotation.",
+    "backToJob": "Back to the job",
+    "notTaking": "This job isn't taking quotations",
+    "notTakingText": "It may have been cancelled, or the customer has chosen someone.",
+    "cantChange": "Your quotation can't be changed now",
+    "onHold": "The customer has selected a professional, so quotations are on hold.",
+    "notWaiting": "It's no longer waiting for the customer.",
+    "cantQuote": "You can't quote for this job",
+    "filesLimit": "A quotation can have at most {max} files.",
+    "removeFailed": "We couldn't remove that file. Please try again.",
+    "saveFailed": "We couldn't save your changes. Please try again.",
+    "sendFailed": "We couldn't send your quotation. Please try again.",
+    "changeTitle": "Change your quotation",
+    "sendTitle": "Send a quotation",
+    "changeIntro": "The customer sees that you updated it.",
+    "sendIntro": "Your price and plan go to the customer only.",
+    "priceAndTime": "Price and time",
+    "price": "Your price (LKR)",
+    "priceHint": "The full price for the job, in whole rupees.",
+    "time": "Time to finish",
+    "in": "In",
+    "start": "When you can start",
+    "how": "How you'll do it",
+    "plan": "Your plan",
+    "planHint": "What you'll do, the materials you'll use and anything the customer should know.",
+    "included": "Included in the price",
+    "notIncluded": "Not included",
+    "needs": "What you need from the customer",
+    "needsHint": "For example, the water turned off at the main, or parking for a van.",
+    "files": "Files",
+    "filesHint": "Optional: up to {max} photos of similar work or PDFs such as a cost breakdown, {mb} MB each.",
+    "sending": "Sending…",
+    "saveAndAdd": {
+      "one": "Save and add {count} file",
+      "other": "Save and add {count} files"
+    },
+    "send": "Send quotation",
+    "theJob": "The job",
+    "fromDuration": "From {date} · {duration}",
+    "budget": "Budget: {budget}",
+    "private": "Only the customer sees your quotation. Other professionals never see your price or plan. You can change or withdraw it until the customer chooses."
+  },
+  "compare": {
+    "sorts": {
+      "received": "Order received",
+      "price_low": "Lowest price",
+      "price_high": "Highest price",
+      "start": "Earliest start",
+      "time": "Quickest to finish"
+    },
+    "loggedOutText": "The quotations for your jobs are here once you log in.",
+    "private": "Quotations are private",
+    "privateText": "Only the customer who posted a job sees its quotations.",
+    "notFound": "We couldn't find this job",
+    "goToMyJobs": "Go to my jobs",
+    "tabs": {
+      "running": "In the running",
+      "shortlist": "Shortlist",
+      "declined": "Declined",
+      "closed": "Closed"
+    },
+    "yourBudget": "Your budget: {budget}",
+    "adminNote": "You're seeing these quotations as an admin.",
+    "privacyNote": "Prices and plans are private: each professional sees only their own. Nothing is picked for you; you choose.",
+    "selected": "You selected {name} for {price}.",
+    "selectedText": "Next, you both confirm; you add the job's address when you do. The job takes no new quotations meanwhile, and until you both confirm you can change your mind.",
+    "booked": "Booked with {name} for {price}.",
+    "bookedText": "You both confirmed, so the other quotations are closed.",
+    "noneYet": "No quotations yet. You'll find them here as professionals send them.",
+    "sortBy": "Sort by",
+    "shortlistEmpty": "Nothing shortlisted yet. Tap the star on a quotation to keep it here.",
+    "noneHere": "No quotations here.",
+    "table": {
+      "caption": "The quotations at a glance",
+      "professional": "Professional",
+      "rating": "Rating",
+      "price": "Price",
+      "time": "Time",
+      "canStart": "Can start",
+      "shortlisted": "Shortlisted",
+      "lowest": "lowest"
+    },
+    "card": {
+      "opensProfile": "(opens their profile in a new tab)",
+      "verified": "Verified",
+      "experience": "{experience} experience",
+      "travels": " · travels",
+      "portfolio": {
+        "one": "{count} past job in portfolio",
+        "other": "{count} past jobs in portfolio"
+      },
+      "memberSince": "Member since {year}",
+      "removeShortlist": "Remove from shortlist",
+      "addShortlist": "Add to shortlist",
+      "sent": "Sent {date}",
+      "updated": "Updated {date}",
+      "plan": "Their plan",
+      "needs": "Needs from you",
+      "select": "Select",
+      "decline": "Decline",
+      "selectedAnother": "You've selected another professional. Undo that to choose this one.",
+      "selectTitle": "Select {name} for {price}?",
+      "selectText": "The job stops taking new quotations while you both confirm. The others stay as they are, and you can undo this until you both confirm.",
+      "selectYes": "Yes, select",
+      "declineTitle": "Decline this quotation?",
+      "declineText": "{name} will see that you didn't choose it. This can't be undone.",
+      "declineYes": "Yes, decline",
+      "pleaseWait": "Please wait…",
+      "goBack": "Go back",
+      "failed": "That didn't work. Please try again.",
+      "undoing": "Undoing…",
+      "undo": "Undo selection"
+    }
+  },
+  "reviews": {
+    "areas": {
+      "quality": "Quality of work",
+      "professionalism": "Professionalism",
+      "communication": "Communication",
+      "punctuality": "Punctuality",
+      "overall": "Overall satisfaction"
+    },
+    "starWords": [
+      "",
+      "Poor",
+      "Fair",
+      "Good",
+      "Very good",
+      "Excellent"
+    ],
+    "outOf5": "{value} out of 5 stars",
+    "noReviews": "No reviews yet",
+    "count": {
+      "one": "{count} review",
+      "other": "{count} reviews"
+    },
+    "starOption": {
+      "one": "{count} star: {word}",
+      "other": "{count} stars: {word}"
+    },
+    "starsRow": {
+      "one": "{count} star",
+      "other": "{count} stars"
+    },
+    "overall": "{value} overall",
+    "edited": "edited",
+    "replyFrom": "Reply from {name}",
+    "title": "Reviews",
+    "loadFailed": "Reviews couldn't be loaded.",
+    "noneFor": "No reviews yet. Customers rate {name} after each completed job.",
+    "byStars": "Reviews by overall stars",
+    "moreFailed": "More reviews couldn't be loaded.",
+    "showMore": "Show more reviews",
+    "page": {
+      "loggedOutTitle": "Log in to see the review",
+      "loggedOutText": "Completing a job and rating the work are here once you log in.",
+      "noneHere": "There's no review here yet",
+      "goToJob": "Go to the job",
+      "noneHereText": "A job can be reviewed once it's booked with a professional and marked complete.",
+      "isDone": "Is the work done?",
+      "isDoneText": "When {name} has finished, mark the job complete. Then you can rate their work.",
+      "rate": "Rate {name}'s work",
+      "rateText": "Your review helps other customers choose with confidence. It appears on {name}'s profile, and they can reply.",
+      "yours": "Your review",
+      "thanksEdit": "Thanks for rating {name}. You can change your review until {date}.",
+      "thanks": "Thanks for rating {name}. Your review is on their profile.",
+      "review": "Review",
+      "cantReview": "This job can't be reviewed.",
+      "reviewedYou": "{name} reviewed your work",
+      "onProfileReply": "It's on your public profile. You can post one public reply.",
+      "onProfile": "It's on your public profile.",
+      "waiting": "Waiting for the review",
+      "waitingText": "{name} marked the job complete. We'll let you know when they rate your work.",
+      "notFinished": "Not finished yet",
+      "notFinishedText": "Once you've done the work, {name} marks the job complete and can rate it.",
+      "adminText": "{customer}'s review of {worker}.",
+      "noneYet": "No review yet.",
+      "completed": "Completed {date}",
+      "whatYouWrote": "What you wrote",
+      "theReview": "The review",
+      "change": "Change your review",
+      "opensLater": "Reviews open once the job is marked complete.",
+      "yourCustomer": "Your customer",
+      "theProfessional": "The professional",
+      "seeProfile": "See their profile",
+      "theirProfile": "Their profile"
+    },
+    "complete": {
+      "title": "Mark the job complete",
+      "failed": "We couldn't mark it complete. Please try again.",
+      "ask": "Has {name} finished the work to your satisfaction? This can't be undone.",
+      "yes": "Yes, it's done",
+      "notYet": "Not yet",
+      "text": "Once the work is finished, mark the job complete. We'll tell {name}, and you can rate their work.",
+      "button": "Mark as complete"
+    },
+    "form": {
+      "chooseStars": "Choose 1 to 5 stars.",
+      "rateAll": "Rate each of the five areas.",
+      "saveFailed": "We couldn't save your review. Please try again.",
+      "comment": "Tell others about the work",
+      "commentHint": "What went well, and what could have been better",
+      "shown": "Shown on {name}'s profile with your first name and last initial. You can change it for {days} days after posting.",
+      "post": "Post review"
+    },
+    "reply": {
+      "tooShort": "Write a short reply first.",
+      "failed": "We couldn't post your reply. Please try again.",
+      "title": "Reply publicly",
+      "label": "Your reply",
+      "hint": "Shown under the review on your profile. You can reply once.",
+      "posting": "Posting…",
+      "post": "Post reply"
+    }
+  },
+  "time": {
+    "justNow": "just now",
+    "minutesAgo": "{count} min ago",
+    "hoursAgo": "{count} h ago",
+    "yesterday": "yesterday",
+    "today": "Today",
+    "yesterdayHeading": "Yesterday",
+    "dayAtTime": "{day}, {time}"
+  },
+  "work": {
+    "visitAt": "{day} at {time}",
+    "outcomes": {
+      "complete": "The job is complete",
+      "revise": "Sent back for more work",
+      "cancel": "The job is cancelled"
+    },
+    "timeline": {
+      "booked": "Booked: both sides confirmed",
+      "visit_scheduled": "{who} set the visit for {visit}",
+      "visit_rescheduled": "{who} changed the visit to {visit}",
+      "work_started": "{who} started work",
+      "work_restarted": "{who} started on the changes",
+      "update": "{who} posted an update",
+      "work_submitted": "{who} submitted the finished work",
+      "revision_requested": "{who} asked for changes",
+      "work_approved": "{who} approved the work",
+      "marked_complete": "{who} marked the job complete",
+      "dispute_opened": "{who} opened a dispute",
+      "dispute_statement": "{who} added to the dispute",
+      "dispute_decided": "{who} settled the dispute",
+      "empty": "Nothing yet."
+    },
+    "note": {
+      "addPhotos": "Add photos",
+      "tooBig": "{name} is over {mb} MB.",
+      "tooMany": "You can add up to {max} files.",
+      "minChars": "Write at least {min} characters.",
+      "required": "This is required.",
+      "writeOrAdd": "Write something or add a photo.",
+      "failed": "That didn't go through. Please try again.",
+      "filesHint": "Up to {max} photos or PDFs, {mb} MB each. Only the two of you and the FixIT team can see them.",
+      "sending": "Sending…"
+    },
+    "page": {
+      "loggedOutTitle": "Log in to see the job's progress",
+      "loggedOutText": "The visit, updates from your professional and checking the work are here once you log in.",
+      "nothingYet": "Nothing to show here yet",
+      "nothingYetText": "A job's progress is here once it's booked with a professional.",
+      "disputeOpen": "Dispute open",
+      "disputeAdmin": "Read both sides and the evidence, ask for more if you need it, then decide.",
+      "disputeSides": "The FixIT team is looking into it. Add your side and any photos below. Nothing else can change on the job until it's settled.",
+      "complete": "Job complete",
+      "completeCustomer": "Thanks for using FixIT. Rate {worker}'s work to help other customers choose.",
+      "completeWorker": "Well done. {customer} can now rate your work.",
+      "completeAdmin": "This job is complete.",
+      "cancelled": "Job cancelled",
+      "cancelledText": "This job was cancelled.",
+      "visitHeading": "Visit: {visit}",
+      "worker": {
+        "assigned": "Set the visit",
+        "assignedText": "Choose when you'll come. We'll tell {customer}.",
+        "scheduledText": "Start the work when you arrive. Until then you can still change the visit.",
+        "inProgress": "Work in progress",
+        "inProgressText": "Post updates with photos as you go. When you've finished, submit the work for {customer} to check.",
+        "awaiting": "Waiting for {customer} to check",
+        "awaitingText": "They'll approve the work or ask for changes. We'll let you know.",
+        "revision": "Changes asked for",
+        "revisionText": "{customer} asked for changes. Start on them, then submit the work again."
+      },
+      "customer": {
+        "assigned": "Waiting for the visit date",
+        "assignedText": "{worker} will set the date and time of the visit. We'll let you know.",
+        "scheduledText": "{worker} will come then. Their updates will appear here.",
+        "inProgress": "{worker} is working on it",
+        "inProgressText": "Their updates appear below. When they finish, you'll check the work.",
+        "awaiting": "Check the work",
+        "awaitingText": "{worker} says it's finished. Approve it, or ask for changes.",
+        "revision": "Changes asked for",
+        "revisionText": "{worker} will make the changes and submit the work again."
+      },
+      "progress": "Job progress",
+      "progressText": "{customer}'s job with {worker}.",
+      "finishedAlready": "Finished already?",
+      "finishedAlreadyText": "If {worker} has finished and there's nothing to check, you can mark the job complete yourself.",
+      "rateCustomer": "How did {worker} do? Your review appears on their profile.",
+      "rateWorker": "See {customer}'s rating of your work, and reply.",
+      "rateButton": "Rate the work",
+      "seeReview": "See the review",
+      "addNoteAdmin": "Add a note for both sides",
+      "addToDispute": "Add to the dispute",
+      "yourNote": "Your note",
+      "yourStatement": "Your statement",
+      "noteHintAdmin": "Both sides will see it, from the FixIT team.",
+      "noteHintSide": "Both the other side and the FixIT team will see it.",
+      "addEvidence": "Add evidence",
+      "postUpdate": "Post an update",
+      "updateLabel": "What have you done so far?",
+      "updateHint": "{customer} sees each update straight away.",
+      "postUpdateButton": "Post update",
+      "happened": "What's happened"
+    },
+    "schedule": {
+      "chooseDate": "Choose a date.",
+      "datePast": "Choose today or a later date.",
+      "chooseTime": "Choose a time.",
+      "failed": "We couldn't save the visit. Please try again.",
+      "change": "Change the visit",
+      "changeText": "Need another day or time? You can change it until you start. {customer} will be told.",
+      "when": "When will you come?",
+      "date": "Date",
+      "time": "Time",
+      "note": "Note for the customer",
+      "noteHint": "For example, what to have ready",
+      "saveNew": "Save the new time",
+      "set": "Set the visit"
+    },
+    "step": {
+      "failed": "That didn't go through. Please try again.",
+      "startChanges": "Start on the changes",
+      "start": "Start the work",
+      "startChangesText": "When you begin the changes {customer} asked for, let them know here.",
+      "startText": "When you arrive and begin, let {customer} know here.",
+      "starting": "Starting…",
+      "finished": "Finished?",
+      "whatDid": "What did you do?",
+      "whatDidHint": "A short summary, with photos of the finished work",
+      "submitForChecking": "Submit for checking",
+      "submitText": "When the work is done, submit it. {customer} will check it and approve it or ask for changes.",
+      "submit": "Submit the finished work",
+      "askChanges": "Ask for changes",
+      "whatChange": "What needs changing?",
+      "whatChangeHint": "Be specific, and add photos if they help. {worker} will make the changes and submit again.",
+      "sendToPro": "Send to the professional",
+      "checkWork": "Check the work",
+      "approveAsk": "Are you happy with {worker}'s work? Approving completes the job and can't be undone.",
+      "approving": "Approving…",
+      "approveYes": "Yes, approve the work",
+      "submitted": "{worker} submitted the finished work. Look at their note and photos below, and at the work itself.",
+      "submittedOn": "{worker} submitted the finished work on {date}. Look at their note and photos below, and at the work itself.",
+      "approve": "Approve the work"
+    },
+    "visit": {
+      "title": "The visit",
+      "started": "Work started {date}"
+    },
+    "people": {
+      "customer": "Customer: {name}",
+      "allDisputes": "All disputes"
+    },
+    "dispute": {
+      "wrong": "Something wrong?",
+      "whatWrong": "What went wrong?",
+      "whatWrongHint": "Explain what happened and what you'd like. The other side and the FixIT team will see it. While the dispute is open, the job is on hold.",
+      "open": "Open a dispute",
+      "openText": "Try sorting it out in the messages first. If you can't agree, open a dispute and the FixIT team will decide.",
+      "openedOn": "{name} opened it on {date}. Statements and evidence from both sides are in the timeline below. The FixIT team will decide whether the job is complete, goes back for more work, or is cancelled.",
+      "settled": "Dispute settled: {outcome}",
+      "settledOn": "Dispute settled on {date}: {outcome}"
+    },
+    "decide": {
+      "outcomes": {
+        "complete": "Complete the job",
+        "revise": "Send back for more work",
+        "cancel": "Cancel the job"
+      },
+      "hints": {
+        "complete": "The work is done well enough. The customer can then review the professional.",
+        "revise": "The professional starts again on what's needed, then submits for checking.",
+        "cancel": "The job ends here and the chat closes."
+      },
+      "chooseOutcome": "Choose what happens to the job.",
+      "failed": "We couldn't save the decision. Please try again.",
+      "title": "Decide the dispute",
+      "what": "What happens to the job?",
+      "reasons": "Your decision and the reasons",
+      "reasonsHint": "Both sides will read this.",
+      "record": "Record the decision"
+    }
+  },
+  "confirm": {
+    "loggedOutTitle": "Log in to confirm the booking",
+    "loggedOutText": "Confirming a job, and the contact details that come with it, are here once you log in.",
+    "nothing": "There's nothing to confirm here",
+    "nothingText": "Either nobody has been selected for this job, or the selection changed.",
+    "booked": "Booked",
+    "cancelled": "This job was cancelled",
+    "confirmBooking": "Confirm the booking",
+    "bookedAdmin": "{customer} and {worker} both confirmed this job.",
+    "bookedYou": "You and {other} have both confirmed. Here's how to reach each other.",
+    "workerIntro": "The customer chose your quotation. Confirm to take the job on these terms, or turn it down.",
+    "customerIntro": "You chose {worker}. You both confirm the terms below; then the job is booked and you can see each other's contact details.",
+    "adminIntro": "You're seeing this confirmation as an admin.",
+    "youCustomer": "You (customer)",
+    "nameCustomer": "{name} (customer)",
+    "youWorker": "You (professional)",
+    "nameWorker": "{name} (professional)",
+    "agreed": "What you agreed",
+    "agreeing": "What you're agreeing to",
+    "summary": "{duration} to finish · can start {date}",
+    "plan": "The plan",
+    "privateNote": "The exact address and phone numbers are shared only once you have both confirmed.",
+    "confirmedOn": "Confirmed {date}",
+    "notConfirmed": "Not confirmed yet",
+    "addressRequired": "Enter the address where the work is.",
+    "addressShort": "Add a bit more: house number, street and town.",
+    "failed": "We couldn't confirm just now. Please try again.",
+    "addAddress": "Confirm and add the address",
+    "whereText": "Where should {worker} come? Only they see it, and only once you've both confirmed.",
+    "address": "Exact address",
+    "addressHint": "House number, street, town",
+    "access": "Directions or access notes",
+    "accessHint": "Gate colour, parking, who to ask for",
+    "confirming": "Confirming…",
+    "confirmFor": "Confirm for {price}",
+    "youConfirmed": "You've confirmed",
+    "upToWorker": "Now it's up to {worker}. We'll let you know as soon as they confirm.",
+    "chooseElse": "Choose someone else",
+    "undoTitle": "Undo choosing {worker}?",
+    "undoText": "The job takes quotations again and you can choose another. Anything you've confirmed is forgotten.",
+    "undoYes": "Yes, undo",
+    "takeJob": "Take the job?",
+    "takeText": "By confirming, you agree to do this job for {price}, starting {date}, as in your quotation.",
+    "alreadyConfirmed": " The customer has already confirmed, so the job is booked as soon as you do.",
+    "confirmJob": "Confirm the job",
+    "upToCustomer": "Now it's up to the customer. We'll let you know as soon as they confirm; you'll get the address and phone number then.",
+    "turnDownTitle": "Turn this job down?",
+    "turnDownText": "The customer is told and can choose someone else. You can't quote for this job again.",
+    "turnDownYes": "Yes, turn it down",
+    "why": "Tell the customer why",
+    "turnDown": "Turn the job down",
+    "yourProfessional": "Your professional",
+    "customer": "Customer",
+    "professional": "Professional",
+    "also": "Also: {name}",
+    "where": "Where the work is",
+    "message": "Message {name}"
+  },
+  "chat": {
+    "loggedOutTitle": "Log in to see your messages",
+    "loggedOutText": "Your chats with customers and professionals are here once you log in.",
+    "private": "Chats are private",
+    "privateText": "Only a job's customer and its confirmed professional can see their chat.",
+    "title": "Messages",
+    "choose": "Choose a chat to read it.",
+    "noChats": "No chats yet. A chat opens when you and the other side have both confirmed a job.",
+    "noMessages": "No messages yet. Say hello!",
+    "sentFile": "Sent a file",
+    "sentFiles": "Sent {count} files",
+    "you": "You: {text}",
+    "unread": " unread",
+    "notFound": "We couldn't find this chat",
+    "all": "All messages",
+    "notFoundText": "A chat opens once both sides have confirmed a job, and only they can see it.",
+    "chatWith": "Chat with {name}",
+    "earlier": "Show earlier messages",
+    "empty": "No messages yet. Say hello and agree on the details.",
+    "closed": "This job was cancelled, so the chat is closed. You can still read it.",
+    "seen": "Seen",
+    "sent": "Sent",
+    "tooMany": "You can send up to {max} files in one message.",
+    "failed": "Your message wasn't sent. Please try again.",
+    "attach": "Attach photos or PDFs",
+    "message": "Message",
+    "placeholder": "Write a message",
+    "send": "Send"
+  },
+  "notifications": {
+    "loggedOutTitle": "Log in to see your notifications",
+    "loggedOutText": "Updates on your jobs, quotations and messages are here once you log in.",
+    "moreFailed": "We couldn't load more just now.",
+    "title": "Notifications",
+    "intro": "What happened on your jobs, quotations and messages.",
+    "marking": "Marking…",
+    "markAll": "Mark all as read",
+    "empty": "Nothing yet. We'll let you know here when something happens on your jobs.",
+    "older": "Show older",
+    "unread": "Unread"
+  },
+  "admin": {
+    "myProfile": "My profile",
+    "teamOnly": "This page is for the FixIT team only.",
+    "disputes": {
+      "open": "Open",
+      "settled": "Settled",
+      "title": "Disputes",
+      "intro": "Longest waiting first. Open one to read both sides and decide.",
+      "showLegend": "Show disputes that are",
+      "noneOpen": "No open disputes",
+      "nothing": "Nothing here",
+      "row": "{customer} and {worker} · opened by {name} on {date}"
+    },
+    "queue": {
+      "title": "Worker verification",
+      "intro": "Longest waiting first. Open a worker to check their documents.",
+      "showLegend": "Show workers who are",
+      "nobody": "Nobody here",
+      "company": "Company",
+      "person": "Person",
+      "documents": {
+        "one": "{count} document",
+        "other": "{count} documents"
+      },
+      "since": "since {date}"
+    },
+    "worker": {
+      "noSuch": "There is no such worker.",
+      "back": "Back to the queue",
+      "signedUp": "Signed up {date}",
+      "incomplete": " · work profile not completed yet",
+      "suspended": " · account suspended",
+      "identity": "Identity",
+      "companyName": "Company name",
+      "brNumber": "BR number",
+      "name": "Name",
+      "nicNumber": "NIC number",
+      "worksAs": "Works as",
+      "employer": "Employer",
+      "designation": "Designation",
+      "documents": "Documents",
+      "workArea": "Work and area",
+      "permanentAddress": "Permanent address",
+      "currentAddress": "Current address",
+      "work": "Work",
+      "otherWork": "Other work",
+      "experience": "Experience",
+      "districts": "Districts",
+      "history": "History",
+      "noDecisions": "No decisions yet.",
+      "openFailed": "We couldn't open this document.",
+      "noDocuments": "No documents.",
+      "opening": "Opening…",
+      "view": "View",
+      "download": "Download {name}",
+      "close": "Close",
+      "decision": "Decision",
+      "noDocsYet": "This worker hasn't sent identity documents yet.",
+      "options": {
+        "verified": "Verify",
+        "needs_more_info": "Ask for more",
+        "rejected": "Reject"
+      },
+      "chooseDecision": "Choose a decision.",
+      "tellWhy": "Tell the worker why, or what you need from them.",
+      "saveFailed": "We couldn't save the decision. Please try again.",
+      "what": "What do you decide?",
+      "message": "Message to the worker",
+      "messageHint": "They see this on their profile. Required when rejecting or asking for more.",
+      "save": "Save decision"
+    }
+  },
+  "publicWorker": {
+    "notFound": "We couldn't find this professional",
+    "notFoundText": "Only verified professionals have a public profile.",
+    "browse": "Browse services",
+    "verified": "Verified professional",
+    "since": "On FixIT since {date}",
+    "away": "Away until {date}.",
+    "about": "About",
+    "pastWork": "Past work",
+    "noPhotos": "No photos yet.",
+    "photoAlt": "{title}, photo {n}",
+    "services": "Services",
+    "also": "Also: {text}",
+    "areas": "Areas",
+    "travel": "Can travel further for bigger jobs",
+    "hours": "Working hours",
+    "closed": "Closed",
+    "timeRange": "{start} – {end}"
+  },
+  "pageTitles": {
+    "adminDisputes": "Disputes",
+    "adminVerifications": "Worker verification",
+    "adminWorker": "Review worker",
+    "findJobs": "Find jobs",
+    "confirmation": "Confirm the booking",
+    "editJob": "Edit your job",
+    "job": "Job",
+    "progress": "Job progress",
+    "compare": "Compare quotations",
+    "quote": "Send a quotation",
+    "review": "Review",
+    "messages": "Messages",
+    "myJobs": "My jobs",
+    "myQuotations": "My quotations",
+    "notifications": "Notifications",
+    "postJob": "Post a job",
+    "editProfile": "Edit your details",
+    "profile": "My profile",
+    "portfolio": "Your portfolio",
+    "setup": "Complete your profile",
+    "worker": "Professional"
+  }
+}

@@ -16,7 +16,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type WorkField = { slug: string; name: string; icon: LucideIcon };
+import type { Messages } from "@/i18n/messages";
+
+export type WorkFieldSlug = keyof Messages["workFields"];
+/** The names are in the dictionaries: m.workFields[slug]. */
+export type WorkField = { slug: WorkFieldSlug; icon: LucideIcon };
 
 /**
  * Fields of work a professional can sign up for. This list is wider than
@@ -24,38 +28,18 @@ export type WorkField = { slug: string; name: string; icon: LucideIcon };
  * overlap they share a slug, so jobs can be matched to professionals.
  */
 export const WORK_FIELDS: WorkField[] = [
-  { slug: "construction", name: "Civil & construction works", icon: BrickWall },
-  { slug: "electrical", name: "Electrical works", icon: Zap },
-  { slug: "plumbing", name: "Plumbing & sanitary works", icon: Droplets },
-  {
-    slug: "air-conditioning",
-    name: "HVAC & refrigeration works",
-    icon: AirVent,
-  },
-  { slug: "carpentry", name: "Carpentry & wood works", icon: Hammer },
-  { slug: "painting", name: "Painting & finishing works", icon: PaintRoller },
-  {
-    slug: "cleaning",
-    name: "Cleaning & janitorial services",
-    icon: BrushCleaning,
-  },
-  { slug: "landscaping", name: "Landscaping & gardening works", icon: Trees },
-  { slug: "security", name: "Security & surveillance systems", icon: Cctv },
-  {
-    slug: "metal-fabrication",
-    name: "Aluminium, steel & fabrication",
-    icon: Anvil,
-  },
-  { slug: "it-networking", name: "IT & networking", icon: Network },
-  {
-    slug: "property-management",
-    name: "Building & property management",
-    icon: Building2,
-  },
-  { slug: "interior-design", name: "Interior design & fit-out", icon: Sofa },
-  {
-    slug: "consultancy",
-    name: "Professional & consultancy services",
-    icon: BriefcaseBusiness,
-  },
+  { slug: "construction", icon: BrickWall },
+  { slug: "electrical", icon: Zap },
+  { slug: "plumbing", icon: Droplets },
+  { slug: "air-conditioning", icon: AirVent },
+  { slug: "carpentry", icon: Hammer },
+  { slug: "painting", icon: PaintRoller },
+  { slug: "cleaning", icon: BrushCleaning },
+  { slug: "landscaping", icon: Trees },
+  { slug: "security", icon: Cctv },
+  { slug: "metal-fabrication", icon: Anvil },
+  { slug: "it-networking", icon: Network },
+  { slug: "property-management", icon: Building2 },
+  { slug: "interior-design", icon: Sofa },
+  { slug: "consultancy", icon: BriefcaseBusiness },
 ];

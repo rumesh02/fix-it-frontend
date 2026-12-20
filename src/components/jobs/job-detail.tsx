@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import {
@@ -17,12 +17,7 @@ import {
   X,
 } from "lucide-react";
 import { Busy, FormAlert, TextArea } from "@/components/forms/controls";
-import {
-  formatDate,
-  formatSize,
-  formatTime,
-  workFieldName,
-} from "@/components/profile/labels";
+import { formatSize, workFieldName } from "@/components/profile/labels";
 import {
   CardSkeleton,
   DetailList,
@@ -37,6 +32,8 @@ import {
   editJobHref,
 } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { districtName } from "@/i18n/places";
 import { ApiError } from "@/lib/api";
 import {
   addJobFiles,
@@ -49,12 +46,7 @@ import type { Job, JobAttachment } from "@/types/job";
 import type { SessionUser } from "@/types/auth";
 import { DocumentPicker, PhotoPicker } from "./file-pickers";
 import { JobStatusBadge } from "./job-card";
-import {
-  DURATION_LABELS,
-  SCHEDULE_LABELS,
-  formatBudget,
-  postedAgo,
-} from "./labels";
+import { formatBudget, postedAgo } from "./labels";
 import {
   OwnerQuotationsPanel,
   WorkerQuotePanel,
@@ -64,12 +56,13 @@ import { VoiceNoteInput } from "./voice-note";
 
 export function JobDetail() {
   const { id } = useParams<{ id: string }>();
+  const { m } = useI18n();
   return (
     <RoleGate
       roles={["customer", "provider", "admin"]}
       loggedOut={{
-        title: "Log in to see this job",
-        text: "Jobs are shown to the customer who posted them and to FixIT professionals.",
+        title: m.jobs.detail.loggedOutTitle,
+        text: m.jobs.detail.loggedOutText,
       }}
       wrongRole={null}
     >
@@ -80,6 +73,7 @@ export function JobDetail() {
 
 function JobLoader({ id, user }: { id: string; user: SessionUser }) {
   const { result, reload, set } = useApi(() => getJob(id));
+  const { m, L } = useI18n();
   if (result.state === "loading") {
     return (
       <JobsFrame wide>
@@ -96,7 +90,7 @@ function JobLoader({ id, user }: { id: string; user: SessionUser }) {
       <JobsFrame>
         {notFound ? (
           <Notice
-            title="We couldn't find this job"
+            title={m.jobs.edit.notFound}
             actions={
               <ButtonLink
                 href={
@@ -104,12 +98,13 @@ function JobLoader({ id, user }: { id: string; user: SessionUser }) {
                 }
                 size="lg"
               >
-                {user.role === "provider" ? "Find other jobs" : "Go to my jobs"}
+                {L((m) =>
+                  user.role === "provider" ? m.jobs.detail.findOther : m.jobs.gate.goToMyJobs,
+                )}
               </ButtonLink>
             }
           >
-            It may have been cancelled, or it&apos;s no longer taking
-            quotations.
+            {m.jobs.detail.notFoundText}
           </Notice>
         ) : (
           <LoadFailed onRetry={reload} />
@@ -134,6 +129,9 @@ function JobView({
   const voice = job.attachments.find((a) => a.kind === "voice");
   const [removing, setRemoving] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const i18n = useI18n();
+  const { m, L, t, p, f } = i18n;
+  const x = m.jobs.detail;
 
   async function remove(attachment: JobAttachment) {
     setRemoving(attachment.id);
@@ -141,9 +139,7 @@ function JobView({
     try {
       onChange(await removeJobFile(job.id, attachment.id));
     } catch (error) {
-      setProblem(
-        errorMessage(error, "We couldn't remove that file. Please try again."),
-      );
+      setProblem(errorMessage(error, x.removeFailed));
     } finally {
       setRemoving(null);
     }
@@ -155,7 +151,9 @@ function JobView({
         type="button"
         onClick={() => remove(attachment)}
         disabled={removing === attachment.id}
-        aria-label={`Remove ${attachment.filename ?? attachment.kind}`}
+        aria-label={t((m) => m.common.removeFile, {
+          name: attachment.filename ?? attachment.kind,
+        })}
         className={
           light
             ? "absolute top-1.5 right-1.5 grid size-8 place-items-center rounded-full bg-stone-900/70 text-white hover:bg-stone-900 disabled:opacity-50"
@@ -179,14 +177,23 @@ function JobView({
         className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-stone-700 hover:text-stone-900"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        {job.mine ? "My jobs" : user.role === "provider" ? "Find jobs" : "Back"}
+        {L(
+          (m) =>
+            job.mine
+              ? m.jobs.my.title
+              : user.role === "provider"
+                ? m.jobs.gate.findJobs
+                : m.jobs.detail.back,
+          undefined,
+          "start",
+        )}
       </Link>
 
       <header className="mt-4 rounded-3xl bg-white p-6 ring-1 ring-stone-200 sm:p-8">
         <div className="flex flex-wrap items-center gap-3">
           <JobStatusBadge status={job.status} />
           <p className="text-sm font-semibold text-brand-700">
-            {workFieldName(job.category)}
+            {workFieldName(m, job.category)}
             {job.subcategory && (
               <span className="font-normal text-stone-500">
                 {" "}
@@ -201,26 +208,33 @@ function JobView({
         <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[15px] text-stone-600">
           <li className="flex items-center gap-1.5">
             <MapPin className="size-4" aria-hidden />
-            {job.city}, {job.district} District
+            {t((m) => m.jobs.detail.place, (m) => ({
+              city: job.city,
+              district: districtName(m, job.district),
+            }))}
           </li>
           <li className="flex items-center gap-1.5">
             <CalendarDays className="size-4" aria-hidden />
-            Posted {postedAgo(job.postedAt)}
-            {!job.mine && ` by ${job.postedBy.firstName}`}
+            {job.mine
+              ? t((m) => m.jobs.detail.posted, { when: postedAgo(job.postedAt, i18n) })
+              : t((m) => m.jobs.detail.postedBy, {
+                  when: postedAgo(job.postedAt, i18n),
+                  name: job.postedBy.firstName,
+                })}
           </li>
         </ul>
       </header>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_22rem]">
         <div className="min-w-0 space-y-6">
-          <SectionCard title="About the job">
+          <SectionCard title={x.about}>
             <p className="text-[15px] leading-relaxed whitespace-pre-line text-stone-800">
               {job.description}
             </p>
             {voice && (
               <div className="mt-5">
                 <p className="mb-2 text-sm font-medium text-stone-500">
-                  Voice note
+                  {x.voiceNote}
                 </p>
                 <div className="flex items-center gap-3">
                   <audio
@@ -236,7 +250,7 @@ function JobView({
           </SectionCard>
 
           {photos.length > 0 && (
-            <SectionCard title={`Photos (${photos.length})`}>
+            <SectionCard title={t((m) => m.jobs.detail.photos, { count: photos.length })}>
               <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                 {photos.map((photo) => (
                   <li
@@ -251,7 +265,7 @@ function JobView({
                     >
                       <Image
                         src={photo.url}
-                        alt={photo.filename ?? "Job photo"}
+                        alt={photo.filename ?? x.photoAlt}
                         fill
                         unoptimized
                         className="object-cover transition hover:scale-105"
@@ -265,7 +279,7 @@ function JobView({
           )}
 
           {documents.length > 0 && (
-            <SectionCard title="Documents">
+            <SectionCard title={x.documents}>
               <ul className="space-y-2">
                 {documents.map((doc) => (
                   <li
@@ -280,10 +294,10 @@ function JobView({
                       href={doc.url}
                       className="min-w-0 flex-1 truncate text-[15px] font-medium text-stone-900 hover:text-brand-700 hover:underline"
                     >
-                      {doc.filename ?? "Document"}
+                      {doc.filename ?? x.document}
                     </a>
                     <span className="text-sm text-stone-500">
-                      {formatSize(doc.sizeBytes)}
+                      {formatSize(doc.sizeBytes, m)}
                     </span>
                     <Download className="size-4 text-stone-400" aria-hidden />
                     {removeButton(doc)}
@@ -294,34 +308,32 @@ function JobView({
           )}
           {problem && <FormAlert>{problem}</FormAlert>}
 
-          <SectionCard title="Details">
+          <SectionCard title={x.details}>
             <DetailList
               rows={[
-                { label: "Budget", value: formatBudget(job.budget) },
+                { label: x.budget, value: formatBudget(job.budget, i18n) },
                 {
-                  label: "Preferred start",
-                  value: `${formatDate(job.preferredStartDate)}${
-                    job.preferredStartTime
-                      ? `, ${formatTime(job.preferredStartTime)}`
-                      : ""
-                  }`,
+                  label: x.preferredStart,
+                  value: job.preferredStartTime
+                    ? t((m) => m.jobs.detail.startAt, {
+                        date: f.date(job.preferredStartDate),
+                        time: f.timeOfDay(job.preferredStartTime),
+                      })
+                    : f.date(job.preferredStartDate),
                 },
-                { label: "Date", value: SCHEDULE_LABELS[job.scheduleType] },
+                { label: x.date, value: m.labels.schedule[job.scheduleType] },
                 {
-                  label: "Expected time",
-                  value: DURATION_LABELS[job.expectedDuration],
+                  label: x.expectedTime,
+                  value: m.labels.duration[job.expectedDuration],
                 },
                 {
-                  label: "Workers needed",
-                  value:
-                    job.workersNeeded === 1
-                      ? "1 person"
-                      : `${job.workersNeeded} people`,
+                  label: x.workersNeeded,
+                  value: p((m) => m.jobs.detail.people, job.workersNeeded),
                 },
-                { label: "Area", value: job.areaDescription },
-                { label: "Skills needed", value: job.requiredSkills },
-                { label: "Tools or materials", value: job.toolsEquipment },
-                { label: "Anything else", value: job.extraInstructions },
+                { label: x.area, value: job.areaDescription },
+                { label: x.skills, value: job.requiredSkills },
+                { label: x.tools, value: job.toolsEquipment },
+                { label: x.extra, value: job.extraInstructions },
               ]}
             />
           </SectionCard>
@@ -348,19 +360,21 @@ const CANCELLABLE: Job["status"][] = [
 
 /** What a worker (or an admin) sees beside the job. */
 function VisitorPanel({ role, job }: { role: SessionUser["role"]; job: Job }) {
+  const { m, L, t } = useI18n();
   if (role === "admin") {
     return (
-      <SectionCard title="Admin view">
+      <SectionCard title={m.jobs.detail.adminView}>
         <p className="text-[15px] text-stone-600">
-          You&apos;re seeing this job as an admin.
-          {job.cancelReason && ` It was cancelled: “${job.cancelReason}”.`}
+          {m.jobs.detail.adminText}
+          {job.cancelReason &&
+            ` ${t((m) => m.jobs.detail.adminCancelled, { reason: job.cancelReason ?? "" })}`}
         </p>
         <ButtonLink
           href={compareQuotationsHref(job.id)}
           variant="outline"
           className="mt-5 w-full"
         >
-          See quotations ({job.quotationCount ?? 0} in the running)
+          {L((m) => m.jobs.detail.seeQuotations, { count: job.quotationCount ?? 0 })}
         </ButtonLink>
         {job.status !== "open" &&
           job.status !== "applications_received" &&
@@ -370,7 +384,7 @@ function VisitorPanel({ role, job }: { role: SessionUser["role"]; job: Job }) {
               variant="outline"
               className="mt-3 w-full"
             >
-              See the confirmation
+              {L((m) => m.jobs.detail.seeConfirmation)}
             </ButtonLink>
           )}
       </SectionCard>
@@ -379,10 +393,7 @@ function VisitorPanel({ role, job }: { role: SessionUser["role"]; job: Job }) {
   return (
     <>
       <WorkerQuotePanel job={job} />
-      <PrivacyNote>
-        The customer&apos;s exact address and phone number are shared only after
-        you both confirm the job.
-      </PrivacyNote>
+      <PrivacyNote>{m.jobs.detail.workerPrivacy}</PrivacyNote>
     </>
   );
 }
@@ -391,7 +402,7 @@ function PrivacyNote({ children }: { children: ReactNode }) {
   return (
     <p className="flex gap-3 rounded-2xl bg-brand-50 p-4 text-[15px] text-brand-900">
       <Lock className="mt-0.5 size-5 shrink-0" aria-hidden />
-      <span>{children}</span>
+      <span className="min-w-0 flex-1">{children}</span>
     </p>
   );
 }
@@ -404,21 +415,23 @@ function OwnerPanel({
   job: Job;
   onChange: (job: Job) => void;
 }) {
+  const { m, L, t, f } = useI18n();
+  const x = m.jobs.detail;
   if (job.status === "cancelled") {
     return (
-      <SectionCard title="Cancelled">
+      <SectionCard title={x.cancelledTitle}>
         <p className="text-[15px] text-stone-700">
-          You cancelled this job
-          {job.cancelledAt ? ` on ${formatDate(job.cancelledAt)}` : ""}.
-          Professionals can no longer see it.
+          {job.cancelledAt
+            ? t((m) => m.jobs.detail.youCancelledOn, { date: f.date(job.cancelledAt ?? "") })
+            : x.youCancelled}
         </p>
         {job.cancelReason && (
           <p className="mt-3 text-[15px] text-stone-600">
-            Reason: {job.cancelReason}
+            {t((m) => m.jobs.detail.reason, { reason: job.cancelReason ?? "" })}
           </p>
         )}
         <ButtonLink href={ROUTES.postJob} className="mt-5">
-          Post a new job
+          {L((m) => m.jobs.detail.postNew)}
         </ButtonLink>
       </SectionCard>
     );
@@ -427,14 +440,14 @@ function OwnerPanel({
     <>
       <OwnerQuotationsPanel job={job} />
       {job.editable && (
-        <SectionCard title="Your job">
+        <SectionCard title={x.yourJob}>
           <ButtonLink
             href={editJobHref(job.id)}
             variant="outline"
             className="w-full"
           >
             <Pencil aria-hidden />
-            Edit details
+            {L((m) => m.jobs.detail.editDetails)}
           </ButtonLink>
           <AddFiles job={job} onChange={onChange} />
         </SectionCard>
@@ -442,10 +455,7 @@ function OwnerPanel({
       {CANCELLABLE.includes(job.status) && (
         <CancelJob job={job} onChange={onChange} />
       )}
-      <PrivacyNote>
-        Professionals see only the general area. Your address and phone number
-        are shared with the one you choose, after you both confirm.
-      </PrivacyNote>
+      <PrivacyNote>{x.ownerPrivacy}</PrivacyNote>
     </>
   );
 }
@@ -464,6 +474,7 @@ function AddFiles({
   const [voiceNote, setVoiceNote] = useState<File | null>(null);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L, Lp, t } = useI18n();
   const chosen = photos.length + documents.length + (voiceNote ? 1 : 0);
 
   async function upload() {
@@ -479,11 +490,8 @@ function AddFiles({
         error instanceof ApiError ? Object.values(error.fieldErrors) : [];
       setProblem(
         fields.length
-          ? `Not added: ${fields.join("; ")}.`
-          : errorMessage(
-              error,
-              "We couldn't add those files. Please try again.",
-            ),
+          ? t((m) => m.jobs.detail.notAdded, { reasons: fields.join("; ") })
+          : errorMessage(error, m.jobs.detail.addFailed),
       );
     } finally {
       setSaving(false);
@@ -492,7 +500,7 @@ function AddFiles({
 
   return (
     <div className="mt-6 space-y-5 border-t border-stone-200 pt-5">
-      <p className="text-sm font-semibold text-stone-900">Add files</p>
+      <p className="text-sm font-semibold text-stone-900">{m.jobs.detail.addFiles}</p>
       <PhotoPicker
         files={photos}
         onChange={setPhotos}
@@ -514,11 +522,11 @@ function AddFiles({
       {chosen > 0 && (
         <Button onClick={upload} disabled={saving} className="w-full">
           {saving ? (
-            <Busy>Uploading…</Busy>
+            <Busy>{L((m) => m.common.uploading)}</Busy>
           ) : (
             <>
               <Upload aria-hidden />
-              Add {chosen} file{chosen === 1 ? "" : "s"}
+              {Lp((m) => m.jobs.detail.addCount, chosen)}
             </>
           )}
         </Button>
@@ -538,6 +546,8 @@ function CancelJob({
   const [reason, setReason] = useState("");
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L } = useI18n();
+  const x = m.jobs.detail;
 
   async function confirm() {
     setSaving(true);
@@ -545,9 +555,7 @@ function CancelJob({
     try {
       onChange(await cancelJob(job.id, reason));
     } catch (error) {
-      setProblem(
-        errorMessage(error, "We couldn't cancel this job. Please try again."),
-      );
+      setProblem(errorMessage(error, x.cancelFailed));
       setSaving(false);
     }
   }
@@ -560,18 +568,15 @@ function CancelJob({
         onClick={() => setOpen(true)}
       >
         <Trash2 aria-hidden />
-        Cancel this job
+        {L((m) => m.jobs.detail.cancelJob)}
       </Button>
     );
   }
   return (
-    <SectionCard title="Cancel this job?">
-      <p className="text-[15px] text-stone-700">
-        Professionals will no longer see it. You can&apos;t undo this, but you
-        can post it again.
-      </p>
+    <SectionCard title={x.cancelTitle}>
+      <p className="text-[15px] text-stone-700">{x.cancelText}</p>
       <TextArea
-        label="Why are you cancelling?"
+        label={L((m) => m.jobs.detail.cancelWhy, undefined, "start")}
         optional
         rows={3}
         maxLength={300}
@@ -586,14 +591,18 @@ function CancelJob({
       )}
       <div className="mt-5 flex flex-col gap-3">
         <Button onClick={confirm} disabled={saving}>
-          {saving ? <Busy>Cancelling…</Busy> : "Yes, cancel the job"}
+          {saving ? (
+            <Busy>{L((m) => m.jobs.detail.cancelling)}</Busy>
+          ) : (
+            L((m) => m.jobs.detail.confirmCancel)
+          )}
         </Button>
         <Button
           variant="outline"
           onClick={() => setOpen(false)}
           disabled={saving}
         >
-          Keep the job
+          {L((m) => m.jobs.detail.keep)}
         </Button>
       </div>
     </SectionCard>

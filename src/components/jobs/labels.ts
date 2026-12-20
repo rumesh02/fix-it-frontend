@@ -1,81 +1,42 @@
-import type {
-  Budget,
-  BudgetType,
-  JobDuration,
-  JobStatus,
-  ScheduleType,
-} from "@/types/job";
+import type { I18n } from "@/i18n/core";
+import type { Budget } from "@/types/job";
 
-export const DURATION_LABELS: Record<JobDuration, string> = {
-  few_hours: "A few hours",
-  one_day: "About a day",
-  few_days: "2–3 days",
-  one_week: "About a week",
-  few_weeks: "2–4 weeks",
-  over_month: "Over a month",
-  not_sure: "Not sure",
-};
+/*
+ * Names for job values are in the dictionaries: m.labels.duration, schedule, budgetType and status.
+ * Amounts use f.lkr ("LKR 15,000" / "රු. 15,000").
+ */
 
-export const SCHEDULE_LABELS: Record<ScheduleType, string> = {
-  fixed: "Must start that day",
-  flexible: "Flexible",
-};
-
-export const BUDGET_TYPE_LABELS: Record<BudgetType, string> = {
-  fixed: "Fixed amount",
-  range: "A range",
-  negotiable: "Negotiable",
-  not_specified: "Not sure yet",
-};
-
-export const STATUS_LABELS: Record<JobStatus, string> = {
-  open: "Open",
-  applications_received: "Quotations received",
-  awaiting_confirmation: "Awaiting confirmation",
-  assigned: "Assigned",
-  scheduled: "Scheduled",
-  in_progress: "In progress",
-  awaiting_inspection: "Awaiting inspection",
-  revision_requested: "Revision requested",
-  completed: "Completed",
-  disputed: "Disputed",
-  cancelled: "Cancelled",
-};
-
-const lkr = new Intl.NumberFormat("en-LK", { maximumFractionDigits: 0 });
-
-/** 15000 → "LKR 15,000". */
-export const formatLkr = (amount: number) => `LKR ${lkr.format(amount)}`;
+type Texts = Pick<I18n, "m" | "f" | "t">;
 
 /** The budget as a customer or worker reads it. */
-export function formatBudget(budget: Budget) {
+export function formatBudget(budget: Budget, { m, f, t }: Texts) {
+  const b = m.labels.budget;
   switch (budget.type) {
     case "fixed":
-      return budget.amount ? formatLkr(budget.amount) : "Fixed";
+      return budget.amount ? f.lkr(budget.amount) : b.fixed;
     case "range":
       return budget.min && budget.max
-        ? `${formatLkr(budget.min)} – ${lkr.format(budget.max)}`
-        : "A range";
+        ? t((m) => m.labels.budget.rangeAmount, {
+            min: f.lkr(budget.min),
+            max: f.number(budget.max),
+          })
+        : b.range;
     case "negotiable":
       return budget.amount
-        ? `${formatLkr(budget.amount)}, negotiable`
-        : "Negotiable";
+        ? t((m) => m.labels.budget.negotiableAmount, { amount: f.lkr(budget.amount) })
+        : b.negotiable;
     default:
-      return "Open to quotes";
+      return b.open;
   }
 }
 
 /** "2026-12-17T10:00:00Z" → "today", "yesterday", "3 days ago" or a date. */
-export function postedAgo(instant: string) {
+export function postedAgo(instant: string, { m, f, p }: Pick<I18n, "m" | "f" | "p">) {
   const days = Math.floor(
     (Date.now() - new Date(instant).getTime()) / (24 * 60 * 60 * 1000),
   );
-  if (days <= 0) return "today";
-  if (days === 1) return "yesterday";
-  if (days < 30) return `${days} days ago`;
-  return new Date(instant).toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
+  if (days <= 0) return m.labels.posted.today;
+  if (days === 1) return m.labels.posted.yesterday;
+  if (days < 30) return p((m) => m.labels.posted.daysAgo, days);
+  return f.date(instant);
 }

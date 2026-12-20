@@ -9,6 +9,9 @@ import {
   inputBase,
   inputState,
 } from "@/components/ui/form-field";
+import { useI18n } from "@/i18n/client";
+import type { Messages } from "@/i18n/messages";
+import { fmt } from "@/i18n/format";
 import { cn } from "@/lib/cn";
 import {
   CONTACT_TOPICS,
@@ -24,22 +27,24 @@ type FieldName = "name" | "email" | "phone" | "topic" | "message";
 type Errors = Partial<Record<FieldName, string>>;
 type Status = "idle" | "sending" | "sent" | "failed";
 
-function validate(values: Record<FieldName, string>): Errors {
+function validate(values: Record<FieldName, string>, m: Messages): Errors {
+  const e = m.contact.form.errors;
   const errors: Errors = {};
-  if (values.name.length < 2) errors.name = "Please enter your name.";
-  if (!values.email) errors.email = "Please enter your email address.";
+  if (values.name.length < 2) errors.name = e.name;
+  if (!values.email) errors.email = e.email;
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email))
-    errors.email = "Please enter a valid email address, like name@example.com.";
+    errors.email = e.emailInvalid;
   if (values.phone && !/^\+?[\d\s-]{9,16}$/.test(values.phone))
-    errors.phone = "Please enter a valid phone number, like 077 123 4567.";
-  if (!values.topic) errors.topic = "Please choose what your message is about.";
+    errors.phone = e.phone;
+  if (!values.topic) errors.topic = e.topic;
   if (values.message.length < MESSAGE_MIN)
-    errors.message = `Please tell us a little more (at least ${MESSAGE_MIN} characters).`;
+    errors.message = fmt(e.message, { min: MESSAGE_MIN });
   return errors;
 }
 
 /** Contact form. Validates in the browser, then sends to the API. */
 export function ContactForm() {
+  const { m, L, t, r } = useI18n();
   const id = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
@@ -62,7 +67,7 @@ export function ContactForm() {
       message: String(data.get("message") ?? "").trim(),
     };
 
-    const nextErrors = validate(values);
+    const nextErrors = validate(values, m);
     setErrors(nextErrors);
     const firstInvalid = (Object.keys(nextErrors) as FieldName[])[0];
     if (firstInvalid) {
@@ -115,11 +120,12 @@ export function ContactForm() {
           tabIndex={-1}
           className="mt-6 text-2xl font-bold tracking-tight text-balance text-stone-900 outline-none"
         >
-          Thanks, {sentTo.name.split(" ")[0]}. Your message is on its way.
+          {t((m) => m.contact.form.thanks, { name: sentTo.name.split(" ")[0] })}
         </h2>
         <p className="mt-3 max-w-md leading-relaxed text-stone-600">
-          Our team will reply to{" "}
-          <span className="font-semibold text-stone-900">{sentTo.email}</span>.
+          {r((m) => m.contact.form.replyTo, {
+            email: <span className="font-semibold text-stone-900">{sentTo.email}</span>,
+          })}
         </p>
         <Button
           variant="outline"
@@ -127,7 +133,7 @@ export function ContactForm() {
           className="mt-8"
           onClick={startOver}
         >
-          Send another message
+          {L((m) => m.contact.form.another)}
         </Button>
       </div>
     );
@@ -143,16 +149,16 @@ export function ContactForm() {
       noValidate
       aria-busy={sending}
     >
-      <h2 className="text-2xl font-bold tracking-tight text-stone-900">
-        Send us a message
+      <h2 data-fit="contact.form.title" className="text-2xl font-bold tracking-tight text-stone-900">
+        {m.contact.form.title}
       </h2>
-      <p className="mt-2 mb-8 text-stone-600">
-        Fields are required unless marked optional.
+      <p data-fit="contact.form.intro" className="mt-2 mb-8 text-stone-600">
+        {m.contact.form.intro}
       </p>
 
       <div className="grid gap-5 sm:grid-cols-2">
         <Field
-          label="Full name"
+          label={L((m) => m.contact.form.name, undefined, "start")}
           htmlFor={fieldId("name")}
           error={errors.name}
           errorId={errorId("name")}
@@ -169,7 +175,7 @@ export function ContactForm() {
         </Field>
 
         <Field
-          label="Email address"
+          label={L((m) => m.contact.form.email, undefined, "start")}
           htmlFor={fieldId("email")}
           error={errors.email}
           errorId={errorId("email")}
@@ -187,7 +193,7 @@ export function ContactForm() {
         </Field>
 
         <Field
-          label="Phone number"
+          label={L((m) => m.contact.form.phone, undefined, "start")}
           optional
           htmlFor={fieldId("phone")}
           error={errors.phone}
@@ -214,7 +220,7 @@ export function ContactForm() {
         aria-describedby={errors.topic ? errorId("topic") : undefined}
       >
         <legend className="text-[15px] font-semibold text-stone-900">
-          What&apos;s this about?
+          {L((m) => m.contact.form.topic, undefined, "start")}
         </legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {CONTACT_TOPICS.map((topic) => (
@@ -231,7 +237,7 @@ export function ContactForm() {
                   errors.topic ? "ring-red-400" : "ring-stone-300",
                 )}
               >
-                {topic}
+                {L((m) => m.contact.form.topics[topic])}
               </span>
             </label>
           ))}
@@ -241,7 +247,7 @@ export function ContactForm() {
 
       {/* Message */}
       <Field
-        label="Your message"
+        label={L((m) => m.contact.form.message, undefined, "start")}
         htmlFor={fieldId("message")}
         error={errors.message}
         errorId={errorId("message")}
@@ -262,13 +268,13 @@ export function ContactForm() {
           name="message"
           rows={6}
           maxLength={MESSAGE_MAX}
-          placeholder="How can we help? If it's about a job, tell us what's happening."
+          placeholder={m.contact.form.messagePlaceholder}
           onChange={(event) => setMessageLength(event.target.value.length)}
           aria-invalid={!!errors.message}
           aria-describedby={errors.message ? errorId("message") : undefined}
           className={cn(
             inputBase,
-            "resize-y py-3 leading-relaxed",
+            "block resize-y py-3 leading-relaxed",
             inputState(!!errors.message),
           )}
         />
@@ -280,24 +286,23 @@ export function ContactForm() {
           className="mt-6 flex items-start gap-3 rounded-xl bg-red-50 p-4 text-[15px] text-red-800 ring-1 ring-red-200"
         >
           <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-          We couldn&apos;t send your message just now. Please check your
-          connection and try again.
+          {m.contact.form.failed}
         </p>
       )}
 
       <div className="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-stone-500">
-          We only use your details to reply to you.
+        <p data-fit="contact.form.privacy" className="text-sm text-stone-500 sm:flex-1">
+          {m.contact.form.privacy}
         </p>
         <Button type="submit" size="lg" disabled={sending} fullWidthOnMobile>
           {sending ? (
             <>
               <LoaderCircle className="motion-safe:animate-spin" aria-hidden />
-              Sending…
+              {L((m) => m.contact.form.sending)}
             </>
           ) : (
             <>
-              Send message
+              {L((m) => m.contact.form.send)}
               <Send aria-hidden />
             </>
           )}

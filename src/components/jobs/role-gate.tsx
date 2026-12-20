@@ -7,6 +7,7 @@ import { ButtonLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { ROUTES } from "@/constants/routes";
 import { useSession } from "@/hooks/use-session";
+import { useI18n } from "@/i18n/client";
 import type { AccountRole, SessionUser } from "@/types/auth";
 
 /** The page frame jobs pages share (same as the profile pages). */
@@ -32,7 +33,7 @@ export function Notice({
   children,
   actions,
 }: {
-  title: string;
+  title: ReactNode;
   children?: ReactNode;
   actions?: ReactNode;
 }) {
@@ -69,6 +70,7 @@ export function RoleGate({
   children: (user: SessionUser) => ReactNode;
 }) {
   const user = useSession();
+  const { L } = useI18n();
   if (user === undefined) {
     return (
       <JobsFrame>
@@ -85,7 +87,7 @@ export function RoleGate({
             <>
               <ButtonLink href={ROUTES.login} size="lg" fullWidthOnMobile>
                 <LogIn aria-hidden />
-                Log in
+                {L((m) => m.nav.logIn)}
               </ButtonLink>
               <ButtonLink
                 href={ROUTES.register}
@@ -93,7 +95,7 @@ export function RoleGate({
                 size="lg"
                 fullWidthOnMobile
               >
-                Create an account
+                {L((m) => m.common.createAccount)}
               </ButtonLink>
             </>
           }

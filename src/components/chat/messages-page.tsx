@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { useParams } from "next/navigation";
 import {
   useCallback,
@@ -37,6 +37,7 @@ import {
 } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
 import { useLiveEvent } from "@/hooks/use-live";
+import { useI18n } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { setCounts } from "@/lib/live";
@@ -71,18 +72,12 @@ export function ChatPage() {
 }
 
 function ChatGate({ children }: { children: ReactNode }) {
+  const { m } = useI18n();
   return (
     <RoleGate
       roles={["customer", "provider"]}
-      loggedOut={{
-        title: "Log in to see your messages",
-        text: "Your chats with customers and professionals are here once you log in.",
-      }}
-      wrongRole={
-        <Notice title="Chats are private">
-          Only a job&apos;s customer and its confirmed professional can see
-          their chat.
-        </Notice>
+      loggedOut={{ title: m.chat.loggedOutTitle, text: m.chat.loggedOutText }}
+      wrongRole={<Notice title={m.chat.private}>{m.chat.privateText}</Notice>
       }
     >
       {() => children}
@@ -91,6 +86,7 @@ function ChatGate({ children }: { children: ReactNode }) {
 }
 
 function MessagesLayout({ jobId }: { jobId: string | null }) {
+  const { m } = useI18n();
   return (
     <JobsFrame wide>
       <h1
@@ -99,7 +95,7 @@ function MessagesLayout({ jobId }: { jobId: string | null }) {
           jobId && "sr-only lg:not-sr-only",
         )}
       >
-        Messages
+        {m.chat.title}
       </h1>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
         <div className={cn(jobId && "hidden lg:block")}>
@@ -115,7 +111,7 @@ function MessagesLayout({ jobId }: { jobId: string | null }) {
                   className="mx-auto size-8 text-stone-400"
                   aria-hidden
                 />
-                <p className="mt-3 text-stone-600">Choose a chat to read it.</p>
+                <p className="mt-3 text-stone-600">{m.chat.choose}</p>
               </div>
             </div>
           )}
@@ -138,6 +134,7 @@ function ConversationList({ activeJobId }: { activeJobId: string | null }) {
   useLiveEvent("ready", refresh);
   // Opening a chat marks it read: the list's unread numbers follow.
   useLiveEvent("counts", refresh);
+  const { m } = useI18n();
 
   if (result.state === "loading") return <CardSkeleton className="h-96" />;
   if (result.state === "failed") return <LoadFailed onRetry={reload} />;
@@ -146,10 +143,7 @@ function ConversationList({ activeJobId }: { activeJobId: string | null }) {
     return (
       <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-stone-200">
         <MessagesSquare className="mx-auto size-8 text-stone-400" aria-hidden />
-        <p className="mt-3 text-stone-600">
-          No chats yet. A chat opens when you and the other side have both
-          confirmed a job.
-        </p>
+        <p className="mt-3 text-stone-600">{m.chat.noChats}</p>
       </div>
     );
   }
@@ -174,14 +168,15 @@ function ConversationRow({
   active: boolean;
 }) {
   const last = chat.lastMessage;
-  let preview = "No messages yet. Say hello!";
+  const { m, t, f } = useI18n();
+  let preview = m.chat.noMessages;
   if (last) {
     const what =
       last.text ??
       (last.attachmentCount === 1
-        ? "Sent a file"
-        : `Sent ${last.attachmentCount} files`);
-    preview = last.mine ? `You: ${what}` : what;
+        ? m.chat.sentFile
+        : t((m) => m.chat.sentFiles, { count: last.attachmentCount }));
+    preview = last.mine ? t((m) => m.chat.you, { text: what }) : what;
   }
   return (
     <li className="border-b border-stone-100 last:border-b-0">
@@ -210,7 +205,7 @@ function ConversationRow({
             </span>
             {last && (
               <span className="shrink-0 text-xs text-stone-500">
-                {timeAgo(last.sentAt)}
+                {timeAgo(last.sentAt, { m, f })}
               </span>
             )}
           </span>
@@ -231,7 +226,7 @@ function ConversationRow({
             {chat.unread > 0 && (
               <span className="grid h-5 min-w-5 shrink-0 place-items-center rounded-full bg-brand-600 px-1.5 text-xs font-bold text-white">
                 {chat.unread}
-                <span className="sr-only"> unread</span>
+                <span className="sr-only">{m.chat.unread}</span>
               </span>
             )}
           </span>
@@ -245,6 +240,7 @@ function ConversationRow({
 
 function ThreadLoader({ jobId }: { jobId: string }) {
   const { result, reload } = useApi(() => getThread(jobId));
+  const { m, L } = useI18n();
   if (result.state === "loading") return <CardSkeleton className="h-[32rem]" />;
   if (result.state === "failed") {
     const notFound =
@@ -252,15 +248,14 @@ function ThreadLoader({ jobId }: { jobId: string }) {
       [403, 404].includes(result.error.status);
     return notFound ? (
       <Notice
-        title="We couldn't find this chat"
+        title={m.chat.notFound}
         actions={
           <ButtonLink href={ROUTES.messages} size="lg" fullWidthOnMobile>
-            All messages
+            {L((m) => m.chat.all)}
           </ButtonLink>
         }
       >
-        A chat opens once both sides have confirmed a job, and only they can see
-        it.
+        {m.chat.notFoundText}
       </Notice>
     ) : (
       <LoadFailed onRetry={reload} />
@@ -282,6 +277,7 @@ function ThreadView({ initial }: { initial: ChatThread }) {
     "bottom",
   );
   const lastMarked = useRef(0);
+  const { m: words, L, t, f } = useI18n();
 
   // Loaded again (the page was shown again): start from the fresh copy.
   const [shown, setShown] = useState(initial);
@@ -381,13 +377,13 @@ function ThreadView({ initial }: { initial: ChatThread }) {
 
   return (
     <section
-      aria-label={`Chat with ${chat.with.name}`}
+      aria-label={t((m) => m.chat.chatWith, { name: chat.with.name })}
       className="flex h-[min(44rem,calc(100dvh-9rem))] min-h-[28rem] flex-col overflow-hidden rounded-3xl bg-white ring-1 ring-stone-200"
     >
       <header className="flex items-center gap-3 border-b border-stone-200 p-4">
         <Link
           href={ROUTES.messages}
-          aria-label="All messages"
+          aria-label={words.chat.all}
           className="grid size-11 shrink-0 place-items-center rounded-full text-stone-700 hover:bg-stone-100 lg:hidden"
         >
           <ArrowLeft className="size-5" aria-hidden />
@@ -432,20 +428,24 @@ function ThreadView({ initial }: { initial: ChatThread }) {
               onClick={loadOlder}
               disabled={loadingOlder}
             >
-              {loadingOlder ? <Busy>Loading…</Busy> : "Show earlier messages"}
+              {loadingOlder ? (
+                <Busy>{L((m) => m.common.loading)}</Busy>
+              ) : (
+                L((m) => m.chat.earlier)
+              )}
             </Button>
           </div>
         )}
         {messages.length === 0 ? (
           <p className="mt-16 text-center text-stone-500">
-            No messages yet. Say hello and agree on the details.
+            {words.chat.empty}
           </p>
         ) : (
           <ol className="space-y-2">
             {messages.map((m, i) => {
-              const day = dayLabel(m.sentAt);
+              const day = dayLabel(m.sentAt, { m: words, f });
               const newDay =
-                i === 0 || dayLabel(messages[i - 1].sentAt) !== day;
+                i === 0 || dayLabel(messages[i - 1].sentAt, { m: words, f }) !== day;
               return (
                 <li key={m.id}>
                   {newDay && (
@@ -465,7 +465,7 @@ function ThreadView({ initial }: { initial: ChatThread }) {
         <Composer jobId={jobId} onSent={(m) => add([m])} />
       ) : (
         <p className="border-t border-stone-200 p-4 text-center text-[15px] text-stone-600">
-          This job was cancelled, so the chat is closed. You can still read it.
+          {words.chat.closed}
         </p>
       )}
     </section>
@@ -475,6 +475,7 @@ function ThreadView({ initial }: { initial: ChatThread }) {
 function Bubble({ message: m, seen }: { message: ChatMessage; seen: boolean }) {
   const photos = m.attachments.filter((a) => a.kind === "photo");
   const documents = m.attachments.filter((a) => a.kind !== "photo");
+  const { m: words, L, f } = useI18n();
   return (
     <div className={cn("flex flex-col", m.mine ? "items-end" : "items-start")}>
       <div
@@ -497,7 +498,7 @@ function Bubble({ message: m, seen }: { message: ChatMessage; seen: boolean }) {
               >
                 <Image
                   src={a.url}
-                  alt={a.filename ?? "Photo"}
+                  alt={a.filename ?? words.quotes.photo}
                   fill
                   unoptimized
                   className="object-cover"
@@ -520,14 +521,14 @@ function Bubble({ message: m, seen }: { message: ChatMessage; seen: boolean }) {
             )}
           >
             <FileText className="size-4 shrink-0" aria-hidden />
-            <span className="truncate">{a.filename ?? "Document"}</span>
+            <span className="truncate">{a.filename ?? words.quotes.document}</span>
             <span
               className={cn(
                 "shrink-0 font-normal",
                 m.mine ? "text-white/80" : "text-stone-500",
               )}
             >
-              {formatSize(a.sizeBytes)}
+              {formatSize(a.sizeBytes, words)}
             </span>
           </a>
         ))}
@@ -538,15 +539,15 @@ function Bubble({ message: m, seen }: { message: ChatMessage; seen: boolean }) {
         )}
       </div>
       <p className="mt-1 flex items-center gap-1 px-1 text-xs text-stone-500">
-        {clockTime(m.sentAt)}
+        {clockTime(m.sentAt, { f })}
         {m.mine &&
           (seen ? (
             <>
               <CheckCheck className="size-3.5 text-brand-600" aria-hidden />
-              Seen
+              {L((m) => m.chat.seen, undefined, "start")}
             </>
           ) : (
-            <Check className="size-3.5" aria-label="Sent" />
+            <Check className="size-3.5" aria-label={words.chat.sent} />
           ))}
       </p>
     </div>
@@ -564,6 +565,7 @@ function Composer({
   const [files, setFiles] = useState<File[]>([]);
   const [sending, setSending] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, t } = useI18n();
 
   function pick(picked: File[]) {
     setProblem(null);
@@ -571,14 +573,12 @@ function Composer({
       (f) => f.size > CHAT_LIMITS.fileMb * 1024 * 1024,
     );
     if (tooBig) {
-      setProblem(`${tooBig.name} is over ${CHAT_LIMITS.fileMb} MB.`);
+      setProblem(t((m) => m.work.note.tooBig, { name: tooBig.name, mb: CHAT_LIMITS.fileMb }));
       return;
     }
     const next = [...files, ...picked];
     if (next.length > CHAT_LIMITS.files) {
-      setProblem(
-        `You can send up to ${CHAT_LIMITS.files} files in one message.`,
-      );
+      setProblem(t((m) => m.chat.tooMany, { max: CHAT_LIMITS.files }));
       return;
     }
     setFiles(next);
@@ -593,9 +593,7 @@ function Composer({
       setText("");
       setFiles([]);
     } catch (error) {
-      setProblem(
-        errorMessage(error, "Your message wasn't sent. Please try again."),
-      );
+      setProblem(errorMessage(error, m.chat.failed));
     } finally {
       setSending(false);
     }
@@ -631,7 +629,7 @@ function Composer({
               <button
                 type="button"
                 onClick={() => setFiles(files.filter((_, j) => j !== i))}
-                aria-label={`Remove ${file.name}`}
+                aria-label={t((m) => m.common.removeFile, { name: file.name })}
                 className="grid size-7 place-items-center rounded-full hover:bg-stone-200"
               >
                 <X className="size-4" aria-hidden />
@@ -661,10 +659,10 @@ function Composer({
             }}
           />
           <Paperclip className="size-5" aria-hidden />
-          <span className="sr-only">Attach photos or PDFs</span>
+          <span className="sr-only">{m.chat.attach}</span>
         </label>
         <label className="sr-only" htmlFor={`chat-input-${jobId}`}>
-          Message
+          {m.chat.message}
         </label>
         <textarea
           id={`chat-input-${jobId}`}
@@ -673,14 +671,14 @@ function Composer({
           onKeyDown={onKeyDown}
           rows={1}
           maxLength={CHAT_LIMITS.length}
-          placeholder="Write a message"
+          placeholder={m.chat.placeholder}
           className="max-h-40 min-h-11 flex-1 resize-none rounded-3xl border border-stone-300 bg-white px-4 py-2.5 text-[15px] text-stone-900 placeholder:text-stone-400 focus:border-brand-500 focus:outline-2 focus:outline-brand-500/30 field-sizing-content"
         />
         <button
           type="button"
           onClick={send}
           disabled={sending || (!text.trim() && files.length === 0)}
-          aria-label="Send"
+          aria-label={m.chat.send}
           className="grid size-11 shrink-0 place-items-center rounded-full bg-brand-600 text-white shadow-sm shadow-brand-900/20 transition-colors hover:bg-brand-700 disabled:pointer-events-none disabled:opacity-50"
         >
           {sending ? (

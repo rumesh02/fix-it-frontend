@@ -1,29 +1,28 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { useState } from "react";
 import { ChevronRight, Inbox } from "lucide-react";
 import { ChipToggle } from "@/components/forms/controls";
 import { JobStatusBadge } from "@/components/jobs/job-card";
 import { CardSkeleton, LoadFailed } from "@/components/profile/parts";
-import { formatDate } from "@/components/profile/labels";
-import { OUTCOME_LABELS } from "@/components/work/timeline";
+import { outcomeLabel } from "@/components/work/timeline";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES, progressHref } from "@/constants/routes";
 import { useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
 import { listDisputes } from "@/services/work";
 
-const FILTERS = [
-  { value: "open", label: "Open" },
-  { value: "resolved", label: "Settled" },
-] as const;
+const FILTERS = ["open", "resolved"] as const;
 
 /** /admin/disputes: open disputes, longest waiting first, and settled ones. */
 export function DisputeList() {
   const [status, setStatus] = useState<"open" | "resolved">("open");
   const [page, setPage] = useState(0);
   const { result, reload } = useApi(() => listDisputes(status, page));
+  const { m, L, t, f } = useI18n();
+  const x = m.admin.disputes;
 
   function choose(next: "open" | "resolved") {
     setStatus(next);
@@ -35,27 +34,25 @@ export function DisputeList() {
     <div className="space-y-6">
       <div>
         <ButtonLink href={ROUTES.profile} variant="outline">
-          My profile
+          {L((m) => m.admin.myProfile)}
         </ButtonLink>
         <h1 className="mt-6 text-3xl font-bold tracking-tight text-stone-900 sm:text-4xl">
-          Disputes
+          {x.title}
         </h1>
-        <p className="mt-2 text-lg text-stone-600">
-          Longest waiting first. Open one to read both sides and decide.
-        </p>
+        <p className="mt-2 text-lg text-stone-600">{x.intro}</p>
       </div>
 
       <fieldset>
-        <legend className="sr-only">Show disputes that are</legend>
+        <legend className="sr-only">{x.showLegend}</legend>
         <div className="flex flex-wrap gap-2">
-          {FILTERS.map((f) => (
+          {FILTERS.map((value) => (
             <ChipToggle
-              key={f.value}
+              key={value}
               type="radio"
               name="status"
-              label={f.label}
-              checked={status === f.value}
-              onChange={() => choose(f.value)}
+              label={L((m) => (value === "open" ? m.admin.disputes.open : m.admin.disputes.settled))}
+              checked={status === value}
+              onChange={() => choose(value)}
             />
           ))}
         </div>
@@ -66,9 +63,7 @@ export function DisputeList() {
         (result.error instanceof ApiError &&
         [401, 403].includes(result.error.status) ? (
           <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-stone-200">
-            <p className="text-stone-700">
-              This page is for the FixIT team only.
-            </p>
+            <p className="text-stone-700">{m.admin.teamOnly}</p>
           </div>
         ) : (
           <LoadFailed onRetry={reload} />
@@ -78,7 +73,7 @@ export function DisputeList() {
           <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
             <Inbox className="size-8 text-brand-500" aria-hidden />
             <p className="mt-4 text-lg font-semibold text-stone-900">
-              {status === "open" ? "No open disputes" : "Nothing here"}
+              {status === "open" ? x.noneOpen : x.nothing}
             </p>
           </div>
         ) : (
@@ -95,10 +90,13 @@ export function DisputeList() {
                         {d.jobTitle}
                       </span>
                       <span className="block truncate text-sm text-stone-500">
-                        {d.customerName} and {d.workerName} · opened by{" "}
-                        {d.openedBy.name} on {formatDate(d.openedAt)}
-                        {d.outcome &&
-                          ` · ${OUTCOME_LABELS[d.outcome].toLowerCase()}`}
+                        {t((m) => m.admin.disputes.row, {
+                          customer: d.customerName,
+                          worker: d.workerName,
+                          name: d.openedBy.name,
+                          date: f.date(d.openedAt),
+                        })}
+                        {d.outcome && ` · ${outcomeLabel(m, d.outcome).toLowerCase()}`}
                       </span>
                     </span>
                     <span className="hidden sm:block">
@@ -122,10 +120,13 @@ export function DisputeList() {
                     reload();
                   }}
                 >
-                  Previous
+                  {L((m) => m.common.previous)}
                 </Button>
                 <span className="text-sm text-stone-600">
-                  Page {result.data.page + 1} of {result.data.totalPages}
+                  {t((m) => m.common.pageOf, {
+                    page: result.data.page + 1,
+                    total: result.data.totalPages,
+                  })}
                 </span>
                 <Button
                   variant="outline"
@@ -135,7 +136,7 @@ export function DisputeList() {
                     reload();
                   }}
                 >
-                  Next
+                  {L((m) => m.common.next)}
                 </Button>
               </div>
             )}

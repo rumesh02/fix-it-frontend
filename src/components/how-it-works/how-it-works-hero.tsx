@@ -6,8 +6,10 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { Reveal } from "@/components/ui/reveal";
 import { HowItWorksVisual } from "@/components/how-it-works/how-it-works-visual";
 import { ROUTES } from "@/constants/routes";
+import { getI18n } from "@/i18n/server";
 
-export function HowItWorksHero() {
+export async function HowItWorksHero() {
+  const { m, L } = await getI18n();
   return (
     <section
       aria-labelledby="how-it-works-page-heading"
@@ -22,28 +24,29 @@ export function HowItWorksHero() {
       <Container className="grid items-center gap-16 lg:grid-cols-12 lg:gap-12">
         <Reveal className="lg:col-span-7">
           <Eyebrow icon={<Sparkles aria-hidden />}>
-            Simple from the start
+            {L((m) => m.howPage.eyebrow, undefined, "start")}
           </Eyebrow>
           <h1
             id="how-it-works-page-heading"
+            data-fit="howPage.title"
             className="mt-5 text-4xl leading-[1.08] font-bold tracking-tight text-balance text-stone-900 sm:text-5xl lg:text-6xl"
           >
-            Your job. The right professional.{" "}
-            <span className="block text-brand-600">
-              A little less worry.
-            </span>
+            {m.howPage.title}{" "}
+            <span className="block text-brand-600">{m.howPage.titleAccent}</span>
           </h1>
-          <p className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600 sm:text-xl">
-            You make the choices. We help you make the connection, from the
-            first quotation to the final review.
+          <p
+            data-fit="howPage.text"
+            className="mt-5 max-w-xl text-lg leading-relaxed text-stone-600 sm:text-xl"
+          >
+            {m.howPage.text}
           </p>
           <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-6">
             <ButtonLink href={ROUTES.postJob} size="lg" fullWidthOnMobile>
-              Post your first job
+              {L((m) => m.howPage.postFirst)}
               <ArrowUpRight aria-hidden />
             </ButtonLink>
             <ArrowLink href={ROUTES.services} className="justify-center">
-              Browse services
+              {L((m) => m.howPage.browse)}
             </ArrowLink>
           </div>
         </Reveal>

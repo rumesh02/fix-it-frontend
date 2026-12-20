@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { ArrowLink } from "@/components/ui/arrow-link";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
@@ -6,6 +6,7 @@ import { SectionHeading } from "@/components/ui/section-heading";
 import { ServiceCard } from "@/components/services/service-card";
 import { ROUTES } from "@/constants/routes";
 import { SERVICE_CATEGORIES } from "@/constants/services";
+import { getI18n } from "@/i18n/server";
 
 /**
  * Desktop bento layout. Featured services get bigger tiles; everything else is
@@ -24,7 +25,8 @@ const FEATURED: Record<string, { className: string; large?: boolean; sizes: stri
   },
 };
 
-export function ServicesSection() {
+export async function ServicesSection() {
+  const { m, L } = await getI18n();
   return (
     <section
       aria-labelledby="services-heading"
@@ -34,12 +36,12 @@ export function ServicesSection() {
         <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <SectionHeading
             id="services-heading"
-            eyebrow="Expert help for everyday life"
-            title="What can we help you with?"
-            description="From small fixes to bigger projects, find the right skills for your space."
+            eyebrow={L((m) => m.home.services.eyebrow, undefined, "start")}
+            title={m.home.services.title}
+            description={m.home.services.description}
           />
           <ArrowLink href={ROUTES.services} className="shrink-0 text-lg">
-            Explore all services
+            {L((m) => m.home.services.exploreAll, undefined, "start")}
           </ArrowLink>
         </Reveal>
 
@@ -60,15 +62,15 @@ export function ServicesSection() {
           })}
         </ul>
 
-        <p className="mt-10 text-center text-stone-600">
-          Don&apos;t see what you need?{" "}
+        <p data-fit="services.more" className="mt-10 text-center text-stone-600">
+          {m.home.services.notSee}{" "}
           <Link
             href={ROUTES.postJob}
             className="font-semibold text-brand-700 underline underline-offset-4 hover:text-brand-800"
           >
-            Post a job
+            {m.home.services.postJobLink}
           </Link>{" "}
-          and describe it in your own words.
+          {m.home.services.inYourWords}
         </p>
       </Container>
     </section>

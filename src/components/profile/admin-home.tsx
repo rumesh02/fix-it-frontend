@@ -3,6 +3,7 @@
 import { ArrowRight, Gavel, ShieldCheck } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
+import { useI18n } from "@/i18n/client";
 import type { SessionUser } from "@/types/auth";
 import { ProfileHeader, SectionCard } from "./parts";
 
@@ -13,39 +14,36 @@ export function AdminHome({
   user: SessionUser;
   onLogOut: () => void;
 }) {
+  const { m, L } = useI18n();
+  const x = m.profile.admin;
   return (
     <div className="space-y-6">
       <ProfileHeader
-        roleLabel="FixIT team"
+        roleLabel={m.profile.roles.admin}
         name={user.name}
         email={user.email}
         onLogOut={onLogOut}
       />
-      <SectionCard title="Worker verification">
+      <SectionCard title={x.verification}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
             <ShieldCheck className="size-6" aria-hidden />
           </span>
-          <p className="flex-1 text-stone-600">
-            Check new professionals&apos; documents and decide who gets
-            verified.
-          </p>
+          <p className="flex-1 text-stone-600">{x.verificationText}</p>
           <ButtonLink href={ROUTES.adminVerifications}>
-            Open the queue
+            {L((m) => m.profile.admin.openQueue)}
             <ArrowRight aria-hidden />
           </ButtonLink>
         </div>
       </SectionCard>
-      <SectionCard title="Disputes">
+      <SectionCard title={x.disputes}>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-brand-50 text-brand-600 ring-1 ring-brand-100">
             <Gavel className="size-6" aria-hidden />
           </span>
-          <p className="flex-1 text-stone-600">
-            Read both sides of a dispute on a job and decide what happens.
-          </p>
+          <p className="flex-1 text-stone-600">{x.disputesText}</p>
           <ButtonLink href={ROUTES.adminDisputes}>
-            See disputes
+            {L((m) => m.profile.admin.seeDisputes)}
             <ArrowRight aria-hidden />
           </ButtonLink>
         </div>

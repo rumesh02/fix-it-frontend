@@ -8,8 +8,10 @@ import {
   describedBy,
   inputBase,
   inputState,
+  OptionalMark,
 } from "@/components/ui/form-field";
 import { buttonStyles } from "@/components/ui/button";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 /*
@@ -18,7 +20,8 @@ import { cn } from "@/lib/cn";
  */
 
 type BaseProps = {
-  label: string;
+  /** Usually a StableLabel: `L((m) => m.jobs.form.title, undefined, "start")`. */
+  label: ReactNode;
   hint?: ReactNode;
   error?: string;
   optional?: boolean;
@@ -133,7 +136,7 @@ export function SelectInput({
   value,
   onChange,
   options,
-  placeholder = "Choose…",
+  placeholder,
 }: BaseProps & {
   value: string;
   onChange: (value: string) => void;
@@ -141,6 +144,7 @@ export function SelectInput({
   placeholder?: string;
 }) {
   const ids = useControlIds(!!hint, error);
+  const { m } = useI18n();
   return (
     <Field
       label={label}
@@ -167,7 +171,7 @@ export function SelectInput({
             inputState(!!error),
           )}
         >
-          <option value="">{placeholder}</option>
+          <option value="">{placeholder ?? m.common.choose}</option>
           {options.map((option) => {
             const { value: v, label: l } =
               typeof option === "string"
@@ -206,9 +210,7 @@ export function Choices({
     >
       <legend className="text-[15px] font-semibold text-stone-900">
         {label}
-        {optional && (
-          <span className="ml-1.5 font-normal text-stone-500">(optional)</span>
-        )}
+        {optional && <OptionalMark />}
       </legend>
       {hint && (
         <p id={ids.hintId} className="mt-1 text-sm text-stone-500">
@@ -226,13 +228,17 @@ export function ChipToggle({
   type,
   name,
   label,
+  value,
   checked,
   invalid,
   onChange,
 }: {
   type: "radio" | "checkbox";
   name: string;
-  label: string;
+  /** What the chip shows, usually a StableLabel. */
+  label: ReactNode;
+  /** The input's value; the label when that is plain text. */
+  value?: string;
   checked: boolean;
   invalid?: boolean;
   onChange: () => void;
@@ -242,7 +248,7 @@ export function ChipToggle({
       <input
         type={type}
         name={name}
-        value={label}
+        value={value ?? (typeof label === "string" ? label : undefined)}
         checked={checked}
         onChange={onChange}
         className="peer sr-only"

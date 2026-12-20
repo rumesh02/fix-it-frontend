@@ -42,11 +42,14 @@ export function AuthShell({
 /** Photo panel content: an image with a headline and a few reassuring points. */
 export function AuthAside({
   image,
+  fitId,
   eyebrow,
   title,
   points,
 }: {
   image: string;
+  /** Prefix of the data-fit ids that keep the texts one height in both languages. */
+  fitId: string;
   eyebrow: string;
   title: string;
   points: string[];
@@ -68,10 +71,16 @@ export function AuthAside({
         aria-hidden
         className="mb-4 block h-1 w-10 rounded-full bg-brand-500"
       />
-      <p className="text-sm font-semibold tracking-wide text-brand-300 uppercase">
+      <p
+        data-fit={`${fitId}.eyebrow`}
+        className="text-sm font-semibold tracking-wide text-brand-300 uppercase"
+      >
         {eyebrow}
       </p>
-      <p className="mt-2 text-3xl leading-tight font-bold tracking-tight text-balance">
+      <p
+        data-fit={`${fitId}.title`}
+        className="mt-2 text-3xl leading-tight font-bold tracking-tight text-balance"
+      >
         {title}
       </p>
       <ul className="mt-6 space-y-3">
@@ -80,7 +89,9 @@ export function AuthAside({
             <span className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand-600 text-white">
               <Check className="size-3.5" strokeWidth={3} aria-hidden />
             </span>
-            {point}
+            <span data-fit={`${fitId}.point`} className="min-w-0 flex-1">
+              {point}
+            </span>
           </li>
         ))}
       </ul>

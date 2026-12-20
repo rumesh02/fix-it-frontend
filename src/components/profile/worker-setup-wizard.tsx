@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import Link from "@/i18n/navigation";
+import { useRouter } from "@/i18n/navigation";
 import { useRef, useState, type FormEvent, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight, Check, Plus, Trash2 } from "lucide-react";
 import { AuthAside, AuthShell } from "@/components/auth/auth-shell";
@@ -22,6 +22,10 @@ import { ALL_DISTRICTS, SRI_LANKA_PROVINCES } from "@/constants/districts";
 import { ROUTES } from "@/constants/routes";
 import { WORK_FIELDS } from "@/constants/work-fields";
 import { errorMessage, useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { fmt } from "@/i18n/format";
+import type { Messages } from "@/i18n/messages";
+import { districtName, provinceName } from "@/i18n/places";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { getWorkerProfile, updateWorkerProfile } from "@/services/profile";
@@ -63,32 +67,8 @@ type Values = {
 
 type Errors = Record<string, string>;
 
-const STEPS = [
-  {
-    key: "work",
-    label: "Your work",
-    title: "What do you do best?",
-    description: "Choose your main type of work, and anything else you do.",
-  },
-  {
-    key: "area",
-    label: "Where you work",
-    title: "Where do you work?",
-    description: "We'll show you jobs in the districts you choose.",
-  },
-  {
-    key: "time",
-    label: "When you work",
-    title: "When can customers book you?",
-    description: "Your usual days and hours, and any time off coming up.",
-  },
-  {
-    key: "about",
-    label: "About you",
-    title: "Introduce yourself",
-    description: "This is the first thing customers read on your profile.",
-  },
-] as const;
+/** The wizard's screens; their texts are in m.setup.steps, in this order. */
+const STEP_COUNT = 4;
 
 /** Which step each API field belongs to, so a server error opens the right step. */
 const FIELD_STEP: Record<string, number> = {
@@ -111,7 +91,7 @@ const time = (t: string) => t.slice(0, 5);
 function toValues(p: WorkerProfile): Values {
   const primary = p.primaryCategory ?? p.workFields[0] ?? "";
   const hours = Object.fromEntries(
-    WEEKDAYS.map(({ value }) => {
+    WEEKDAYS.map((value) => {
       const saved = p.workingHours.find((h) => h.day === value);
       const weekday = !["saturday", "sunday"].includes(value);
       return [
@@ -142,50 +122,43 @@ function toValues(p: WorkerProfile): Values {
   };
 }
 
-function validate(step: number, v: Values): Errors {
+function validate(step: number, v: Values, m: Messages): Errors {
+  const e = m.setup.errors;
   const errors: Errors = {};
   const today = new Date().toISOString().slice(0, 10);
   if (step === 0) {
-    if (!v.primaryCategory)
-      errors.primaryCategory = "Choose your main type of work.";
-    if (!v.experience)
-      errors.experience = "Choose how long you've done this work.";
+    if (!v.primaryCategory) errors.primaryCategory = e.primary;
+    if (!v.experience) errors.experience = e.experience;
   }
   if (step === 1) {
-    if (!v.baseDistrict)
-      errors.baseDistrict = "Choose the district you're based in.";
-    if (!v.baseCity.trim()) errors.baseCity = "Enter your city or town.";
-    if (v.coverage.length === 0)
-      errors.coverage = "Choose at least one district.";
+    if (!v.baseDistrict) errors.baseDistrict = e.baseDistrict;
+    if (!v.baseCity.trim()) errors.baseCity = e.baseCity;
+    if (v.coverage.length === 0) errors.coverage = e.coverage;
   }
   if (step === 2) {
-    if (!v.workType) errors.workType = "Choose full-time or part-time.";
-    const days = WEEKDAYS.filter((d) => v.hours[d.value].on);
-    if (days.length === 0)
-      errors.workingHours = "Choose at least one working day.";
+    if (!v.workType) errors.workType = e.workType;
+    const days = WEEKDAYS.filter((d) => v.hours[d].on);
+    if (days.length === 0) errors.workingHours = e.noDays;
     for (const d of days) {
-      const h = v.hours[d.value];
+      const h = v.hours[d];
       if (!h.start || !h.end || h.end <= h.start) {
-        errors.workingHours = `On ${d.label}, the end time must be after the start time.`;
+        errors.workingHours = fmt(e.dayHours, { day: m.labels.weekdays[d] });
       }
     }
     v.timeOff.forEach((t, i) => {
       if (!t.startsOn || !t.endsOn) {
-        errors[`timeOff[${i}]`] = "Choose both days, or remove this period.";
+        errors[`timeOff[${i}]`] = e.bothDays;
       } else if (t.endsOn < t.startsOn) {
-        errors[`timeOff[${i}]`] =
-          "The last day must be on or after the first day.";
+        errors[`timeOff[${i}]`] = e.order;
       } else if (t.endsOn < today) {
-        errors[`timeOff[${i}]`] = "This period is in the past. Remove it.";
+        errors[`timeOff[${i}]`] = e.past;
       }
     });
   }
   if (step === 3) {
     const length = v.description.trim().length;
-    if (length < DESCRIPTION_MIN)
-      errors.description = `Write at least ${DESCRIPTION_MIN} characters.`;
-    if (length > DESCRIPTION_MAX)
-      errors.description = `Keep it under ${DESCRIPTION_MAX} characters.`;
+    if (length < DESCRIPTION_MIN) errors.description = fmt(e.min, { min: DESCRIPTION_MIN });
+    if (length > DESCRIPTION_MAX) errors.description = fmt(e.max, { max: DESCRIPTION_MAX });
   }
   return errors;
 }
@@ -201,6 +174,7 @@ function Frame({ children }: { children: ReactNode }) {
 
 export function WorkerSetupWizard() {
   const { result, reload } = useApi(getWorkerProfile);
+  const { m, L } = useI18n();
   if (result.state === "loading") {
     return (
       <Frame>
@@ -216,12 +190,9 @@ export function WorkerSetupWizard() {
       return (
         <Frame>
           <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-stone-200">
-            <p className="text-stone-700">
-              Only professionals can set up a work profile. Please log in with
-              your professional account.
-            </p>
+            <p className="text-stone-700">{m.setup.onlyProfessionals}</p>
             <ButtonLink href={ROUTES.login} className="mt-4">
-              Log in
+              {L((m) => m.nav.logIn)}
             </ButtonLink>
           </div>
         </Frame>
@@ -243,6 +214,8 @@ export function WorkerSetupWizard() {
 
 function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
   const router = useRouter();
+  const { m, L, r } = useI18n();
+  const x = m.setup;
   const [values, setValues] = useState(initial);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
@@ -251,8 +224,8 @@ function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const update = (patch: Partial<Values>) =>
     setValues((v) => ({ ...v, ...patch }));
-  const isLast = step === STEPS.length - 1;
-  const screen = STEPS[step];
+  const isLast = step === STEP_COUNT - 1;
+  const screen = x.steps[step];
 
   function goTo(next: number) {
     setStep(next);
@@ -268,7 +241,7 @@ function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    const found = validate(step, values);
+    const found = validate(step, values, m);
     setErrors(found);
     setFailure(null);
     if (Object.keys(found).length) return;
@@ -287,13 +260,11 @@ function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
         coverage: values.coverage,
         travelAvailable: values.travelAvailable,
         workType: values.workType as WorkType,
-        workingHours: WEEKDAYS.filter((d) => values.hours[d.value].on).map(
-          (d) => ({
-            day: d.value,
-            start: values.hours[d.value].start,
-            end: values.hours[d.value].end,
-          }),
-        ),
+        workingHours: WEEKDAYS.filter((d) => values.hours[d].on).map((d) => ({
+          day: d,
+          start: values.hours[d].start,
+          end: values.hours[d].end,
+        })),
         timeOff: values.timeOff.map((t) => ({
           startsOn: t.startsOn,
           endsOn: t.endsOn,
@@ -307,15 +278,13 @@ function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
         const fields = Object.keys(error.fieldErrors);
         const first = Math.min(
           ...fields.map(
-            (f) => FIELD_STEP[f.split(/[[.]/)[0]] ?? STEPS.length - 1,
+            (f) => FIELD_STEP[f.split(/[[.]/)[0]] ?? STEP_COUNT - 1,
           ),
         );
         setStep(first);
         setErrors(fieldErrorsFromApi(error.fieldErrors));
       }
-      setFailure(
-        errorMessage(error, "We couldn't save your profile. Please try again."),
-      );
+      setFailure(errorMessage(error, x.saveFailed));
     }
   }
 
@@ -324,13 +293,10 @@ function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
       aside={
         <AuthAside
           image="/images/service-electrical.jpeg"
-          eyebrow="Your work profile"
-          title="Help customers choose you."
-          points={[
-            "Show the work you do best",
-            "Get jobs in the districts you choose",
-            "Set the days and hours that suit you",
-          ]}
+          fitId="setup.aside"
+          eyebrow={x.asideEyebrow}
+          title={x.asideTitle}
+          points={x.asidePoints}
         />
       }
     >
@@ -338,14 +304,16 @@ function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
         <div className="mb-8">
           <p className="flex items-center justify-between gap-4 text-sm">
             <span className="font-semibold text-brand-700">
-              Step {step + 1} of {STEPS.length}
+              {L((m) => m.jobs.form.step, { number: step + 1, total: STEP_COUNT }, "start")}
             </span>
-            <span className="text-stone-500">{screen.label}</span>
+            <span className="text-stone-500">
+              {L((m) => m.setup.steps[step].label, undefined, "end")}
+            </span>
           </p>
           <div aria-hidden className="mt-3 flex gap-2">
-            {STEPS.map((s, index) => (
+            {x.steps.map((s, index) => (
               <span
-                key={s.key}
+                key={index}
                 className={cn(
                   "h-2 flex-1 rounded-full transition-colors duration-500",
                   index <= step ? "bg-brand-600" : "bg-stone-200",
@@ -393,7 +361,7 @@ function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
               fullWidthOnMobile
             >
               <ArrowLeft aria-hidden />
-              {editing ? "Cancel" : "Later"}
+              {L((m) => (editing ? m.common.cancel : m.setup.later))}
             </ButtonLink>
           ) : (
             <Button
@@ -404,20 +372,20 @@ function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
               onClick={() => goTo(step - 1)}
             >
               <ArrowLeft aria-hidden />
-              Back
+              {L((m) => m.common.back)}
             </Button>
           )}
           <Button type="submit" size="lg" fullWidthOnMobile disabled={saving}>
             {saving ? (
-              <Busy>Saving…</Busy>
+              <Busy>{L((m) => m.common.saving)}</Busy>
             ) : isLast ? (
               <>
-                Save my profile
+                {L((m) => m.setup.saveProfile)}
                 <Check aria-hidden />
               </>
             ) : (
               <>
-                Continue
+                {L((m) => m.common.continue)}
                 <ArrowRight aria-hidden />
               </>
             )}
@@ -425,13 +393,13 @@ function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
         </div>
         {editing && step === 0 && (
           <p className="mt-6 text-sm text-stone-500 sm:text-right">
-            Changes are saved on the last step.{" "}
-            <Link
-              href={ROUTES.profile}
-              className="underline hover:text-stone-800"
-            >
-              Back to my profile
-            </Link>
+            {r((m) => m.setup.savedOnLast, {
+              link: (
+                <Link href={ROUTES.profile} className="underline hover:text-stone-800">
+                  {x.backToProfile}
+                </Link>
+              ),
+            })}
           </p>
         )}
       </form>
@@ -449,15 +417,17 @@ const toggle = (list: string[], item: string) =>
   list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
 function WorkStep({ values, errors, update }: StepProps) {
+  const { m, L } = useI18n();
+  const x = m.setup;
   return (
     <>
       <Choices
-        label="Your main type of work"
-        hint="Customers looking for this will see you first."
+        label={L((m) => m.setup.mainWork, undefined, "start")}
+        hint={x.mainWorkHint}
         error={errors.primaryCategory}
       >
-        <div className="grid gap-3 sm:grid-cols-2">
-          {WORK_FIELDS.map(({ slug, name, icon: Icon }) => {
+        <div className="grid auto-rows-fr gap-3 sm:grid-cols-2">
+          {WORK_FIELDS.map(({ slug, icon: Icon }) => {
             const checked = values.primaryCategory === slug;
             return (
               <label key={slug} className="relative cursor-pointer">
@@ -490,8 +460,8 @@ function WorkStep({ values, errors, update }: StepProps) {
                   >
                     <Icon className="size-5" aria-hidden />
                   </span>
-                  <span className="text-[15px] leading-snug font-semibold text-stone-900">
-                    {name}
+                  <span className="min-w-0 flex-1 text-[15px] leading-snug font-semibold text-stone-900">
+                    {L((m) => m.workFields[slug], undefined, "start")}
                   </span>
                 </span>
               </label>
@@ -500,9 +470,9 @@ function WorkStep({ values, errors, update }: StepProps) {
         </div>
       </Choices>
       <Choices
-        label="Other work you do"
+        label={L((m) => m.setup.otherWork, undefined, "start")}
         optional
-        hint="Tap everything else you can take on."
+        hint={x.otherWorkHint}
         error={errors.skills}
       >
         <div className="flex flex-wrap gap-2">
@@ -512,7 +482,8 @@ function WorkStep({ values, errors, update }: StepProps) {
                 key={field.slug}
                 type="checkbox"
                 name="skills"
-                label={field.name}
+                value={field.slug}
+                label={L((m) => m.workFields[field.slug])}
                 checked={values.skills.includes(field.slug)}
                 onChange={() =>
                   update({ skills: toggle(values.skills, field.slug) })
@@ -523,22 +494,23 @@ function WorkStep({ values, errors, update }: StepProps) {
         </div>
       </Choices>
       <TextInput
-        label="Anything else?"
+        label={L((m) => m.setup.anythingElse, undefined, "start")}
         optional
-        placeholder="Like solar panels or pool cleaning"
+        placeholder={x.anythingElsePlaceholder}
         maxLength={500}
         value={values.otherWork}
         onChange={(otherWork) => update({ otherWork })}
         error={errors.otherWork}
       />
-      <Choices label="Years of experience" error={errors.experience}>
+      <Choices label={L((m) => m.setup.experience, undefined, "start")} error={errors.experience}>
         <div className="flex flex-wrap gap-2">
           {EXPERIENCE_OPTIONS.map((option) => (
             <ChipToggle
               key={option}
               type="radio"
               name="experience"
-              label={option}
+              value={option}
+              label={L((m) => (m.register.experience as Record<string, string>)[option] ?? option)}
               checked={values.experience === option}
               invalid={!!errors.experience}
               onChange={() => update({ experience: option })}
@@ -551,6 +523,8 @@ function WorkStep({ values, errors, update }: StepProps) {
 }
 
 function AreaStep({ values, errors, update }: StepProps) {
+  const { m, L, t } = useI18n();
+  const x = m.setup;
   const { coverage } = values;
   const hasAll = (districts: string[]) =>
     districts.every((d) => coverage.includes(d));
@@ -565,7 +539,7 @@ function AreaStep({ values, errors, update }: StepProps) {
     <>
       <div className="grid gap-6 sm:grid-cols-2">
         <SelectInput
-          label="District you're based in"
+          label={L((m) => m.setup.baseDistrict, undefined, "start")}
           value={values.baseDistrict}
           onChange={(baseDistrict) =>
             update({
@@ -576,13 +550,13 @@ function AreaStep({ values, errors, update }: StepProps) {
                   : coverage,
             })
           }
-          options={ALL_DISTRICTS}
+          options={ALL_DISTRICTS.map((d) => ({ value: d, label: districtName(m, d) }))}
           error={errors.baseDistrict}
         />
         <TextInput
-          label="City or town"
+          label={L((m) => m.setup.city, undefined, "start")}
           autoComplete="address-level2"
-          placeholder="Like Peradeniya"
+          placeholder={x.cityPlaceholder}
           maxLength={100}
           value={values.baseCity}
           onChange={(baseCity) => update({ baseCity })}
@@ -590,22 +564,25 @@ function AreaStep({ values, errors, update }: StepProps) {
         />
       </div>
       <Choices
-        label="Which districts do you take jobs in?"
-        hint="Tap every district you can travel to."
+        label={L((m) => m.setup.coverage, undefined, "start")}
+        hint={x.coverageHint}
         error={errors.coverage}
       >
         <div className="flex min-h-11 items-center justify-between gap-4">
           <p aria-live="polite" className="text-[15px] text-stone-700">
-            {coverage.length === ALL_DISTRICTS.length
-              ? "All 25 districts chosen"
-              : `${coverage.length} of ${ALL_DISTRICTS.length} chosen`}
+            {L(
+              (m) =>
+                coverage.length === ALL_DISTRICTS.length ? m.setup.allChosen : m.setup.someChosen,
+              { count: coverage.length, total: ALL_DISTRICTS.length },
+              "start",
+            )}
           </p>
           <button
             type="button"
             onClick={() => toggleAll(ALL_DISTRICTS)}
             className="min-h-11 text-[15px] font-semibold text-brand-700 hover:underline"
           >
-            {hasAll(ALL_DISTRICTS) ? "Clear all" : "Choose all of Sri Lanka"}
+            {L((m) => (hasAll(ALL_DISTRICTS) ? m.setup.clearAll : m.setup.chooseAllSriLanka), undefined, "end")}
           </button>
         </div>
         <div className="divide-y divide-stone-200 rounded-2xl px-4 ring-1 ring-stone-200">
@@ -613,18 +590,23 @@ function AreaStep({ values, errors, update }: StepProps) {
             <div
               key={name}
               role="group"
-              aria-label={`${name} Province`}
+              aria-label={fmt(m.places.province, { name: provinceName(m, name) })}
               className="py-3"
             >
               <div className="flex items-center justify-between gap-4">
-                <p className="text-sm font-semibold text-stone-600">{name}</p>
+                <p className="text-sm font-semibold text-stone-600">
+                  {L((m) => provinceName(m, name), undefined, "start")}
+                </p>
                 <button
                   type="button"
                   onClick={() => toggleAll(districts)}
-                  aria-label={`${hasAll(districts) ? "Clear" : "Choose all in"} ${name} Province`}
+                  aria-label={t(
+                    (m) => (hasAll(districts) ? m.setup.clearIn : m.setup.chooseAllIn),
+                    (m) => ({ province: fmt(m.places.province, { name: provinceName(m, name) }) }),
+                  )}
                   className="min-h-9 text-sm font-semibold text-brand-700 hover:underline"
                 >
-                  {hasAll(districts) ? "Clear" : "Choose all"}
+                  {L((m) => (hasAll(districts) ? m.setup.clear : m.setup.chooseAll), undefined, "end")}
                 </button>
               </div>
               <div className="mt-1 flex flex-wrap gap-2">
@@ -633,7 +615,8 @@ function AreaStep({ values, errors, update }: StepProps) {
                     key={district}
                     type="checkbox"
                     name="coverage"
-                    label={district}
+                    value={district}
+                    label={L((m) => districtName(m, district))}
                     checked={coverage.includes(district)}
                     invalid={!!errors.coverage}
                     onChange={() =>
@@ -650,7 +633,7 @@ function AreaStep({ values, errors, update }: StepProps) {
         checked={values.travelAvailable}
         onChange={(travelAvailable) => update({ travelAvailable })}
       >
-        I can travel further for bigger jobs
+        {L((m) => m.setup.travel, undefined, "start")}
       </CheckboxRow>
     </>
   );
@@ -666,22 +649,20 @@ function TimeStep({ values, errors, update }: StepProps) {
     "h-11 w-full px-3 sm:w-32",
     inputState(false),
   );
+  const { m, L, t } = useI18n();
+  const x = m.setup;
 
   return (
     <>
-      <Choices label="How do you work?" error={errors.workType}>
+      <Choices label={L((m) => m.setup.workType, undefined, "start")} error={errors.workType}>
         <div className="flex flex-wrap gap-2">
-          {(
-            [
-              ["full_time", "Full-time"],
-              ["part_time", "Part-time"],
-            ] as const
-          ).map(([value, label]) => (
+          {(["full_time", "part_time"] as const).map((value) => (
             <ChipToggle
               key={value}
               type="radio"
               name="workType"
-              label={label}
+              value={value}
+              label={L((m) => m.labels.workType[value])}
               checked={values.workType === value}
               invalid={!!errors.workType}
               onChange={() => update({ workType: value })}
@@ -691,51 +672,47 @@ function TimeStep({ values, errors, update }: StepProps) {
       </Choices>
 
       <Choices
-        label="Working days and hours"
-        hint="Tick the days you usually work."
+        label={L((m) => m.setup.hours, undefined, "start")}
+        hint={x.hoursHint}
         error={errors.workingHours}
       >
         <ul className="divide-y divide-stone-200 rounded-2xl px-4 ring-1 ring-stone-200">
           {WEEKDAYS.map((day) => {
-            const h = values.hours[day.value];
+            const h = values.hours[day];
             return (
               <li
-                key={day.value}
+                key={day}
                 className="flex flex-wrap items-center gap-x-4 gap-y-2 py-3"
               >
                 <span className="w-36">
                   <CheckboxRow
                     checked={h.on}
-                    onChange={(on) => setHours(day.value, { on })}
+                    onChange={(on) => setHours(day, { on })}
                   >
-                    {day.label}
+                    {L((m) => m.labels.weekdays[day], undefined, "start")}
                   </CheckboxRow>
                 </span>
                 {h.on ? (
                   <span className="flex flex-1 items-center gap-2">
                     <input
                       type="time"
-                      aria-label={`${day.label} start time`}
+                      aria-label={t((m) => m.setup.startTime, (m) => ({ day: m.labels.weekdays[day] }))}
                       value={h.start}
-                      onChange={(e) =>
-                        setHours(day.value, { start: e.target.value })
-                      }
+                      onChange={(e) => setHours(day, { start: e.target.value })}
                       className={timeClass}
                     />
-                    <span className="text-stone-500">to</span>
+                    <span className="text-stone-500">{L((m) => m.setup.to)}</span>
                     <input
                       type="time"
-                      aria-label={`${day.label} end time`}
+                      aria-label={t((m) => m.setup.endTime, (m) => ({ day: m.labels.weekdays[day] }))}
                       value={h.end}
-                      onChange={(e) =>
-                        setHours(day.value, { end: e.target.value })
-                      }
+                      onChange={(e) => setHours(day, { end: e.target.value })}
                       className={timeClass}
                     />
                   </span>
                 ) : (
                   <span className="text-[15px] text-stone-500">
-                    Not working
+                    {L((m) => m.setup.notWorking, undefined, "start")}
                   </span>
                 )}
               </li>
@@ -745,16 +722,16 @@ function TimeStep({ values, errors, update }: StepProps) {
       </Choices>
 
       <Choices
-        label="Time off"
+        label={L((m) => m.setup.timeOff, undefined, "start")}
         optional
-        hint="Holidays or leave coming up. Customers will see you're away."
+        hint={x.timeOffHint}
       >
         <div className="space-y-3">
           {values.timeOff.map((t, i) => (
             <div key={i} className="rounded-2xl p-4 ring-1 ring-stone-200">
               <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
                 <TextInput
-                  label="First day"
+                  label={L((m) => m.setup.firstDay, undefined, "start")}
                   type="date"
                   value={t.startsOn}
                   onChange={(startsOn) =>
@@ -766,7 +743,7 @@ function TimeStep({ values, errors, update }: StepProps) {
                   }
                 />
                 <TextInput
-                  label="Last day"
+                  label={L((m) => m.setup.lastDay, undefined, "start")}
                   type="date"
                   value={t.endsOn}
                   onChange={(endsOn) =>
@@ -779,7 +756,7 @@ function TimeStep({ values, errors, update }: StepProps) {
                 />
                 <Button
                   variant="outline"
-                  aria-label="Remove this period"
+                  aria-label={x.removePeriod}
                   onClick={() =>
                     update({
                       timeOff: values.timeOff.filter((_, j) => j !== i),
@@ -791,11 +768,11 @@ function TimeStep({ values, errors, update }: StepProps) {
                 </Button>
               </div>
               <TextInput
-                label="Reason"
+                label={L((m) => m.setup.reason, undefined, "start")}
                 optional
                 className="mt-3"
                 maxLength={200}
-                placeholder="Like a family event"
+                placeholder={x.reasonPlaceholder}
                 value={t.reason ?? ""}
                 onChange={(reason) =>
                   update({
@@ -823,7 +800,7 @@ function TimeStep({ values, errors, update }: StepProps) {
               }
             >
               <Plus aria-hidden />
-              Add time off
+              {L((m) => m.setup.addTimeOff)}
             </Button>
           )}
         </div>
@@ -833,15 +810,16 @@ function TimeStep({ values, errors, update }: StepProps) {
 }
 
 function AboutStep({ values, errors, update }: StepProps) {
+  const { m, L, t } = useI18n();
   const length = values.description.trim().length;
   return (
     <>
       <TextArea
-        label="About your work"
+        label={L((m) => m.setup.about, undefined, "start")}
         rows={8}
         maxLength={DESCRIPTION_MAX}
-        hint={`What you do, how long you've done it and what customers like about your work. At least ${DESCRIPTION_MIN} characters.`}
-        placeholder="I'm an electrician with 10 years of experience in house wiring, repairs and solar panel installation…"
+        hint={t((m) => m.setup.aboutHint, { min: DESCRIPTION_MIN })}
+        placeholder={m.setup.aboutPlaceholder}
         value={values.description}
         onChange={(description) => update({ description })}
         error={errors.description}

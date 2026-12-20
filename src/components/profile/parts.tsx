@@ -13,9 +13,10 @@ import {
   UserRound,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 import type { VerificationStatus } from "@/types/profile";
-import { VERIFICATION_LABELS, initials } from "./labels";
+import { initials } from "./labels";
 
 /** A user-uploaded picture from the API (served as is, not resized by Next). */
 export function Avatar({
@@ -67,6 +68,7 @@ export function ProfileHeader({
   onLogOut: () => void;
   actions?: ReactNode;
 }) {
+  const { L } = useI18n();
   return (
     <div className="relative isolate overflow-hidden rounded-3xl bg-stone-950 p-6 text-white sm:p-10">
       <div
@@ -99,7 +101,7 @@ export function ProfileHeader({
           {actions}
           <Button variant="outline-light" onClick={onLogOut}>
             <LogOut aria-hidden />
-            Log out
+            {L((m) => m.common.logOut)}
           </Button>
         </div>
       </div>
@@ -114,7 +116,7 @@ export function SectionCard({
   children,
   className,
 }: {
-  title: string;
+  title: ReactNode;
   action?: ReactNode;
   children: ReactNode;
   className?: string;
@@ -186,6 +188,7 @@ const STATUS_STYLE: Record<
 };
 
 export function StatusBadge({ status }: { status: VerificationStatus }) {
+  const { L } = useI18n();
   const { icon: Icon, className } = STATUS_STYLE[status];
   return (
     <span
@@ -195,19 +198,18 @@ export function StatusBadge({ status }: { status: VerificationStatus }) {
       )}
     >
       <Icon className="size-4" aria-hidden />
-      {VERIFICATION_LABELS[status]}
+      {L((m) => m.labels.verification[status])}
     </span>
   );
 }
 
 export function LoadFailed({ onRetry }: { onRetry: () => void }) {
+  const { m, L } = useI18n();
   return (
     <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-stone-200">
-      <p className="text-stone-700">
-        We couldn&apos;t load this just now. Please check your connection.
-      </p>
+      <p className="text-stone-700">{m.labels.loadFailed}</p>
       <Button variant="outline" className="mt-4" onClick={onRetry}>
-        Try again
+        {L((m) => m.common.tryAgain)}
       </Button>
     </div>
   );

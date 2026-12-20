@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { useParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -18,9 +18,8 @@ import {
 import { Busy, FormAlert, SelectInput } from "@/components/forms/controls";
 import { JobStatusBadge } from "@/components/jobs/job-card";
 import { RatingBadge } from "@/components/reviews/stars";
-import { formatBudget, formatLkr } from "@/components/jobs/labels";
+import { formatBudget } from "@/components/jobs/labels";
 import { JobsFrame, Notice, RoleGate } from "@/components/jobs/role-gate";
-import { formatDate } from "@/components/profile/labels";
 import {
   Avatar,
   CardSkeleton,
@@ -35,6 +34,8 @@ import {
   workerHref,
 } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
+import { districtName } from "@/i18n/places";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { getJob } from "@/services/jobs";
@@ -52,13 +53,7 @@ import { QuotationFiles, QuotationStatusBadge, formatDuration } from "./parts";
 type Tab = "running" | "shortlist" | "declined" | "closed";
 type Sort = "received" | "price_low" | "price_high" | "start" | "time";
 
-const SORTS: { value: Sort; label: string }[] = [
-  { value: "received", label: "Order received" },
-  { value: "price_low", label: "Lowest price" },
-  { value: "price_high", label: "Highest price" },
-  { value: "start", label: "Earliest start" },
-  { value: "time", label: "Quickest to finish" },
-];
+const SORTS: Sort[] = ["price_low", "price_high", "start", "time"];
 
 const HOURS = { hours: 1, days: 24, weeks: 168 } as const;
 
@@ -89,23 +84,21 @@ const inTab: Record<Tab, (q: Quotation) => boolean> = {
 /** /jobs/[id]/quotations: the customer compares a job's quotations and chooses. */
 export function CompareQuotations() {
   const { id } = useParams<{ id: string }>();
+  const { m, L } = useI18n();
   return (
     <RoleGate
       roles={["customer", "admin"]}
-      loggedOut={{
-        title: "Log in to see your quotations",
-        text: "The quotations for your jobs are here once you log in.",
-      }}
+      loggedOut={{ title: m.quotes.my.loggedOutTitle, text: m.compare.loggedOutText }}
       wrongRole={
         <Notice
-          title="Quotations are private"
+          title={m.compare.private}
           actions={
             <ButtonLink href={ROUTES.myQuotations} size="lg" fullWidthOnMobile>
-              My quotations
+              {L((m) => m.quotes.my.title)}
             </ButtonLink>
           }
         >
-          Only the customer who posted a job sees its quotations.
+          {m.compare.privateText}
         </Notice>
       }
     >
@@ -117,6 +110,7 @@ export function CompareQuotations() {
 function CompareLoader({ id, readOnly }: { id: string; readOnly: boolean }) {
   const load = () => Promise.all([getJob(id), listJobQuotations(id)]);
   const { result, reload, set } = useApi(load);
+  const { m, L } = useI18n();
   if (result.state === "loading") {
     return (
       <JobsFrame wide>
@@ -136,10 +130,10 @@ function CompareLoader({ id, readOnly }: { id: string; readOnly: boolean }) {
       <JobsFrame>
         {notFound ? (
           <Notice
-            title="We couldn't find this job"
+            title={m.compare.notFound}
             actions={
               <ButtonLink href={ROUTES.myJobs} size="lg" fullWidthOnMobile>
-                Go to my jobs
+                {L((m) => m.compare.goToMyJobs)}
               </ButtonLink>
             }
           />
@@ -176,19 +170,14 @@ function CompareView({
     job.status === "cancelled" ? "closed" : "running",
   );
   const [sort, setSort] = useState<Sort>("received");
+  const { m, L, t, f } = useI18n();
+  const x = m.compare;
   const selected = quotations.find((q) => q.status === "selected");
   const booked = quotations.find((q) => q.status === "accepted");
-  const tabs = (
-    [
-      ["running", "In the running"],
-      ["shortlist", "Shortlist"],
-      ["declined", "Declined"],
-      ["closed", "Closed"],
-    ] as const
-  )
-    .map(([value, label]) => ({
+  const tabs = (["running", "shortlist", "declined", "closed"] as const)
+    .map((value) => ({
       value,
-      label,
+      label: L((m) => m.compare.tabs[value]),
       count: quotations.filter(inTab[value]).length,
     }))
     .filter((t) => t.value === "running" || t.count > 0 || t.value === tab);
@@ -204,24 +193,24 @@ function CompareView({
         className="inline-flex min-h-11 items-center gap-2 text-[15px] font-semibold text-stone-700 hover:text-stone-900"
       >
         <ArrowLeft className="size-4" aria-hidden />
-        Back to the job
+        {L((m) => m.quoteForm.backToJob, undefined, "start")}
       </Link>
 
       <header className="mt-4 rounded-3xl bg-white p-6 ring-1 ring-stone-200 sm:p-8">
         <div className="flex flex-wrap items-center gap-3">
           <JobStatusBadge status={job.status} />
           <p className="text-[15px] text-stone-600">
-            Your budget: {formatBudget(job.budget)}
+            {t((m) => m.compare.yourBudget, {
+              budget: formatBudget(job.budget, { m, f, t }),
+            })}
           </p>
         </div>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-balance text-stone-900 sm:text-4xl">
-          Compare quotations
+          {m.quotes.panel.compare}
         </h1>
         <p className="mt-2 text-lg text-stone-600">{job.title}</p>
         <p className="mt-4 text-[15px] text-stone-600">
-          {readOnly
-            ? "You're seeing these quotations as an admin."
-            : "Prices and plans are private: each professional sees only their own. Nothing is picked for you; you choose."}
+          {readOnly ? x.adminNote : x.privacyNote}
         </p>
       </header>
 
@@ -229,18 +218,18 @@ function CompareView({
         <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-emerald-50 p-6 ring-1 ring-emerald-200 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[15px] text-emerald-900">
             <span className="font-semibold">
-              You selected {selected.worker.name} for{" "}
-              {formatLkr(selected.price)}.
+              {t((m) => m.compare.selected, {
+                name: selected.worker.name,
+                price: f.lkr(selected.price),
+              })}
             </span>{" "}
-            Next, you both confirm; you add the job&apos;s address when you do.
-            The job takes no new quotations meanwhile, and until you both
-            confirm you can change your mind.
+            {x.selectedText}
           </p>
           {!readOnly && (
             <div className="flex shrink-0 flex-col gap-2">
               <ButtonLink href={confirmationHref(job.id)}>
                 <Handshake aria-hidden />
-                Confirm the booking
+                {L((m) => m.quotes.panel.confirmBooking)}
               </ButtonLink>
               <UndoSelection quotation={selected} refresh={refresh} />
             </div>
@@ -251,64 +240,64 @@ function CompareView({
         <div className="mt-6 flex flex-col gap-4 rounded-3xl bg-emerald-50 p-6 ring-1 ring-emerald-200 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[15px] text-emerald-900">
             <span className="font-semibold">
-              Booked with {booked.worker.name} for {formatLkr(booked.price)}.
+              {t((m) => m.compare.booked, {
+                name: booked.worker.name,
+                price: f.lkr(booked.price),
+              })}
             </span>{" "}
-            You both confirmed, so the other quotations are closed.
+            {x.bookedText}
           </p>
           <ButtonLink href={confirmationHref(job.id)} className="shrink-0">
             <Handshake aria-hidden />
-            Booking and contacts
+            {L((m) => m.quotes.panel.booking)}
           </ButtonLink>
         </div>
       )}
 
       {quotations.length === 0 ? (
         <p className="mt-6 rounded-3xl bg-white p-8 text-center text-stone-600 ring-1 ring-stone-200">
-          No quotations yet. You&apos;ll find them here as professionals send
-          them.
+          {x.noneYet}
         </p>
       ) : (
         <>
           <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
             <div
               role="tablist"
-              aria-label="Which quotations"
+              aria-label={m.quotes.my.tabs}
               className="flex flex-wrap gap-2"
             >
-              {tabs.map((t) => (
+              {tabs.map((tb) => (
                 <button
-                  key={t.value}
+                  key={tb.value}
                   type="button"
                   role="tab"
-                  aria-selected={tab === t.value}
-                  onClick={() => setTab(t.value)}
+                  aria-selected={tab === tb.value}
+                  onClick={() => setTab(tb.value)}
                   className={cn(
                     "min-h-11 rounded-full px-4 text-[15px] font-semibold ring-1 transition",
-                    tab === t.value
+                    tab === tb.value
                       ? "bg-brand-600 text-white ring-brand-600"
                       : "bg-white text-stone-700 ring-stone-200 hover:ring-stone-300",
                   )}
                 >
-                  {t.label} ({t.count})
+                  {tb.label} ({f.number(tb.count)})
                 </button>
               ))}
             </div>
             <SelectInput
-              label="Sort by"
+              label={L((m) => m.compare.sortBy, undefined, "start")}
               // The list's own first entry ("Order received") stands for the default order.
               value={sort === "received" ? "" : sort}
               onChange={(value) => setSort((value || "received") as Sort)}
-              options={SORTS.filter((option) => option.value !== "received")}
-              placeholder="Order received"
+              options={SORTS.map((value) => ({ value, label: x.sorts[value] }))}
+              placeholder={x.sorts.received}
               className="w-full sm:w-64"
             />
           </div>
 
           {shown.length === 0 ? (
             <p className="mt-6 rounded-3xl bg-white p-8 text-center text-stone-600 ring-1 ring-stone-200">
-              {tab === "shortlist"
-                ? "Nothing shortlisted yet. Tap the star on a quotation to keep it here."
-                : "No quotations here."}
+              {tab === "shortlist" ? x.shortlistEmpty : x.noneHere}
             </p>
           ) : (
             <>
@@ -335,26 +324,28 @@ function CompareView({
 /** The quotations side by side in one table. */
 function AtAGlance({ quotations }: { quotations: Quotation[] }) {
   const lowest = Math.min(...quotations.map((q) => q.price));
+  const { m, L, p, f } = useI18n();
+  const x = m.compare.table;
   return (
     <div className="mt-6 overflow-x-auto rounded-3xl bg-white ring-1 ring-stone-200">
       <table className="w-full min-w-[44rem] text-left text-[15px]">
-        <caption className="sr-only">The quotations at a glance</caption>
+        <caption className="sr-only">{x.caption}</caption>
         <thead className="border-b border-stone-200 text-sm text-stone-500">
           <tr>
             <th scope="col" className="px-5 py-3 font-medium">
-              Professional
+              {L((m) => m.compare.table.professional, undefined, "start")}
             </th>
             <th scope="col" className="px-5 py-3 font-medium">
-              Rating
+              {L((m) => m.compare.table.rating, undefined, "start")}
             </th>
             <th scope="col" className="px-5 py-3 font-medium">
-              Price
+              {L((m) => m.compare.table.price, undefined, "start")}
             </th>
             <th scope="col" className="px-5 py-3 font-medium">
-              Time
+              {L((m) => m.compare.table.time, undefined, "start")}
             </th>
             <th scope="col" className="px-5 py-3 font-medium">
-              Can start
+              {L((m) => m.compare.table.canStart, undefined, "start")}
             </th>
           </tr>
         </thead>
@@ -374,7 +365,7 @@ function AtAGlance({ quotations }: { quotations: Quotation[] }) {
                 {q.shortlisted && (
                   <Star
                     className="ml-1.5 inline size-4 fill-amber-400 text-amber-500"
-                    aria-label="Shortlisted"
+                    aria-label={x.shortlisted}
                   />
                 )}
               </th>
@@ -382,16 +373,18 @@ function AtAGlance({ quotations }: { quotations: Quotation[] }) {
                 <RatingBadge rating={q.worker.rating} />
               </td>
               <td className="px-5 py-3 text-stone-900">
-                {formatLkr(q.price)}
+                {f.lkr(q.price)}
                 {q.price === lowest && quotations.length > 1 && (
-                  <span className="ml-2 text-sm text-stone-500">lowest</span>
+                  <span className="ml-2 text-sm text-stone-500">
+                    {L((m) => m.compare.table.lowest, undefined, "start")}
+                  </span>
                 )}
               </td>
               <td className="px-5 py-3 text-stone-700">
-                {formatDuration(q.durationValue, q.durationUnit)}
+                {formatDuration(q.durationValue, q.durationUnit, p)}
               </td>
               <td className="px-5 py-3 text-stone-700">
-                {formatDate(q.proposedStartDate)}
+                {f.date(q.proposedStartDate)}
               </td>
             </tr>
           ))}
@@ -417,6 +410,8 @@ function QuotationCard({
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L, t, p, f } = useI18n();
+  const x = m.compare.card;
   const w = q.worker;
   const pending = q.status === "pending";
   const canSelect = pending && job.status === "applications_received";
@@ -429,7 +424,7 @@ function QuotationCard({
       await refresh();
       setConfirm(null);
     } catch (error) {
-      setProblem(errorMessage(error, "That didn't work. Please try again."));
+      setProblem(errorMessage(error, x.failed));
     } finally {
       setBusy(null);
     }
@@ -459,7 +454,7 @@ function QuotationCard({
             {w.name}
             <ExternalLink
               className="size-4 text-stone-400"
-              aria-label="(opens their profile in a new tab)"
+              aria-label={x.opensProfile}
             />
           </a>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-600">
@@ -467,35 +462,48 @@ function QuotationCard({
             {w.verified && (
               <span className="inline-flex items-center gap-1 font-semibold text-emerald-700">
                 <BadgeCheck className="size-4" aria-hidden />
-                Verified
+                {L((m) => m.compare.card.verified)}
               </span>
             )}
-            {w.experience && <span>{w.experience} experience</span>}
+            {w.experience && (
+              <span>
+                {t((m) => m.compare.card.experience, (m) => ({
+                  experience:
+                    (m.register.experience as Record<string, string>)[w.experience!] ??
+                    w.experience!,
+                }))}
+              </span>
+            )}
             {w.baseDistrict && (
               <span className="inline-flex items-center gap-1">
                 <MapPin className="size-3.5" aria-hidden />
-                {w.baseCity ? `${w.baseCity}, ` : ""}
-                {w.baseDistrict}
-                {w.travelAvailable && " · travels"}
+                {w.baseCity
+                  ? t((m) => m.jobs.card.place, (m) => ({
+                      city: w.baseCity!,
+                      district: districtName(m, w.baseDistrict!),
+                    }))
+                  : districtName(m, w.baseDistrict)}
+                {w.travelAvailable && x.travels}
               </span>
             )}
           </p>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 text-sm text-stone-500">
             <span className="inline-flex items-center gap-1">
               <Images className="size-3.5" aria-hidden />
-              {w.portfolioCount} past job{w.portfolioCount === 1 ? "" : "s"} in
-              portfolio
+              {p((m) => m.compare.card.portfolio, w.portfolioCount)}
             </span>
-            <span>Member since {new Date(w.memberSince).getFullYear()}</span>
+            <span>
+              {t((m) => m.compare.card.memberSince, {
+                year: new Date(w.memberSince).getFullYear(),
+              })}
+            </span>
           </p>
         </div>
         {!readOnly && (pending || q.status === "selected") && (
           <button
             type="button"
             aria-pressed={!!q.shortlisted}
-            aria-label={
-              q.shortlisted ? "Remove from shortlist" : "Add to shortlist"
-            }
+            aria-label={q.shortlisted ? x.removeShortlist : x.addShortlist}
             disabled={busy !== null}
             onClick={() =>
               act("shortlist", () => setShortlisted(q.id, !q.shortlisted))
@@ -516,39 +524,39 @@ function QuotationCard({
       <div className="mt-5 flex flex-wrap items-center gap-3">
         <QuotationStatusBadge status={q.status} viewer="customer" />
         <span className="text-sm text-stone-500">
-          Sent {formatDate(q.submittedAt)}
+          {t((m) => m.compare.card.sent, { date: f.date(q.submittedAt) })}
           {q.revisedAt && (
             <span className="ml-2 font-semibold text-amber-700">
-              Updated {formatDate(q.revisedAt)}
+              {t((m) => m.compare.card.updated, { date: f.date(q.revisedAt) })}
             </span>
           )}
         </span>
       </div>
 
       <p className="mt-4 text-3xl font-bold tracking-tight text-stone-900">
-        {formatLkr(q.price)}
+        {f.lkr(q.price)}
       </p>
       <div className="mt-4">
         <DetailList
           rows={[
             {
-              label: "Time to finish",
-              value: formatDuration(q.durationValue, q.durationUnit),
+              label: m.quotes.terms.time,
+              value: formatDuration(q.durationValue, q.durationUnit, p),
             },
-            { label: "Can start", value: formatDate(q.proposedStartDate) },
+            { label: m.quotes.terms.canStart, value: f.date(q.proposedStartDate) },
           ]}
         />
       </div>
-      <p className="mt-5 text-sm font-medium text-stone-500">Their plan</p>
+      <p className="mt-5 text-sm font-medium text-stone-500">{x.plan}</p>
       <p className="mt-1 text-[15px] leading-relaxed whitespace-pre-line text-stone-800">
         {q.proposal}
       </p>
       <div className="mt-5">
         <DetailList
           rows={[
-            { label: "Included", value: q.includedServices },
-            { label: "Not included", value: q.excludedServices },
-            { label: "Needs from you", value: q.additionalRequirements },
+            { label: m.quotes.terms.included, value: q.includedServices },
+            { label: m.quotes.terms.notIncluded, value: q.excludedServices },
+            { label: x.needs, value: q.additionalRequirements },
           ]}
         />
       </div>
@@ -569,7 +577,7 @@ function QuotationCard({
           {canSelect && (
             <Button className="flex-1" onClick={() => setConfirm("select")}>
               <Check aria-hidden />
-              Select
+              {L((m) => m.compare.card.select)}
             </Button>
           )}
           <Button
@@ -578,7 +586,7 @@ function QuotationCard({
             onClick={() => setConfirm("decline")}
           >
             <X aria-hidden />
-            Decline
+            {L((m) => m.compare.card.decline)}
           </Button>
         </div>
       )}
@@ -587,16 +595,15 @@ function QuotationCard({
         job.status === "awaiting_confirmation" &&
         confirm === null && (
           <p className="mt-3 text-sm text-stone-500">
-            You&apos;ve selected another professional. Undo that to choose this
-            one.
+            {x.selectedAnother}
           </p>
         )}
 
       {confirm === "select" && (
         <ConfirmBox
-          title={`Select ${w.name} for ${formatLkr(q.price)}?`}
-          text="The job stops taking new quotations while you both confirm. The others stay as they are, and you can undo this until you both confirm."
-          yes="Yes, select"
+          title={t((m) => m.compare.card.selectTitle, { name: w.name, price: f.lkr(q.price) })}
+          text={x.selectText}
+          yes={L((m) => m.compare.card.selectYes)}
           busy={busy === "select"}
           onYes={() => act("select", () => selectQuotation(q.id))}
           onNo={() => setConfirm(null)}
@@ -604,9 +611,9 @@ function QuotationCard({
       )}
       {confirm === "decline" && (
         <ConfirmBox
-          title="Decline this quotation?"
-          text={`${w.name} will see that you didn't choose it. This can't be undone.`}
-          yes="Yes, decline"
+          title={x.declineTitle}
+          text={t((m) => m.compare.card.declineText, { name: w.name })}
+          yes={L((m) => m.compare.card.declineYes)}
           busy={busy === "decline"}
           onYes={() => act("decline", () => declineQuotation(q.id))}
           onNo={() => setConfirm(null)}
@@ -626,18 +633,19 @@ function ConfirmBox({
 }: {
   title: string;
   text: string;
-  yes: string;
+  yes: ReactNode;
   busy: boolean;
   onYes: () => void;
   onNo: () => void;
 }) {
+  const { L } = useI18n();
   return (
     <div className="mt-6 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
       <p className="text-[15px] font-semibold text-stone-900">{title}</p>
       <p className="mt-1 text-[15px] text-stone-600">{text}</p>
       <div className="mt-4 flex flex-col gap-3 sm:flex-row">
         <Button className="flex-1" onClick={onYes} disabled={busy}>
-          {busy ? <Busy>Please wait…</Busy> : yes}
+          {busy ? <Busy>{L((m) => m.compare.card.pleaseWait)}</Busy> : yes}
         </Button>
         <Button
           variant="outline"
@@ -645,7 +653,7 @@ function ConfirmBox({
           onClick={onNo}
           disabled={busy}
         >
-          Go back
+          {L((m) => m.compare.card.goBack)}
         </Button>
       </div>
     </div>
@@ -661,6 +669,7 @@ function UndoSelection({
 }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L } = useI18n();
   async function undo() {
     setBusy(true);
     setProblem(null);
@@ -668,7 +677,7 @@ function UndoSelection({
       await unselectQuotation(quotation.id);
       await refresh();
     } catch (error) {
-      setProblem(errorMessage(error, "That didn't work. Please try again."));
+      setProblem(errorMessage(error, m.compare.card.failed));
     } finally {
       setBusy(false);
     }
@@ -677,11 +686,11 @@ function UndoSelection({
     <div className="flex shrink-0 flex-col gap-2">
       <Button variant="outline" onClick={undo} disabled={busy}>
         {busy ? (
-          <Busy>Undoing…</Busy>
+          <Busy>{L((m) => m.compare.card.undoing)}</Busy>
         ) : (
           <>
             <Undo2 aria-hidden />
-            Undo selection
+            {L((m) => m.compare.card.undo)}
           </>
         )}
       </Button>

@@ -1,9 +1,12 @@
+"use client";
+
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { serviceHref } from "@/constants/routes";
 import { cn } from "@/lib/cn";
-import type { ServiceCategory } from "@/types/service";
+import type { ServiceCategory } from "@/constants/services";
+import { useI18n } from "@/i18n/client";
 
 type ServiceListingCardProps = {
   service: ServiceCategory;
@@ -19,6 +22,8 @@ export function ServiceListingCard({
   service,
   className,
 }: ServiceListingCardProps) {
+  const { m, t, L } = useI18n();
+  const text = m.serviceCatalog[service.slug];
   return (
     <Link
       href={serviceHref(service.slug)}
@@ -53,31 +58,34 @@ export function ServiceListingCard({
           aria-hidden
           className="mb-3 block h-1 w-8 rounded-full bg-brand-500 transition-all duration-500 group-hover:w-16"
         />
-        <h2 className="text-xl leading-tight font-semibold">{service.name}</h2>
+        <h2 data-fit="listing.name" className="text-xl leading-tight font-semibold">
+          {text.name}
+        </h2>
       </div>
 
       {/* Details */}
       <div className="flex flex-1 flex-col p-5">
-        <p className="text-[15px] leading-relaxed text-stone-600">
-          {service.description}
+        <p data-fit="listing.text" className="text-[15px] leading-relaxed text-stone-600">
+          {text.description}
         </p>
 
         <ul
-          aria-label={`Common ${service.name.toLowerCase()} jobs`}
+          aria-label={t((m) => m.servicesPage.commonJobs, { service: text.name })}
+          data-fit="listing.jobs"
           className="mt-4 flex flex-wrap gap-2"
         >
-          {service.jobs.map((job) => (
+          {text.jobs.map((job, index) => (
             <li
               key={job}
               className="rounded-full bg-stone-100 px-3 py-1 text-[13px] font-medium text-stone-700 transition-colors duration-300 group-hover:bg-brand-50 group-hover:text-brand-800"
             >
-              {job}
+              {L((m) => m.serviceCatalog[service.slug].jobs[index])}
             </li>
           ))}
         </ul>
 
         <span className="mt-auto inline-flex items-center gap-2 pt-6 text-[15px] font-semibold text-brand-700">
-          Find a professional
+          {L((m) => m.servicesPage.findPro, undefined, "start")}
           <ArrowRight
             aria-hidden
             className="size-4 transition-transform group-hover:translate-x-1"

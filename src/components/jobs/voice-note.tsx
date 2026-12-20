@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Mic, Square, Trash2, Upload } from "lucide-react";
 import { FilePickerButton } from "@/components/forms/controls";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/i18n/client";
 import { JOB_LIMITS } from "@/services/jobs";
 
 const AUDIO_ACCEPT =
@@ -39,6 +40,7 @@ export function VoiceNoteInput({
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [problem, setProblem] = useState<string | null>(null);
+  const { m, L, t, p } = useI18n();
   const recorder = useRef<MediaRecorder | null>(null);
   const timer = useRef<number | null>(null);
 
@@ -68,18 +70,14 @@ export function VoiceNoteInput({
     setProblem(null);
     const format = recorderFormat();
     if (!format || !navigator.mediaDevices?.getUserMedia) {
-      setProblem(
-        "This browser can't record sound. Upload a recording instead.",
-      );
+      setProblem(m.voice.cantRecord);
       return;
     }
     let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     } catch {
-      setProblem(
-        "We couldn't use your microphone. Allow it in your browser, or upload a recording instead.",
-      );
+      setProblem(m.voice.noMic);
       return;
     }
     const chunks: Blob[] = [];
@@ -112,7 +110,7 @@ export function VoiceNoteInput({
     const file = files[0];
     setProblem(null);
     if (file.size > JOB_LIMITS.voiceMb * 1024 * 1024) {
-      setProblem(`Choose a recording of ${JOB_LIMITS.voiceMb} MB or less.`);
+      setProblem(t((m) => m.voice.tooBig, { mb: JOB_LIMITS.voiceMb }));
       return;
     }
     onChange(file);
@@ -132,11 +130,14 @@ export function VoiceNoteInput({
               className="size-3 rounded-full bg-red-500 motion-safe:animate-pulse"
               aria-hidden
             />
-            Recording… {clock(seconds)} / {clock(JOB_LIMITS.voiceSeconds)}
+            {t((m) => m.voice.recording, {
+              time: clock(seconds),
+              max: clock(JOB_LIMITS.voiceSeconds),
+            })}
           </p>
           <Button onClick={stop}>
             <Square aria-hidden />
-            Stop
+            {L((m) => m.voice.stop)}
           </Button>
         </div>
       ) : value && preview ? (
@@ -144,21 +145,21 @@ export function VoiceNoteInput({
           <audio controls src={preview} className="h-11 min-w-0 flex-1" />
           <Button variant="outline" onClick={() => onChange(null)}>
             <Trash2 aria-hidden />
-            Remove
+            {L((m) => m.voice.remove)}
           </Button>
         </div>
       ) : (
         <div className="flex flex-wrap items-center gap-3">
           <Button variant="outline" onClick={start}>
             <Mic aria-hidden />
-            Record a voice note
+            {L((m) => m.voice.record)}
           </Button>
           <FilePickerButton accept={AUDIO_ACCEPT} onPick={pick}>
             <Upload aria-hidden />
-            Upload a recording
+            {L((m) => m.voice.upload)}
           </FilePickerButton>
           <span className="text-sm text-stone-500">
-            Up to {JOB_LIMITS.voiceSeconds / 60} minutes.
+            {p((m) => m.voice.limit, JOB_LIMITS.voiceSeconds / 60)}
           </span>
         </div>
       )}

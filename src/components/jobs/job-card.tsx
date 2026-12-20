@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/i18n/navigation";
 import {
   CalendarDays,
   FileText,
@@ -10,12 +10,14 @@ import {
   Send,
   Wallet,
 } from "lucide-react";
-import { formatDate, workFieldName } from "@/components/profile/labels";
+import { workFieldName } from "@/components/profile/labels";
 import { WORK_FIELDS } from "@/constants/work-fields";
 import { jobHref } from "@/constants/routes";
+import { useI18n } from "@/i18n/client";
+import { districtName } from "@/i18n/places";
 import { cn } from "@/lib/cn";
 import type { JobStatus, JobSummary } from "@/types/job";
-import { STATUS_LABELS, formatBudget, postedAgo } from "./labels";
+import { formatBudget, postedAgo } from "./labels";
 
 const STATUS_STYLE: Partial<Record<JobStatus, string>> = {
   open: "bg-emerald-50 text-emerald-800 ring-emerald-200",
@@ -29,6 +31,7 @@ const STATUS_STYLE: Partial<Record<JobStatus, string>> = {
 };
 
 export function JobStatusBadge({ status }: { status: JobStatus }) {
+  const { L } = useI18n();
   return (
     <span
       className={cn(
@@ -36,7 +39,7 @@ export function JobStatusBadge({ status }: { status: JobStatus }) {
         STATUS_STYLE[status] ?? "bg-amber-50 text-amber-800 ring-amber-200",
       )}
     >
-      {STATUS_LABELS[status]}
+      {L((m) => m.labels.status[status])}
     </span>
   );
 }
@@ -49,7 +52,9 @@ export function JobCard({
   job: JobSummary;
   showStatus?: boolean;
 }) {
-  const Icon = WORK_FIELDS.find((f) => f.slug === job.category)?.icon;
+  const i18n = useI18n();
+  const { m, L, t, p, f } = i18n;
+  const Icon = WORK_FIELDS.find((w) => w.slug === job.category)?.icon;
   return (
     <li>
       <Link
@@ -77,7 +82,7 @@ export function JobCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <p className="text-sm font-semibold text-brand-700">
-              {workFieldName(job.category)}
+              {workFieldName(m, job.category)}
               {job.subcategory && (
                 <span className="font-normal text-stone-500">
                   {" "}
@@ -89,7 +94,7 @@ export function JobCard({
             {job.myQuotation && (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-50 px-3 py-1 text-sm font-semibold text-brand-800 ring-1 ring-brand-200">
                 <Send className="size-3.5" aria-hidden />
-                You quoted
+                {L((m) => m.jobs.card.youQuoted)}
               </span>
             )}
           </div>
@@ -99,42 +104,44 @@ export function JobCard({
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm text-stone-600">
             <li className="flex items-center gap-1.5">
               <MapPin className="size-4" aria-hidden />
-              {job.city}, {job.district}
+              {t((m) => m.jobs.card.place, (m) => ({
+                city: job.city,
+                district: districtName(m, job.district),
+              }))}
             </li>
             <li className="flex items-center gap-1.5">
               <CalendarDays className="size-4" aria-hidden />
-              From {formatDate(job.preferredStartDate)}
+              {t((m) => m.jobs.card.from, { date: f.date(job.preferredStartDate) })}
             </li>
             <li className="flex items-center gap-1.5">
               <Wallet className="size-4" aria-hidden />
-              {formatBudget(job.budget)}
+              {formatBudget(job.budget, i18n)}
             </li>
           </ul>
           <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-stone-500">
-            <span>Posted {postedAgo(job.postedAt)}</span>
+            <span>{t((m) => m.jobs.card.posted, { when: postedAgo(job.postedAt, i18n) })}</span>
             {!!job.quotationCount && (
               <span className="flex items-center gap-1 font-semibold text-brand-700">
                 <MessageSquareQuote className="size-4" aria-hidden />
-                {job.quotationCount} quotation
-                {job.quotationCount === 1 ? "" : "s"}
+                {p((m) => m.jobs.card.quotations, job.quotationCount)}
               </span>
             )}
             {job.photoCount > 0 && (
               <span className="flex items-center gap-1">
                 <Images className="size-4" aria-hidden />
-                {job.photoCount} photo{job.photoCount === 1 ? "" : "s"}
+                {p((m) => m.jobs.card.photos, job.photoCount)}
               </span>
             )}
             {job.documentCount > 0 && (
               <span className="flex items-center gap-1">
                 <FileText className="size-4" aria-hidden />
-                {job.documentCount} PDF{job.documentCount === 1 ? "" : "s"}
+                {p((m) => m.jobs.card.pdfs, job.documentCount)}
               </span>
             )}
             {job.hasVoiceNote && (
               <span className="flex items-center gap-1">
                 <Mic className="size-4" aria-hidden />
-                Voice note
+                {m.jobs.card.voiceNote}
               </span>
             )}
           </p>

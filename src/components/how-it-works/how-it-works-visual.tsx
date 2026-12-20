@@ -1,20 +1,18 @@
 import Image from "next/image";
 import { Check, LockKeyhole } from "lucide-react";
+import { getI18n } from "@/i18n/server";
 import { cn } from "@/lib/cn";
 
-const PROGRESS = [
-  { label: "Job posted", done: true },
-  { label: "Quotations received", done: true },
-  { label: "Professional chosen", done: true },
-  { label: "Work approved", done: false },
-];
+/** Which of howPage.visual.progress are ticked. */
+const DONE = [true, true, true, false];
 
 /**
  * Decorative hero visual for the How It Works page: a photo with a small
  * progress checklist and a privacy note. Hidden from assistive technology
  * because the page text covers the same points.
  */
-export function HowItWorksVisual({ className }: { className?: string }) {
+export async function HowItWorksVisual({ className }: { className?: string }) {
+  const { L } = await getI18n();
   return (
     <div aria-hidden className={cn("relative select-none", className)}>
       <div className="relative isolate aspect-4/5 overflow-hidden rounded-3xl bg-stone-200 shadow-2xl shadow-stone-900/15 sm:aspect-5/4 lg:aspect-4/5">
@@ -34,17 +32,17 @@ export function HowItWorksVisual({ className }: { className?: string }) {
         <span className="grid size-8 place-items-center rounded-lg bg-brand-600">
           <LockKeyhole className="size-4" />
         </span>
-        Your details stay private
+        {L((m) => m.howPage.visual.private, undefined, "start")}
       </div>
 
       {/* Progress checklist */}
       <div className="absolute -bottom-8 -left-3 w-60 rounded-2xl bg-white p-4 shadow-2xl ring-1 shadow-stone-900/15 ring-stone-200 sm:-left-8 sm:w-64 sm:p-5">
         <p className="text-xs font-semibold tracking-wide text-stone-500 uppercase">
-          Your job
+          {L((m) => m.howPage.visual.yourJob, undefined, "start")}
         </p>
         <ol className="mt-3 space-y-3">
-          {PROGRESS.map(({ label, done }) => (
-            <li key={label} className="flex items-center gap-3 text-[15px]">
+          {DONE.map((done, index) => (
+            <li key={index} className="flex items-center gap-3 text-[15px]">
               {done ? (
                 <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand-600 text-white">
                   <Check className="size-3.5" strokeWidth={3} />
@@ -61,7 +59,7 @@ export function HowItWorksVisual({ className }: { className?: string }) {
                   done ? "text-stone-900" : "text-stone-500",
                 )}
               >
-                {label}
+                {L((m) => m.howPage.visual.progress[index], undefined, "start")}
               </span>
             </li>
           ))}

@@ -5,6 +5,7 @@ import { CardSkeleton, LoadFailed } from "@/components/profile/parts";
 import { ButtonLink } from "@/components/ui/button";
 import { ROUTES, jobHref } from "@/constants/routes";
 import { useApi } from "@/hooks/use-api";
+import { useI18n } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
 import { getJob } from "@/services/jobs";
 import { JobForm, jobToValues } from "./job-form";
@@ -12,6 +13,7 @@ import { JobsFrame, Notice, RoleGate } from "./role-gate";
 
 function EditLoader({ id }: { id: string }) {
   const { result, reload } = useApi(() => getJob(id));
+  const { m, L } = useI18n();
   if (result.state === "loading") {
     return (
       <JobsFrame wide>
@@ -24,9 +26,11 @@ function EditLoader({ id }: { id: string }) {
       <JobsFrame>
         {result.error instanceof ApiError && result.error.status === 404 ? (
           <Notice
-            title="We couldn't find this job"
+            title={m.jobs.edit.notFound}
             actions={
-              <ButtonLink href={ROUTES.myJobs}>Go to my jobs</ButtonLink>
+              <ButtonLink href={ROUTES.myJobs}>
+                {L((m) => m.jobs.gate.goToMyJobs)}
+              </ButtonLink>
             }
           />
         ) : (
@@ -40,14 +44,14 @@ function EditLoader({ id }: { id: string }) {
     return (
       <JobsFrame>
         <Notice
-          title="This job can't be changed now"
+          title={m.jobs.edit.lockedTitle}
           actions={
-            <ButtonLink href={jobHref(job.id)}>Back to the job</ButtonLink>
+            <ButtonLink href={jobHref(job.id)}>
+              {L((m) => m.jobs.edit.backToJob)}
+            </ButtonLink>
           }
         >
-          {job.status === "cancelled"
-            ? "It's cancelled."
-            : "Professionals have already responded to it."}
+          {job.status === "cancelled" ? m.jobs.edit.cancelled : m.jobs.edit.responded}
         </Notice>
       </JobsFrame>
     );
@@ -58,16 +62,13 @@ function EditLoader({ id }: { id: string }) {
 
 export function EditJob() {
   const { id } = useParams<{ id: string }>();
+  const { m } = useI18n();
+  const g = m.jobs.gate;
   return (
     <RoleGate
       roles={["customer"]}
-      loggedOut={{
-        title: "Log in to edit your job",
-        text: "Only the customer who posted a job can change it.",
-      }}
-      wrongRole={
-        <Notice title="Only the customer who posted a job can change it" />
-      }
+      loggedOut={{ title: g.editTitle, text: g.ownerOnly }}
+      wrongRole={<Notice title={g.ownerOnly} />}
     >
       {() => <EditLoader id={id} />}
     </RoleGate>

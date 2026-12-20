@@ -1,21 +1,18 @@
+import type { Messages } from "@/i18n/messages";
 import { ROUTES } from "./routes";
 
 export type NavItem = {
-  label: string;
+  /** The link text: a key of the "nav" texts. */
+  key: keyof Messages["nav"];
   href: string;
 };
 
-export type NavGroup = {
-  title: string;
-  links: NavItem[];
-};
-
 export const MAIN_NAV: NavItem[] = [
-  { label: "Home", href: ROUTES.home },
-  { label: "Services", href: ROUTES.services },
-  { label: "How It Works", href: ROUTES.howItWorks },
-  { label: "About Us", href: ROUTES.about },
-  { label: "Contact", href: ROUTES.contact },
+  { key: "home", href: ROUTES.home },
+  { key: "services", href: ROUTES.services },
+  { key: "howItWorks", href: ROUTES.howItWorks },
+  { key: "about", href: ROUTES.about },
+  { key: "contact", href: ROUTES.contact },
 ];
 
 /** True when `href` is the current page or one of its parents (except "/"). */
