@@ -8,6 +8,9 @@ import {
   CalendarDays,
   CheckCheck,
   CircleX,
+  Compass,
+  Eye,
+  EyeOff,
   Gavel,
   Hammer,
   Handshake,
@@ -20,6 +23,8 @@ import {
   ShieldAlert,
   Star,
   Undo2,
+  UserRoundCheck,
+  UserRoundX,
   type LucideIcon,
 } from "lucide-react";
 import { Busy, FormAlert } from "@/components/forms/controls";
@@ -65,6 +70,18 @@ const ICONS: Record<AppNotification["type"], LucideIcon> = {
   dispute_opened: ShieldAlert,
   dispute_statement: ShieldAlert,
   dispute_decided: Gavel,
+  party_suspended: UserRoundX,
+  party_reactivated: UserRoundCheck,
+  account_reactivated: UserRoundCheck,
+  job_cancelled: CircleX,
+  review_hidden: EyeOff,
+  review_restored: Eye,
+  coordination_requested: Compass,
+  coordination_assigned: Compass,
+  coordination_started: Compass,
+  coordination_note: Compass,
+  coordination_closed: Compass,
+  coordination_update: Compass,
 };
 
 /** /notifications: everything that happened on the user's jobs and quotations, newest first. */

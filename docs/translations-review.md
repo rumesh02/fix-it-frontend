@@ -7,7 +7,7 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 - Tone: natural, polite Sri Lankan Sinhala (කරුණාකර …, … කරන්න), short enough for the same box as the English.
 - `{name}` style placeholders are filled in by the app and must stay in both languages.
 - `one` / `other` keys are plural forms; Sinhala usually needs the same text for both.
-- 1803 texts in 37 groups.
+- 2121 texts in 38 groups.
 
 ## Glossary
 
@@ -27,6 +27,10 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | portfolio | කෘති සංග්‍රහය |  |
 | shortlist | කෙටි ලැයිස්තුව |  |
 | booking | වෙන් කිරීම |  |
+| coordinator | සම්බන්ධීකාරක | A FixIT admin who follows a large job. |
+| suspend (an account) | අත්හිටුවන්න |  |
+| category / type of work | සේවා වර්ගය / වැඩ වර්ගය |  |
+| audit log | විගණන සටහන | What admins have done. |
 | Log in | ඇතුළු වන්න | Polite imperative, used for every call to action. |
 | Post a Job | වැඩක් පළ කරන්න |  |
 | LKR amounts | රු. 15,000 | Formatted by Intl for si-LK; English shows LKR 15,000. |
@@ -1090,6 +1094,9 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `jobs.detail.cancelling` | Cancelling… | අවලංගු කරමින්… |
 | `jobs.detail.confirmCancel` | Yes, cancel the job | ඔව්, වැඩය අවලංගු කරන්න |
 | `jobs.detail.keep` | Keep the job | වැඩය තබා ගන්න |
+| `jobs.detail.fixitCancelled` | The FixIT team cancelled this job. | FixIT කණ්ඩායම මෙම වැඩය අවලංගු කළා. |
+| `jobs.detail.fixitCancelledOn` | The FixIT team cancelled this job on {date}. | FixIT කණ්ඩායම {date} දින මෙම වැඩය අවලංගු කළා. |
+| `jobs.detail.adminManage` | Manage this job | මෙම වැඩය කළමනාකරණය කරන්න |
 
 ## files
 
@@ -1137,6 +1144,9 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `profile.admin.disputes` | Disputes | පැමිණිලි |
 | `profile.admin.disputesText` | Read both sides of a dispute on a job and decide what happens. | වැඩයක පැමිණිල්ලක දෙපැත්තම කියවා සිදු විය යුතු දේ තීරණය කරන්න. |
 | `profile.admin.seeDisputes` | See disputes | පැමිණිලි බලන්න |
+| `profile.admin.dashboard` | Dashboard | උපකරණ පුවරුව |
+| `profile.admin.dashboardText` | Users, jobs, reviews, coordination, reports and settings, all from here. | පරිශීලකයින්, වැඩ, සමාලෝචන, සම්බන්ධීකරණය, වාර්තා සහ සැකසුම් සියල්ල මෙතැනින්. |
+| `profile.admin.openDashboard` | Open the dashboard | උපකරණ පුවරුව විවෘත කරන්න |
 | `profile.photoFailed` | We couldn't save your photo. Please try again. | ඔබේ ඡායාරූපය සුරැකිය නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න. |
 | `profile.changePhoto` | Change photo | ඡායාරූපය වෙනස් කරන්න |
 | `profile.addPhoto` | Add a photo | ඡායාරූපයක් එක් කරන්න |
@@ -1641,6 +1651,9 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `reviews.reply.hint` | Shown under the review on your profile. You can reply once. | ඔබේ පැතිකඩේ සමාලෝචනයට යටින් පෙන්වයි. ඔබට එක් වරක් පිළිතුරු දිය හැක. |
 | `reviews.reply.posting` | Posting… | පළ කරමින්… |
 | `reviews.reply.post` | Post reply | පිළිතුර පළ කරන්න |
+| `reviews.hiddenYours` | FixIT has hidden this. Other people don't see it. Reason: {reason} | FixIT මෙය සඟවා ඇත. අන් අයට එය නොපෙනේ. හේතුව: {reason} |
+| `reviews.hiddenReview` | FixIT has hidden this review. It isn't public and doesn't count in the rating. | FixIT මෙම සමාලෝචනය සඟවා ඇත. එය පොදුවේ නොපෙනෙන අතර ශ්‍රේණියට ගණන් නොගැනේ. |
+| `reviews.hiddenReply` | FixIT has hidden the reply. | FixIT පිළිතුර සඟවා ඇත. |
 
 ## time
 
@@ -1676,6 +1689,7 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `work.timeline.dispute_statement` | {who} added to the dispute | {who} පැමිණිල්ලට එක් කළා |
 | `work.timeline.dispute_decided` | {who} settled the dispute | {who} පැමිණිල්ල විසඳුවා |
 | `work.timeline.empty` | Nothing yet. | තවම කිසිවක් නැත. |
+| `work.timeline.cancelled_by_admin` | {who} cancelled the job | {who} වැඩය අවලංගු කළා |
 | `work.note.addPhotos` | Add photos | ඡායාරූප එක් කරන්න |
 | `work.note.tooBig` | {name} is over {mb} MB. | {name} MB {mb} ඉක්මවයි. |
 | `work.note.tooMany` | You can add up to {max} files. | ඔබට ගොනු {max}ක් දක්වා එක් කළ හැක. |
@@ -1971,6 +1985,267 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `admin.worker.message` | Message to the worker | වෘත්තිකයාට පණිවිඩයක් |
 | `admin.worker.messageHint` | They see this on their profile. Required when rejecting or asking for more. | ඔවුන් මෙය තම පැතිකඩේ දකී. ප්‍රතික්ෂේප කරන විට හෝ තවත් ඉල්ලන විට අවශ්‍යයි. |
 | `admin.worker.save` | Save decision | තීරණය සුරකින්න |
+| `admin.nav.label` | Admin pages | පරිපාලන පිටු |
+| `admin.nav.dashboard` | Dashboard | උපකරණ පුවරුව |
+| `admin.nav.users` | Users | පරිශීලකයින් |
+| `admin.nav.verifications` | Verification | තහවුරු කිරීම් |
+| `admin.nav.jobs` | Jobs | වැඩ |
+| `admin.nav.disputes` | Disputes | පැමිණිලි |
+| `admin.nav.coordination` | Coordination | සම්බන්ධීකරණය |
+| `admin.nav.reviews` | Reviews | සමාලෝචන |
+| `admin.nav.categories` | Categories | සේවා වර්ග |
+| `admin.nav.reports` | Reports | වාර්තා |
+| `admin.nav.audit` | Audit log | විගණන සටහන |
+| `admin.nav.settings` | Settings | සැකසුම් |
+| `admin.shared.nothing` | Nothing here | මෙහි කිසිවක් නැත |
+| `admin.shared.noMatch` | Nothing matches. Try other words or filters. | ගැළපෙන කිසිවක් නැත. වෙනත් වචන හෝ පෙරහන් උත්සාහ කරන්න. |
+| `admin.shared.show` | Show | පෙන්වන්න |
+| `admin.shared.minChars` | Write at least {min} characters. | අවම වශයෙන් අකුරු {min}ක් ලියන්න. |
+| `admin.shared.failed` | That didn't work. Please try again. | එය සිදු කළ නොහැකි විය. කරුණාකර නැවත උත්සාහ කරන්න. |
+| `admin.shared.history` | What admins have done | පරිපාලකයින් කළ දේ |
+| `admin.shared.noHistory` | Nothing yet. | තවම කිසිවක් නැත. |
+| `admin.dashboard.title` | Dashboard | උපකරණ පුවරුව |
+| `admin.dashboard.intro` | What is waiting for you, and how FixIT is doing. | ඔබ එනතුරු බලා සිටින දේ සහ FixIT ක්‍රියා කරන ආකාරය. |
+| `admin.dashboard.waiting` | Waiting for you | ඔබ එනතුරු |
+| `admin.dashboard.verifications` | Workers to verify | තහවුරු කළ යුතු වෘත්තිකයින් |
+| `admin.dashboard.disputes` | Open disputes | විවෘත පැමිණිලි |
+| `admin.dashboard.coordination` | Coordination requests | සම්බන්ධීකරණ ඉල්ලීම් |
+| `admin.dashboard.suspendedWithJobs` | Suspended, with booked jobs | වෙන් කළ වැඩ ඇති අත්හිටුවූ ගිණුම් |
+| `admin.dashboard.now` | Right now | දැනට |
+| `admin.dashboard.customers` | Customers | පාරිභෝගිකයින් |
+| `admin.dashboard.workers` | Professionals | වෘත්තිකයින් |
+| `admin.dashboard.verifiedOf` | {count} verified | {count}ක් තහවුරු කළා |
+| `admin.dashboard.suspended` | Suspended accounts | අත්හිටුවූ ගිණුම් |
+| `admin.dashboard.openJobs` | Open jobs | විවෘත වැඩ |
+| `admin.dashboard.bookedJobs` | Booked jobs | වෙන් කළ වැඩ |
+| `admin.dashboard.completedJobs` | Completed jobs | නිම කළ වැඩ |
+| `admin.dashboard.chartTitle` | Jobs in the last 30 days | පසුගිය දින 30 තුළ වැඩ |
+| `admin.dashboard.statusTitle` | Jobs by status | තත්ත්වය අනුව වැඩ |
+| `admin.dashboard.noJobs` | No jobs yet. | තවම වැඩ නැත. |
+| `admin.dashboard.latest` | Latest admin actions | පරිපාලකයින් අවසන් වරට කළ දේ |
+| `admin.dashboard.seeAll` | See the audit log | විගණන සටහන බලන්න |
+| `admin.chart.posted` | Posted | පළ කළ |
+| `admin.chart.completed` | Completed | නිම කළ |
+| `admin.chart.asTable` | Show the numbers | අංක පෙන්වන්න |
+| `admin.chart.date` | Date | දිනය |
+| `admin.chart.month` | Month | මාසය |
+| `admin.chart.aria` | Jobs posted and completed. Use the left and right arrow keys to read each bar. | පළ කළ සහ නිම කළ වැඩ. එක් එක් තීරුව කියවීමට වම් සහ දකුණු ඊතල යතුරු භාවිතා කරන්න. |
+| `admin.chart.none` | No jobs were posted or completed in this time. | මෙම කාලය තුළ වැඩ පළ කර හෝ නිම කර නැත. |
+| `admin.users.title` | Users | පරිශීලකයින් |
+| `admin.users.intro` | Find an account, see what it has done, and suspend it if you need to. | ගිණුමක් සොයා, එයින් කළ දේ බලා, අවශ්‍ය නම් අත්හිටුවන්න. |
+| `admin.users.everyone` | Everyone | සියල්ලෝම |
+| `admin.users.customer` | Customers | පාරිභෝගිකයින් |
+| `admin.users.provider` | Professionals | වෘත්තිකයින් |
+| `admin.users.admin` | FixIT team | FixIT කණ්ඩායම |
+| `admin.users.suspendedOnly` | Suspended only | අත්හිටුවූ අය පමණි |
+| `admin.users.searchLabel` | Name, email, phone or #number | නම, ඊමේල්, දුරකථන හෝ #අංකය |
+| `admin.users.joined` | joined {date} | {date} එක් වුණා |
+| `admin.users.suspended` | Suspended | අත්හිටුවා ඇත |
+| `admin.user.back` | Back to users | පරිශීලකයින් වෙත ආපසු |
+| `admin.user.noSuch` | There is no such account. | එවැනි ගිණුමක් නැත. |
+| `admin.user.details` | Account | ගිණුම |
+| `admin.user.number` | Account number | ගිණුම් අංකය |
+| `admin.user.kind` | Kind of account | ගිණුම් වර්ගය |
+| `admin.user.company` | company | සමාගම |
+| `admin.user.person` | person | පුද්ගලයා |
+| `admin.user.joined` | Joined | එක් වූ දිනය |
+| `admin.user.district` | District | දිස්ත්‍රික්කය |
+| `admin.user.rating` | Rating | ශ්‍රේණිය |
+| `admin.user.ratingOf` | {average} out of 5 ({count}) | 5න් {average} ({count}) |
+| `admin.user.noRating` | No reviews yet | තවම සමාලෝචන නැත |
+| `admin.user.openVerification` | Documents and verification | ලේඛන සහ තහවුරු කිරීම |
+| `admin.user.publicProfile` | Public profile | පොදු පැතිකඩ |
+| `admin.user.activity` | On FixIT | FixIT තුළ |
+| `admin.user.posted` | Jobs posted | පළ කළ වැඩ |
+| `admin.user.quoted` | Quotations sent | යැවූ මිල ගණන් |
+| `admin.user.booked` | Jobs booked | වෙන් කළ වැඩ |
+| `admin.user.completed` | Completed | නිම කළ |
+| `admin.user.cancelled` | Cancelled | අවලංගු කළ |
+| `admin.user.disputes` | Disputes | පැමිණිලි |
+| `admin.user.bookedJobs` | Booked jobs that are not over | අවසන් නොවූ වෙන් කළ වැඩ |
+| `admin.user.with` | with {name} | {name} සමඟ |
+| `admin.user.decideEach` | This account is suspended. Decide on each of these jobs: open it to cancel it, or leave it if the two sides can finish. | මෙම ගිණුම අත්හිටුවා ඇත. මෙම එක් එක් වැඩය ගැන තීරණය කරන්න: අවලංගු කිරීමට එය විවෘත කරන්න, නැතහොත් දෙපාර්ශවයට එය නිම කළ හැකි නම් එලෙසම තබන්න. |
+| `admin.user.suspendTitle` | Suspend this account | මෙම ගිණුම අත්හිටුවන්න |
+| `admin.user.suspendCustomer` | They're logged out at once and can't log in. Their open jobs are hidden until you reactivate them. Booked jobs stay, and the professionals on them are told. | ඔවුන් වහාම ඉවත් කෙරෙන අතර නැවත ඇතුළු විය නොහැක. ඔබ නැවත සක්‍රිය කරන තුරු ඔවුන්ගේ විවෘත වැඩ සැඟවේ. වෙන් කළ වැඩ එලෙසම පවතින අතර, ඒවායේ වෘත්තිකයින්ට දන්වනු ලැබේ. |
+| `admin.user.suspendWorker` | They're logged out at once and can't log in. Their profile and quotations are hidden until you reactivate them. Booked jobs stay, and the customers are told. | ඔවුන් වහාම ඉවත් කෙරෙන අතර නැවත ඇතුළු විය නොහැක. ඔබ නැවත සක්‍රිය කරන තුරු ඔවුන්ගේ පැතිකඩ සහ මිල ගණන් සැඟවේ. වෙන් කළ වැඩ එලෙසම පවතින අතර, පාරිභෝගිකයින්ට දන්වනු ලැබේ. |
+| `admin.user.suspendAdmin` | They're logged out at once and can't log in. Jobs they coordinate go back to the other admins. | ඔවුන් වහාම ඉවත් කෙරෙන අතර නැවත ඇතුළු විය නොහැක. ඔවුන් සම්බන්ධීකරණය කරන වැඩ අනෙක් පරිපාලකයින් වෙත ආපසු යයි. |
+| `admin.user.suspendReason` | Why are you suspending it? | ඔබ එය අත්හිටුවන්නේ ඇයි? |
+| `admin.user.suspendReasonHint` | Only admins see this. | මෙය පෙනෙන්නේ පරිපාලකයින්ට පමණි. |
+| `admin.user.suspend` | Suspend | අත්හිටුවන්න |
+| `admin.user.suspendedTitle` | Suspended on {date} | {date} අත්හිටුවන ලදී |
+| `admin.user.reactivateText` | They can log in again, and what was hidden shows again. | ඔවුන්ට නැවත ඇතුළු විය හැකි අතර, සැඟවූ දේ නැවත පෙන්වයි. |
+| `admin.user.reactivate` | Reactivate | නැවත සක්‍රිය කරන්න |
+| `admin.user.yours` | This is your own account, so you can't suspend it. | මෙය ඔබේම ගිණුම බැවින් ඔබට එය අත්හිටුවිය නොහැක. |
+| `admin.jobs.title` | Jobs | වැඩ |
+| `admin.jobs.intro` | Every job on FixIT, newest first. | FixIT හි සෑම වැඩක්ම, අලුත්ම ඒවා මුලින්. |
+| `admin.jobs.all` | All | සියල්ල |
+| `admin.jobs.booked` | Booked | වෙන් කළ |
+| `admin.jobs.finished` | Finished | අවසන් |
+| `admin.jobs.statusLabel` | Status | තත්ත්වය |
+| `admin.jobs.categoryLabel` | Type of work | වැඩ වර්ගය |
+| `admin.jobs.anyCategory` | Any type of work | ඕනෑම වැඩ වර්ගයක් |
+| `admin.jobs.searchLabel` | Title, customer or #number | මාතෘකාව, පාරිභෝගිකයා හෝ #අංකය |
+| `admin.jobs.row` | {customer} · {district} · {date} | {customer} · {district} · {date} |
+| `admin.jobs.rowWorker` | {customer} and {worker} · {district} · {date} | {customer} සහ {worker} · {district} · {date} |
+| `admin.jobs.unbooked` | Not booked yet | තවම වෙන් කර නැති |
+| `admin.job.back` | Back to jobs | වැඩ වෙත ආපසු |
+| `admin.job.noSuch` | There is no such job. | එවැනි වැඩක් නැත. |
+| `admin.job.number` | Job #{id} · posted {date} | වැඩ අංක #{id} · {date} පළ කළා |
+| `admin.job.people` | Who is on it | එහි සිටින අය |
+| `admin.job.customer` | Customer | පාරිභෝගිකයා |
+| `admin.job.worker` | Professional | වෘත්තිකයා |
+| `admin.job.noWorker` | Nobody is booked yet. | තවම කිසිවෙකු වෙන් කර නැත. |
+| `admin.job.money` | Price | මිල |
+| `admin.job.budget` | Budget | අයවැය |
+| `admin.job.price` | Agreed price | එකඟ වූ මිල |
+| `admin.job.notAgreed` | Not agreed yet | තවම එකඟ වී නැත |
+| `admin.job.type` | Type of work | වැඩ වර්ගය |
+| `admin.job.place` | Place | ස්ථානය |
+| `admin.job.workers` | Workers needed | අවශ්‍ය සේවකයින් |
+| `admin.job.look` | Look at the job | වැඩය බලන්න |
+| `admin.job.posting` | The job as posted | පළ කළ වැඩය |
+| `admin.job.quotations` | Quotations ({count}) | මිල ගණන් ({count}) |
+| `admin.job.progress` | Progress and disputes | ප්‍රගතිය සහ පැමිණිලි |
+| `admin.job.review` | Review | සමාලෝචනය |
+| `admin.job.cancelTitle` | Cancel this job | මෙම වැඩය අවලංගු කරන්න |
+| `admin.job.cancelText` | Both sides are told, with your reason. This can't be undone. | ඔබේ හේතුව සමඟ දෙපාර්ශවයටම දන්වනු ලැබේ. මෙය ආපසු හැරවිය නොහැක. |
+| `admin.job.cancelReason` | Why are you cancelling it? | ඔබ එය අවලංගු කරන්නේ ඇයි? |
+| `admin.job.cancelReasonHint` | The customer and the professional see this. | පාරිභෝගිකයාට සහ වෘත්තිකයාට මෙය පෙනේ. |
+| `admin.job.cancel` | Cancel the job | වැඩය අවලංගු කරන්න |
+| `admin.job.disputed` | There is an open dispute on this job. Settle it instead: you can cancel the job there. | මෙම වැඩයේ විවෘත පැමිණිල්ලක් ඇත. ඒ වෙනුවට එය විසඳන්න: ඔබට එහිදී වැඩය අවලංගු කළ හැක. |
+| `admin.job.openDispute` | Open the dispute | පැමිණිල්ල විවෘත කරන්න |
+| `admin.job.customerCancelledOn` | The customer cancelled this job on {date}. | පාරිභෝගිකයා {date} දින මෙම වැඩය අවලංගු කළා. |
+| `admin.reviews.title` | Reviews | සමාලෝචන |
+| `admin.reviews.intro` | Hide a review or a reply that is abusive or shows private details. Hidden reviews don't count in the rating. | අපහාසාත්මක හෝ පෞද්ගලික විස්තර පෙන්වන සමාලෝචනයක් හෝ පිළිතුරක් සඟවන්න. සැඟවූ සමාලෝචන ශ්‍රේණියට ගණන් නොගැනේ. |
+| `admin.reviews.all` | All | සියල්ල |
+| `admin.reviews.low` | 1 or 2 stars | තරු 1 හෝ 2 |
+| `admin.reviews.hidden` | Hidden | සැඟවූ |
+| `admin.reviews.searchLabel` | Words in it, a name or #job | එහි වචන, නමක් හෝ #වැඩ අංකය |
+| `admin.reviews.about` | {customer} about {worker} | {worker} ගැන {customer} |
+| `admin.reviews.noComment` | Stars only, no words. | තරු පමණි, වචන නැත. |
+| `admin.reviews.reply` | {name}'s reply | {name}ගේ පිළිතුර |
+| `admin.reviews.hiddenOn` | Hidden on {date}: {reason} | {date} සැඟවූවා: {reason} |
+| `admin.reviews.hideReview` | Hide the review | සමාලෝචනය සඟවන්න |
+| `admin.reviews.hideReply` | Hide the reply | පිළිතුර සඟවන්න |
+| `admin.reviews.showReview` | Show the review again | සමාලෝචනය නැවත පෙන්වන්න |
+| `admin.reviews.showReply` | Show the reply again | පිළිතුර නැවත පෙන්වන්න |
+| `admin.reviews.reason` | Why are you hiding it? | ඔබ එය සඟවන්නේ ඇයි? |
+| `admin.reviews.reasonHint` | Whoever wrote it sees this. | එය ලියූ කෙනාට මෙය පෙනේ. |
+| `admin.reviews.hide` | Hide | සඟවන්න |
+| `admin.categories.title` | Categories | සේවා වර්ග |
+| `admin.categories.intro` | Turn off a type of work you don't offer now. Nobody can choose it for new jobs or sign-ups. Jobs and professionals that have it keep it. | දැනට සපයන්නේ නැති වැඩ වර්ගයක් අක්‍රිය කරන්න. නව වැඩ හෝ ලියාපදිංචි වීම් සඳහා කිසිවෙකුට එය තෝරාගත නොහැක. දැනටමත් එය ඇති වැඩ සහ වෘත්තිකයින්ට එය එලෙසම පවතී. |
+| `admin.categories.jobs.one` | {count} job going on | සිදු වන වැඩ {count} |
+| `admin.categories.jobs.other` | {count} jobs going on | සිදු වන වැඩ {count} |
+| `admin.categories.workers.one` | {count} professional | වෘත්තිකයින් {count} |
+| `admin.categories.workers.other` | {count} professionals | වෘත්තිකයින් {count} |
+| `admin.categories.on` | On | සක්‍රියයි |
+| `admin.categories.off` | Off | අක්‍රියයි |
+| `admin.categories.turnOn` | Turn on | සක්‍රිය කරන්න |
+| `admin.categories.turnOff` | Turn off | අක්‍රිය කරන්න |
+| `admin.categories.turnOnName` | Turn on {name} | {name} සක්‍රිය කරන්න |
+| `admin.categories.turnOffName` | Turn off {name} | {name} අක්‍රිය කරන්න |
+| `admin.coordination.title` | Coordination | සම්බන්ධීකරණය |
+| `admin.coordination.intro` | Customers with large jobs can ask FixIT to follow the job. Take a request, or give it to another admin. | විශාල වැඩ ඇති පාරිභෝගිකයින්ට වැඩය සම්බන්ධීකරණය කරන ලෙස FixIT වෙතින් ඉල්ලිය හැක. ඉල්ලීමක් භාර ගන්න, නැතහොත් වෙනත් පරිපාලකයෙකුට දෙන්න. |
+| `admin.coordination.new` | New | අලුත් |
+| `admin.coordination.active` | Active | සක්‍රිය |
+| `admin.coordination.mine` | Mine | මගේ |
+| `admin.coordination.closed` | Closed | අවසන් |
+| `admin.coordination.row` | {customer} · asked {date} | {customer} · {date} ඉල්ලුවා |
+| `admin.coordination.workers.one` | {count} worker | සේවකයින් {count} |
+| `admin.coordination.workers.other` | {count} workers | සේවකයින් {count} |
+| `admin.coordination.upTo` | up to {amount} | {amount} දක්වා |
+| `admin.coordination.coordinator` | Coordinator: {name} | සම්බන්ධීකාරක: {name} |
+| `admin.reports.title` | Reports | වාර්තා |
+| `admin.reports.intro` | What happened on FixIT in a period, counted on the day it happened. | කාල සීමාවක් තුළ FixIT හි සිදු වූ දේ, සිදු වූ දිනය අනුව. |
+| `admin.reports.period` | Period | කාල සීමාව |
+| `admin.reports.days7` | Last 7 days | පසුගිය දින 7 |
+| `admin.reports.days30` | Last 30 days | පසුගිය දින 30 |
+| `admin.reports.days90` | Last 90 days | පසුගිය දින 90 |
+| `admin.reports.year` | This year | මේ වසර |
+| `admin.reports.custom` | Other dates | වෙනත් දින |
+| `admin.reports.from` | From | සිට |
+| `admin.reports.to` | To | දක්වා |
+| `admin.reports.apply` | Show | පෙන්වන්න |
+| `admin.reports.order` | The last day can't be before the first. | අවසන් දිනය මුල් දිනයට පෙර විය නොහැක. |
+| `admin.reports.tooLong` | A report can cover at most a year. | වාර්තාවකට උපරිම වශයෙන් වසරක් ආවරණය කළ හැක. |
+| `admin.reports.bothDates` | Choose both dates. | දින දෙකම තෝරන්න. |
+| `admin.reports.range` | {from} to {to} | {from} සිට {to} දක්වා |
+| `admin.reports.download` | Download the jobs (CSV) | වැඩ බාගන්න (CSV) |
+| `admin.reports.downloading` | Preparing… | සූදානම් කරමින්… |
+| `admin.reports.downloadHint` | Opens in Excel. It has no names, addresses or phone numbers. | Excel හි විවෘත වේ. එහි නම්, ලිපින හෝ දුරකථන අංක නැත. |
+| `admin.reports.summary` | Summary | සාරාංශය |
+| `admin.reports.newCustomers` | New customers | නව පාරිභෝගිකයින් |
+| `admin.reports.newWorkers` | New professionals | නව වෘත්තිකයින් |
+| `admin.reports.workersVerified` | Verified | තහවුරු කළ |
+| `admin.reports.jobsPosted` | Jobs posted | පළ කළ වැඩ |
+| `admin.reports.quotationsSent` | Quotations sent | යැවූ මිල ගණන් |
+| `admin.reports.jobsBooked` | Jobs booked | වෙන් කළ වැඩ |
+| `admin.reports.jobsCompleted` | Jobs completed | නිම කළ වැඩ |
+| `admin.reports.jobsCancelled` | Jobs cancelled | අවලංගු කළ වැඩ |
+| `admin.reports.completedValue` | Value of completed jobs | නිම කළ වැඩවල වටිනාකම |
+| `admin.reports.disputesOpened` | Disputes opened | ඉදිරිපත් කළ පැමිණිලි |
+| `admin.reports.disputesSettled` | Disputes settled | විසඳූ පැමිණිලි |
+| `admin.reports.reviews` | Reviews | සමාලෝචන |
+| `admin.reports.averageRating` | Average rating | සාමාන්‍ය ශ්‍රේණිය |
+| `admin.reports.chart` | Jobs posted and completed | පළ කළ සහ නිම කළ වැඩ |
+| `admin.reports.byCategory` | By type of work | වැඩ වර්ගය අනුව |
+| `admin.reports.byDistrict` | By district | දිස්ත්‍රික්කය අනුව |
+| `admin.reports.category` | Type of work | වැඩ වර්ගය |
+| `admin.reports.district` | District | දිස්ත්‍රික්කය |
+| `admin.reports.posted` | Posted | පළ කළ |
+| `admin.reports.booked` | Booked | වෙන් කළ |
+| `admin.reports.completed` | Completed | නිම කළ |
+| `admin.reports.cancelled` | Cancelled | අවලංගු කළ |
+| `admin.reports.value` | Value | වටිනාකම |
+| `admin.reports.nothing` | Nothing happened in this period. | මෙම කාල සීමාව තුළ කිසිවක් සිදු නොවීය. |
+| `admin.audit.title` | Audit log | විගණන සටහන |
+| `admin.audit.intro` | Every decision an admin has made. Entries can't be changed or deleted. | පරිපාලකයෙකු ගත් සෑම තීරණයක්ම. සටහන් වෙනස් කිරීමට හෝ මැකීමට නොහැක. |
+| `admin.audit.what` | What | කුමක්ද |
+| `admin.audit.anything` | Anything | ඕනෑම දෙයක් |
+| `admin.audit.who` | Who | කවුද |
+| `admin.audit.anyone` | Any admin | ඕනෑම පරිපාලකයෙක් |
+| `admin.audit.settings` | the settings | සැකසුම් |
+| `admin.audit.names.worker_verified` | Verified a professional | වෘත්තිකයෙකු තහවුරු කළා |
+| `admin.audit.names.worker_rejected` | Rejected a professional | වෘත්තිකයෙකු ප්‍රතික්ෂේප කළා |
+| `admin.audit.names.worker_info_requested` | Asked a professional for more | වෘත්තිකයෙකුගෙන් තවත් ඉල්ලුවා |
+| `admin.audit.names.user_suspended` | Suspended an account | ගිණුමක් අත්හිටෙව්වා |
+| `admin.audit.names.user_reactivated` | Reactivated an account | ගිණුමක් නැවත සක්‍රිය කළා |
+| `admin.audit.names.job_cancelled` | Cancelled a job | වැඩක් අවලංගු කළා |
+| `admin.audit.names.dispute_decided` | Settled a dispute | පැමිණිල්ලක් විසඳුවා |
+| `admin.audit.names.review_hidden` | Hid a review | සමාලෝචනයක් සැඟවූවා |
+| `admin.audit.names.review_restored` | Showed a review again | සමාලෝචනයක් නැවත පෙන්නුවා |
+| `admin.audit.names.reply_hidden` | Hid a reply | පිළිතුරක් සැඟවූවා |
+| `admin.audit.names.reply_restored` | Showed a reply again | පිළිතුරක් නැවත පෙන්නුවා |
+| `admin.audit.names.category_disabled` | Turned off a category | සේවා වර්ගයක් අක්‍රිය කළා |
+| `admin.audit.names.category_enabled` | Turned on a category | සේවා වර්ගයක් සක්‍රිය කළා |
+| `admin.audit.names.settings_changed` | Changed the settings | සැකසුම් වෙනස් කළා |
+| `admin.audit.names.coordination_assigned` | Assigned a coordinator | සම්බන්ධීකාරකයෙකු පත් කළා |
+| `admin.audit.names.coordination_closed` | Closed a coordination | සම්බන්ධීකරණයක් අවසන් කළා |
+| `admin.audit.did.worker_verified` | Verified {target} | {target} තහවුරු කළා |
+| `admin.audit.did.worker_rejected` | Rejected {target} | {target} ප්‍රතික්ෂේප කළා |
+| `admin.audit.did.worker_info_requested` | Asked {target} for more | {target}ගෙන් තවත් තොරතුරු ඉල්ලුවා |
+| `admin.audit.did.user_suspended` | Suspended {target} | {target} අත්හිටෙව්වා |
+| `admin.audit.did.user_reactivated` | Reactivated {target} | {target} නැවත සක්‍රිය කළා |
+| `admin.audit.did.job_cancelled` | Cancelled “{target}” | “{target}” අවලංගු කළා |
+| `admin.audit.did.dispute_decided` | Settled the dispute on “{target}” | “{target}” හි පැමිණිල්ල විසඳුවා |
+| `admin.audit.did.review_hidden` | Hid the review of “{target}” | “{target}” හි සමාලෝචනය සැඟවූවා |
+| `admin.audit.did.review_restored` | Showed the review of “{target}” again | “{target}” හි සමාලෝචනය නැවත පෙන්නුවා |
+| `admin.audit.did.reply_hidden` | Hid the reply on “{target}” | “{target}” හි පිළිතුර සැඟවූවා |
+| `admin.audit.did.reply_restored` | Showed the reply on “{target}” again | “{target}” හි පිළිතුර නැවත පෙන්නුවා |
+| `admin.audit.did.category_disabled` | Turned off {target} | {target} අක්‍රිය කළා |
+| `admin.audit.did.category_enabled` | Turned on {target} | {target} සක්‍රිය කළා |
+| `admin.audit.did.settings_changed` | Changed the settings | සැකසුම් වෙනස් කළා |
+| `admin.audit.did.coordination_assigned` | Assigned a coordinator to “{target}” | “{target}” සඳහා සම්බන්ධීකාරකයෙකු පත් කළා |
+| `admin.audit.did.coordination_closed` | Closed the coordination of “{target}” | “{target}” හි සම්බන්ධීකරණය අවසන් කළා |
+| `admin.settings.title` | Settings | සැකසුම් |
+| `admin.settings.intro` | How FixIT works for everyone. | සියල්ලන් සඳහා FixIT ක්‍රියා කරන ආකාරය. |
+| `admin.settings.coordination` | Managed coordination | කළමනාකරණය කළ සම්බන්ධීකරණය |
+| `admin.settings.amount` | Offer it for jobs above (LKR) | මීට වැඩි වැඩ සඳහා ලබා දෙන්න (රු.) |
+| `admin.settings.amountHint` | Customers can ask for a coordinator when the budget or the agreed price is above this, or when the job needs more than one worker. | අයවැය හෝ එකඟ වූ මිල මීට වැඩි වූ විට, නැතහොත් වැඩයට සේවකයින් එක් අයෙකුට වඩා අවශ්‍ය වූ විට පාරිභෝගිකයින්ට සම්බන්ධීකාරකයෙකු ඉල්ලිය හැක. |
+| `admin.settings.wrong` | Enter whole rupees, from 0 to 100,000,000. | 0 සිට 100,000,000 දක්වා සම්පූර්ණ රුපියල් ගණනක් ඇතුළත් කරන්න. |
+| `admin.settings.saved` | Saved. | සුරැකුවා. |
+| `admin.settings.changed` | Last changed on {date} by {who}. | අවසන් වරට වෙනස් කළේ {date}, {who} විසින්. |
+| `admin.settings.neverChanged` | Not changed yet. | තවම වෙනස් කර නැත. |
 
 ## publicWorker
 
@@ -2019,3 +2294,55 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `pageTitles.portfolio` | Your portfolio | ඔබේ කෘති සංග්‍රහය |
 | `pageTitles.setup` | Complete your profile | ඔබේ පැතිකඩ සම්පූර්ණ කරන්න |
 | `pageTitles.worker` | Professional | වෘත්තිකයා |
+| `pageTitles.adminDashboard` | Dashboard | උපකරණ පුවරුව |
+| `pageTitles.adminUsers` | Users | පරිශීලකයින් |
+| `pageTitles.adminUser` | Account | ගිණුම |
+| `pageTitles.adminJobs` | Jobs | වැඩ |
+| `pageTitles.adminJob` | Job | වැඩය |
+| `pageTitles.adminReviews` | Reviews | සමාලෝචන |
+| `pageTitles.adminCategories` | Categories | සේවා වර්ග |
+| `pageTitles.adminCoordination` | Coordination | සම්බන්ධීකරණය |
+| `pageTitles.adminReports` | Reports | වාර්තා |
+| `pageTitles.adminAudit` | Audit log | විගණන සටහන |
+| `pageTitles.adminSettings` | Settings | සැකසුම් |
+
+## coordination
+
+| Key | English | Sinhala |
+| --- | --- | --- |
+| `coordination.title` | FixIT coordination | FixIT සම්බන්ධීකරණය |
+| `coordination.offer` | This is a large job. Someone from the FixIT team can follow it with you: they keep an eye on it and post notes that you and the professional both see. You still choose the professional. | මෙය විශාල වැඩකි. FixIT කණ්ඩායමේ කෙනෙකුට ඔබ සමඟ එය සම්බන්ධීකරණය කළ හැක: ඔවුන් වැඩය දෙස අවධානයෙන් සිටින අතර ඔබටත් වෘත්තිකයාටත් පෙනෙන සටහන් පළ කරයි. වෘත්තිකයා තෝරන්නේ ඔබමයි. |
+| `coordination.note` | What do you need help with? | ඔබට උදව් අවශ්‍ය කුමකටද? |
+| `coordination.notePlaceholder` | Like: three crews have to work one after the other | උදා: කණ්ඩායම් තුනක් එකින් එක වැඩ කළ යුතුයි |
+| `coordination.ask` | Ask for a coordinator | සම්බන්ධීකාරකයෙකු ඉල්ලන්න |
+| `coordination.askAgain` | Ask again | නැවත ඉල්ලන්න |
+| `coordination.formOption` | Ask a FixIT coordinator to follow this job | මෙම වැඩය සම්බන්ධීකරණය කිරීමට FixIT සම්බන්ධීකාරකයෙකු ඉල්ලන්න |
+| `coordination.waiting` | You've asked for a coordinator. The FixIT team will answer soon. | ඔබ සම්බන්ධීකාරකයෙකු ඉල්ලා ඇත. FixIT කණ්ඩායම ඉක්මනින් පිළිතුරු දෙනු ඇත. |
+| `coordination.activeCustomer` | Someone from the FixIT team is following this job. Their notes are below. | FixIT කණ්ඩායමේ කෙනෙක් මෙම වැඩය සම්බන්ධීකරණය කරයි. ඔවුන්ගේ සටහන් පහතින් ඇත. |
+| `coordination.activeWorker` | Someone from the FixIT team is following this job. You and the customer both see their notes. | FixIT කණ්ඩායමේ කෙනෙක් මෙම වැඩය සම්බන්ධීකරණය කරයි. ඔවුන්ගේ සටහන් ඔබටත් පාරිභෝගිකයාටත් පෙනේ. |
+| `coordination.declined` | FixIT can't coordinate this job: {reason} | FixIT වෙත මෙම වැඩය සම්බන්ධීකරණය කළ නොහැක: {reason} |
+| `coordination.withdrawnCustomer` | You no longer have a coordinator for this job. | ඔබට මෙම වැඩය සඳහා තවදුරටත් සම්බන්ධීකාරකයෙකු නැත. |
+| `coordination.withdrawnOther` | The customer no longer wants a coordinator. | පාරිභෝගිකයාට තවදුරටත් සම්බන්ධීකාරකයෙකු අවශ්‍ය නැත. |
+| `coordination.ended` | Coordination has ended. | සම්බන්ධීකරණය අවසන්. |
+| `coordination.endedWhy` | Coordination has ended: {reason} | සම්බන්ධීකරණය අවසන්: {reason} |
+| `coordination.yourNote` | You wrote: {note} | ඔබ ලිව්වා: {note} |
+| `coordination.withdraw` | Take the request back | ඉල්ලීම ආපසු ගන්න |
+| `coordination.stop` | I don't need a coordinator now | මට දැන් සම්බන්ධීකාරකයෙකු අවශ්‍ය නැත |
+| `coordination.notes` | Notes | සටහන් |
+| `coordination.noNotes` | No notes yet. | තවම සටහන් නැත. |
+| `coordination.admin.none` | The customer has not asked for a coordinator. | පාරිභෝගිකයා සම්බන්ධීකාරකයෙකු ඉල්ලා නැත. |
+| `coordination.admin.asked` | The customer asked on {date}. | පාරිභෝගිකයා {date} ඉල්ලුවා. |
+| `coordination.admin.theyWrote` | They wrote: {note} | ඔවුන් ලිව්වා: {note} |
+| `coordination.admin.mine` | You are the coordinator. | ඔබ සම්බන්ධීකාරකයා වේ. |
+| `coordination.admin.by` | {name} is the coordinator. | {name} සම්බන්ධීකාරකයා වේ. |
+| `coordination.admin.take` | Take this job | මෙම වැඩය භාර ගන්න |
+| `coordination.admin.takeOver` | Take it over | එය භාර ගන්න |
+| `coordination.admin.giveTo` | Give it to another admin | වෙනත් පරිපාලකයෙකුට දෙන්න |
+| `coordination.admin.give` | Give | දෙන්න |
+| `coordination.admin.newNote` | New note | නව සටහනක් |
+| `coordination.admin.newNoteHint` | The customer and the booked professional both see it. | පාරිභෝගිකයාට සහ වෙන් කළ වෘත්තිකයාට එය පෙනේ. |
+| `coordination.admin.post` | Post the note | සටහන පළ කරන්න |
+| `coordination.admin.decline` | Decline | ප්‍රතික්ෂේප කරන්න |
+| `coordination.admin.end` | End the coordination | සම්බන්ධීකරණය අවසන් කරන්න |
+| `coordination.admin.why` | Why? | ඇයි? |
+| `coordination.admin.whyHint` | The customer sees this. | පාරිභෝගිකයාට මෙය පෙනේ. |

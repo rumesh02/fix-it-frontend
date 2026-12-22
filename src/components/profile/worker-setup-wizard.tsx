@@ -20,7 +20,7 @@ import { Container } from "@/components/ui/container";
 import { inputBase, inputState } from "@/components/ui/form-field";
 import { ALL_DISTRICTS, SRI_LANKA_PROVINCES } from "@/constants/districts";
 import { ROUTES } from "@/constants/routes";
-import { WORK_FIELDS } from "@/constants/work-fields";
+import { useWorkFields } from "@/hooks/use-options";
 import { errorMessage, useApi } from "@/hooks/use-api";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
@@ -333,7 +333,12 @@ function Wizard({ initial, editing }: { initial: Values; editing: boolean }) {
 
         <div className="mt-8 space-y-7">
           {step === 0 && (
-            <WorkStep values={values} errors={errors} update={update} />
+            <WorkStep
+              values={values}
+              errors={errors}
+              update={update}
+              current={[initial.primaryCategory, ...initial.skills]}
+            />
           )}
           {step === 1 && (
             <AreaStep values={values} errors={errors} update={update} />
@@ -416,7 +421,16 @@ type StepProps = {
 const toggle = (list: string[], item: string) =>
   list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
 
-function WorkStep({ values, errors, update }: StepProps) {
+function WorkStep({
+  values,
+  errors,
+  update,
+  current,
+}: StepProps & {
+  /** The kinds of work they do already: they can keep them, even if one is turned off now. */
+  current: string[];
+}) {
+  const workFields = useWorkFields(current);
   const { m, L } = useI18n();
   const x = m.setup;
   return (
@@ -427,7 +441,7 @@ function WorkStep({ values, errors, update }: StepProps) {
         error={errors.primaryCategory}
       >
         <div className="grid auto-rows-fr gap-3 sm:grid-cols-2">
-          {WORK_FIELDS.map(({ slug, icon: Icon }) => {
+          {workFields.map(({ slug, icon: Icon }) => {
             const checked = values.primaryCategory === slug;
             return (
               <label key={slug} className="relative cursor-pointer">
@@ -476,7 +490,7 @@ function WorkStep({ values, errors, update }: StepProps) {
         error={errors.skills}
       >
         <div className="flex flex-wrap gap-2">
-          {WORK_FIELDS.filter((f) => f.slug !== values.primaryCategory).map(
+          {workFields.filter((f) => f.slug !== values.primaryCategory).map(
             (field) => (
               <ChipToggle
                 key={field.slug}

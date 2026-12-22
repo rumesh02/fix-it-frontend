@@ -16,6 +16,7 @@ import {
   Upload,
   X,
 } from "lucide-react";
+import { CoordinationCard } from "@/components/coordination/coordination-card";
 import { Busy, FormAlert, TextArea } from "@/components/forms/controls";
 import { formatSize, workFieldName } from "@/components/profile/labels";
 import {
@@ -27,6 +28,7 @@ import {
 import { Button, ButtonLink } from "@/components/ui/button";
 import {
   ROUTES,
+  adminJobHref,
   compareQuotationsHref,
   confirmationHref,
   editJobHref,
@@ -366,13 +368,21 @@ function VisitorPanel({ role, job }: { role: SessionUser["role"]; job: Job }) {
       <SectionCard title={m.jobs.detail.adminView}>
         <p className="text-[15px] text-stone-600">
           {m.jobs.detail.adminText}
+          {job.cancelledBy === "admin" && ` ${m.jobs.detail.fixitCancelled}`}
           {job.cancelReason &&
-            ` ${t((m) => m.jobs.detail.adminCancelled, { reason: job.cancelReason ?? "" })}`}
+            ` ${
+              job.cancelledBy === "admin"
+                ? t((m) => m.jobs.detail.reason, { reason: job.cancelReason })
+                : t((m) => m.jobs.detail.adminCancelled, { reason: job.cancelReason })
+            }`}
         </p>
+        <ButtonLink href={adminJobHref(job.id)} className="mt-5 w-full">
+          {L((m) => m.jobs.detail.adminManage)}
+        </ButtonLink>
         <ButtonLink
           href={compareQuotationsHref(job.id)}
           variant="outline"
-          className="mt-5 w-full"
+          className="mt-3 w-full"
         >
           {L((m) => m.jobs.detail.seeQuotations, { count: job.quotationCount ?? 0 })}
         </ButtonLink>
@@ -421,9 +431,13 @@ function OwnerPanel({
     return (
       <SectionCard title={x.cancelledTitle}>
         <p className="text-[15px] text-stone-700">
-          {job.cancelledAt
-            ? t((m) => m.jobs.detail.youCancelledOn, { date: f.date(job.cancelledAt ?? "") })
-            : x.youCancelled}
+          {job.cancelledBy === "admin"
+            ? job.cancelledAt
+              ? t((m) => m.jobs.detail.fixitCancelledOn, { date: f.date(job.cancelledAt) })
+              : x.fixitCancelled
+            : job.cancelledAt
+              ? t((m) => m.jobs.detail.youCancelledOn, { date: f.date(job.cancelledAt) })
+              : x.youCancelled}
         </p>
         {job.cancelReason && (
           <p className="mt-3 text-[15px] text-stone-600">
@@ -439,6 +453,7 @@ function OwnerPanel({
   return (
     <>
       <OwnerQuotationsPanel job={job} />
+      <CoordinationCard jobId={job.id} you="customer" version={job.updatedAt} />
       {job.editable && (
         <SectionCard title={x.yourJob}>
           <ButtonLink

@@ -94,6 +94,12 @@ const english = {
       day: "numeric",
       month: "short",
     }),
+  /** "Dec 2026" / "2026 දෙසැ". */
+  month: (value: string | Date) =>
+    asDate(value).toLocaleDateString(INTL_LOCALE.en, {
+      month: "short",
+      year: "numeric",
+    }),
   /** "14:30:00" → "2:30 PM" / "14.30". */
   timeOfDay: (time: string) => {
     const [h, m] = time.split(":").map(Number);
@@ -124,6 +130,10 @@ const sinhala: Formatters = {
     return `${siShortDate(d)} ${SI_WEEKDAYS[d.getDay()]}`;
   },
   shortDate: (value) => siShortDate(asDate(value)),
+  month: (value) => {
+    const d = asDate(value);
+    return `${d.getFullYear()} ${SI_MONTHS[d.getMonth()]}`;
+  },
   timeOfDay: (time) => {
     const [h, m] = time.split(":").map(Number);
     return `${h}.${pad(m)}`;

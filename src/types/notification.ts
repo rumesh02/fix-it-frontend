@@ -23,7 +23,19 @@ export type AppNotification = {
     | "revision_requested"
     | "dispute_opened"
     | "dispute_statement"
-    | "dispute_decided";
+    | "dispute_decided"
+    | "party_suspended"
+    | "party_reactivated"
+    | "account_reactivated"
+    | "job_cancelled"
+    | "review_hidden"
+    | "review_restored"
+    | "coordination_requested"
+    | "coordination_assigned"
+    | "coordination_started"
+    | "coordination_note"
+    | "coordination_closed"
+    | "coordination_update";
   title: string;
   body: string | null;
   /** A page of this website to open. */

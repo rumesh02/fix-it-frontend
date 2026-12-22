@@ -30,6 +30,11 @@ export type ReviewItem = {
   editedAt: string | null;
   reply: string | null;
   repliedAt: string | null;
+  /** FixIT hid the review, or only the reply. Whoever wrote it still sees it, with the reason. */
+  hidden: boolean;
+  hiddenReason: string | null;
+  replyHidden: boolean;
+  replyHiddenReason: string | null;
 };
 
 export type ReviewSummary = {

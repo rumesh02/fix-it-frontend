@@ -5,6 +5,7 @@ import {
   CalendarClock,
   CalendarDays,
   CheckCheck,
+  CircleX,
   FileText,
   Gavel,
   Handshake,
@@ -38,6 +39,7 @@ const ICONS: Record<ActivityType, LucideIcon> = {
   dispute_opened: ShieldAlert,
   dispute_statement: ShieldAlert,
   dispute_decided: Gavel,
+  cancelled_by_admin: CircleX,
 };
 
 /** "The job is complete" / "වැඩය නිම කර ඇත": how an admin settled a dispute. */
@@ -73,7 +75,8 @@ export function Timeline({ entries }: { entries: TimelineEntry[] }) {
     <ol className="relative space-y-6">
       {entries.map((e, i) => {
         const Icon = ICONS[e.type];
-        const dispute = e.type.startsWith("dispute_");
+        const dispute =
+          e.type.startsWith("dispute_") || e.type === "cancelled_by_admin";
         // A visit's note is shown with the visit; a restart's note is in its headline.
         const note = e.type === "work_started" ? null : e.note;
         return (

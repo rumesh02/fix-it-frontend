@@ -27,6 +27,7 @@ import {
   TextArea,
   TextInput,
 } from "@/components/forms/controls";
+import { CoordinationCard } from "@/components/coordination/coordination-card";
 import { JobStatusBadge } from "@/components/jobs/job-card";
 import { JobsFrame, Notice, RoleGate } from "@/components/jobs/role-gate";
 import {
@@ -307,6 +308,11 @@ function ProgressView({
               />
             </SectionCard>
           )}
+          <CoordinationCard
+            jobId={view.jobId}
+            you={view.you}
+            version={view.jobStatus}
+          />
           <SectionCard title={x.happened}>
             <Timeline entries={view.timeline} />
           </SectionCard>

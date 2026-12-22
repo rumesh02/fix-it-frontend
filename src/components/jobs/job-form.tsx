@@ -6,6 +6,7 @@ import { ArrowLeft, ArrowRight, Check, Lock } from "lucide-react";
 import { AuthAside, AuthShell } from "@/components/auth/auth-shell";
 import {
   Busy,
+  CheckboxRow,
   ChipToggle,
   Choices,
   FormAlert,
@@ -18,14 +19,15 @@ import { Button, ButtonLink } from "@/components/ui/button";
 import { SRI_LANKA_PROVINCES, districtsIn } from "@/constants/districts";
 import { ROUTES, jobHref } from "@/constants/routes";
 import { SERVICE_CATEGORIES } from "@/constants/services";
-import { WORK_FIELDS } from "@/constants/work-fields";
 import { errorMessage } from "@/hooks/use-api";
+import { usePlatformOptions, useWorkFields } from "@/hooks/use-options";
 import { useI18n } from "@/i18n/client";
 import { fmt, type Formatters } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages";
 import { districtName, provinceName } from "@/i18n/places";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { COORDINATION_LIMITS } from "@/services/coordination";
 import { JOB_LIMITS, postJob, updateJob } from "@/services/jobs";
 import type {
   BudgetType,
@@ -68,6 +70,8 @@ export type JobFormValues = {
   photos: File[];
   documents: File[];
   voiceNote: File | null;
+  requestCoordination: boolean;
+  coordinationNote: string;
 };
 
 type Errors = Record<string, string>;
@@ -134,6 +138,8 @@ export function emptyJobValues(province = "", district = ""): JobFormValues {
     photos: [],
     documents: [],
     voiceNote: null,
+    requestCoordination: false,
+    coordinationNote: "",
   };
 }
 
@@ -244,6 +250,17 @@ function validate(
   return errors;
 }
 
+/** Whether the customer can ask for a FixIT coordinator: the budget or the workers needed make it a large job. */
+function isLarge(v: JobFormValues, minBudget: number) {
+  const budget =
+    v.budgetType === "range"
+      ? v.budgetMax
+      : v.budgetType === "not_specified"
+        ? ""
+        : v.budgetAmount;
+  return Number(v.workersNeeded) > 1 || rupees(budget) > minBudget;
+}
+
 function toDetails(v: JobFormValues): JobDetails {
   const text = (s: string) => s.trim() || undefined;
   return {
@@ -288,6 +305,7 @@ export function JobForm({
   const { m, L, f } = useI18n();
   const x = m.jobs.form;
   const editing = !!job;
+  const options = usePlatformOptions();
   const [values, setValues] = useState(initial);
   const [step, setStep] = useState(0);
   const [errors, setErrors] = useState<Errors>({});
@@ -306,6 +324,8 @@ export function JobForm({
     });
   };
   const isLast = step === STEP_COUNT - 1;
+  const canCoordinate =
+    !editing && !!options && isLarge(values, options.coordinationMinBudget);
   const screen = x.steps[step];
 
   function goTo(next: number) {
@@ -329,10 +349,17 @@ export function JobForm({
     if (!isLast) return goTo(step + 1);
 
     setSaving(true);
+    const coordination =
+      canCoordinate && values.requestCoordination
+        ? {
+            requestCoordination: true,
+            coordinationNote: values.coordinationNote.trim() || undefined,
+          }
+        : {};
     try {
       const saved = editing
         ? await updateJob(job.id, toDetails(values))
-        : await postJob(toDetails(values), {
+        : await postJob({ ...toDetails(values), ...coordination }, {
             photos: values.photos,
             documents: values.documents,
             voiceNote: values.voiceNote,
@@ -408,7 +435,12 @@ export function JobForm({
 
         <div className="mt-8 space-y-7">
           {step === 0 && (
-            <JobStep values={values} errors={errors} update={update} />
+            <JobStep
+              values={values}
+              errors={errors}
+              update={update}
+              current={job?.category}
+            />
           )}
           {step === 1 && (
             <WhereStep values={values} errors={errors} update={update} />
@@ -422,6 +454,7 @@ export function JobForm({
               errors={errors}
               update={update}
               editing={editing}
+              canCoordinate={canCoordinate}
             />
           )}
         </div>
@@ -484,7 +517,16 @@ type StepProps = {
   update: (patch: Partial<JobFormValues>) => void;
 };
 
-function JobStep({ values, errors, update }: StepProps) {
+function JobStep({
+  values,
+  errors,
+  update,
+  current,
+}: StepProps & {
+  /** The category of the job being changed: it can keep it, even if it is turned off now. */
+  current?: string;
+}) {
+  const workFields = useWorkFields(current ? [current] : []);
   const { m, L, t, locale } = useI18n();
   const x = m.jobs.form;
   const service = SERVICE_CATEGORIES.find((c) => c.slug === values.category);
@@ -494,7 +536,7 @@ function JobStep({ values, errors, update }: StepProps) {
     <>
       <Choices label={L((m) => m.jobs.form.typeOfWork, undefined, "start")} error={errors.category}>
         <div className="grid auto-rows-fr gap-3 sm:grid-cols-2">
-          {WORK_FIELDS.map(({ slug, icon: Icon }) => {
+          {workFields.map(({ slug, icon: Icon }) => {
             const checked = values.category === slug;
             return (
               <label key={slug} className="relative cursor-pointer">
@@ -757,7 +799,8 @@ function BudgetStep({
   errors,
   update,
   editing,
-}: StepProps & { editing: boolean }) {
+  canCoordinate,
+}: StepProps & { editing: boolean; canCoordinate: boolean }) {
   const { m, L, t } = useI18n();
   const x = m.jobs.form;
   const amountInput = (
@@ -808,6 +851,34 @@ function BudgetStep({
           {amountInput("budgetMin", "from")}
           {amountInput("budgetMax", "to")}
         </div>
+      )}
+      {canCoordinate && (
+        <Choices
+          label={L((m) => m.coordination.title, undefined, "start")}
+          optional
+          hint={m.coordination.offer}
+          error={errors.requestCoordination}
+        >
+          <CheckboxRow
+            checked={values.requestCoordination}
+            onChange={(requestCoordination) => update({ requestCoordination })}
+          >
+            {L((m) => m.coordination.formOption, undefined, "start")}
+          </CheckboxRow>
+          {values.requestCoordination && (
+            <TextArea
+              label={L((m) => m.coordination.note, undefined, "start")}
+              optional
+              rows={3}
+              maxLength={COORDINATION_LIMITS.askMax}
+              placeholder={m.coordination.notePlaceholder}
+              className="mt-4"
+              value={values.coordinationNote}
+              onChange={(coordinationNote) => update({ coordinationNote })}
+              error={errors.coordinationNote}
+            />
+          )}
+        </Choices>
       )}
       {editing ? (
         <p className="rounded-2xl bg-stone-100 p-4 text-[15px] text-stone-700">

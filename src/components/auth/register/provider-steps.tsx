@@ -6,7 +6,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { ALL_DISTRICTS, SRI_LANKA_PROVINCES } from "@/constants/districts";
-import { WORK_FIELDS } from "@/constants/work-fields";
+import { useWorkFields } from "@/hooks/use-options";
 import { useI18n } from "@/i18n/client";
 import { AccountFields, NameFields } from "./account-fields";
 import {
@@ -243,6 +243,7 @@ export function ProviderWorkStep({ form }: { form: RegisterForm }) {
   const f = m.register.fields;
   const { providerType, workFields, employment } = form.values;
   const isCompany = providerType === "company";
+  const choices = useWorkFields();
 
   return (
     <div className="mt-8 space-y-7">
@@ -257,7 +258,7 @@ export function ProviderWorkStep({ form }: { form: RegisterForm }) {
         hint={f.fieldsHint}
       >
         <div className="grid gap-3 sm:grid-cols-2">
-          {WORK_FIELDS.map(({ slug, icon }) => (
+          {choices.map(({ slug, icon }) => (
             <ChoiceCard
               key={slug}
               type="checkbox"

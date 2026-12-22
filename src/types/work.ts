@@ -18,7 +18,8 @@ export type ActivityType =
   | "marked_complete"
   | "dispute_opened"
   | "dispute_statement"
-  | "dispute_decided";
+  | "dispute_decided"
+  | "cancelled_by_admin";
 
 /** Times of day are "HH:mm:ss"; dates "YYYY-MM-DD". */
 export type Visit = { date: string; time: string; note: string | null };

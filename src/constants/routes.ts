@@ -10,6 +10,15 @@ export const ROUTES = {
   profileEdit: "/profile/edit",
   profileSetup: "/profile/setup",
   portfolio: "/profile/portfolio",
+  admin: "/admin",
+  adminUsers: "/admin/users",
+  adminJobs: "/admin/jobs",
+  adminReviews: "/admin/reviews",
+  adminCategories: "/admin/categories",
+  adminCoordination: "/admin/coordination",
+  adminReports: "/admin/reports",
+  adminAudit: "/admin/audit",
+  adminSettings: "/admin/settings",
   adminVerifications: "/admin/verifications",
   adminDisputes: "/admin/disputes",
   postJob: "/post-job",
@@ -48,5 +57,9 @@ export const chatHref = (jobId: number | string) =>
   `${ROUTES.messages}/${jobId}`;
 export const adminWorkerHref = (id: number | string) =>
   `${ROUTES.adminVerifications}/${id}`;
+export const adminUserHref = (id: number | string) =>
+  `${ROUTES.adminUsers}/${id}`;
+export const adminJobHref = (id: number | string) =>
+  `${ROUTES.adminJobs}/${id}`;
 
 export const serviceHref = (slug: string) => `${ROUTES.services}/${slug}`;

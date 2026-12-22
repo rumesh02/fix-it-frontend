@@ -104,6 +104,7 @@ export type Job = {
   /** Only for the job's customer and admins. */
   cancelledAt: string | null;
   cancelReason: string | null;
+  cancelledBy: "customer" | "admin" | null;
   /** Quotations still in the running; only for the job's customer and admins. */
   quotationCount?: number | null;
 };
@@ -130,6 +131,9 @@ export type JobDetails = {
   budgetAmount?: number;
   budgetMin?: number;
   budgetMax?: number;
+  /** Only when posting a large job: ask for a FixIT coordinator, and what for. */
+  requestCoordination?: boolean;
+  coordinationNote?: string;
 };
 
 export type JobFiles = {
