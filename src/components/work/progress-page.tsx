@@ -389,7 +389,7 @@ function ScheduleCard({
           note: note.trim() || undefined,
         }),
       );
-      if (changing) setOpen(false);
+      setOpen(false);
     } catch (error) {
       if (error instanceof ApiError && Object.keys(error.fieldErrors).length) {
         setErrors(
