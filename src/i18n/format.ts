@@ -26,53 +26,110 @@ const asDate = (value: string | Date) =>
     ? value
     : new Date(value.length === 10 ? `${value}T00:00:00` : value);
 
+/*
+ * Sinhala dates, times and rupees are written out here instead of through Intl: Chrome has no Sinhala
+ * data and silently falls back to English. The texts are the ones Intl gives for si-LK where it has them.
+ */
+const SI_MONTHS = [
+  "ජන",
+  "පෙබ",
+  "මාර්තු",
+  "අප්‍රේල්",
+  "මැයි",
+  "ජූනි",
+  "ජූලි",
+  "අගෝ",
+  "සැප්",
+  "ඔක්",
+  "නොවැ",
+  "දෙසැ",
+];
+const SI_WEEKDAYS = [
+  "ඉරිදා",
+  "සඳුදා",
+  "අඟහ",
+  "බදාදා",
+  "බ්‍රහස්",
+  "සිකු",
+  "සෙන",
+];
+
+const pad = (n: number) => String(n).padStart(2, "0");
+const siShortDate = (d: Date) => `${SI_MONTHS[d.getMonth()]} ${d.getDate()}`;
+
+const number = (n: number) =>
+  new Intl.NumberFormat(INTL_LOCALE.en).format(n);
+
 /** Numbers, dates and rupees in the page's language. */
 export function formatters(locale: Locale) {
-  const tag = INTL_LOCALE[locale];
-  return {
-    number: (n: number) => new Intl.NumberFormat(tag).format(n),
-    /** "LKR 6,500" / "රු. 6,500": whole rupees. */
-    lkr: (n: number) =>
-      new Intl.NumberFormat(tag, {
-        style: "currency",
-        currency: "LKR",
-        maximumFractionDigits: 0,
-      }).format(n),
-    /** "24 Dec 2026". */
-    date: (value: string | Date) =>
-      asDate(value).toLocaleDateString(tag, {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-      }),
-    /** "Thu 24 Dec". */
-    weekdayDate: (value: string | Date) =>
-      asDate(value).toLocaleDateString(tag, {
-        weekday: "short",
-        day: "numeric",
-        month: "short",
-      }),
-    /** "24 Dec". */
-    shortDate: (value: string | Date) =>
-      asDate(value).toLocaleDateString(tag, { day: "numeric", month: "short" }),
-    /** "08:00:00" → "8:00 AM". */
-    timeOfDay: (time: string) => {
-      const [h, m] = time.split(":").map(Number);
-      return new Date(2000, 0, 1, h, m).toLocaleTimeString(tag, {
-        hour: "numeric",
-        minute: "2-digit",
-      });
-    },
-    /** An instant's clock time, "14:05". */
-    clock: (value: string | Date) =>
-      asDate(value).toLocaleTimeString(tag, {
-        hour: "2-digit",
-        minute: "2-digit",
-      }),
-    /** "3 days ago" style, via Intl.RelativeTimeFormat. */
-    relative: (amount: number, unit: Intl.RelativeTimeFormatUnit) =>
-      new Intl.RelativeTimeFormat(tag, { numeric: "auto" }).format(amount, unit),
-  };
+  return locale === "si" ? sinhala : english;
 }
 
-export type Formatters = ReturnType<typeof formatters>;
+const english = {
+  number,
+  /** "LKR 6,500" / "රු. 6,500": whole rupees. */
+  lkr: (n: number) =>
+    new Intl.NumberFormat(INTL_LOCALE.en, {
+      style: "currency",
+      currency: "LKR",
+      maximumFractionDigits: 0,
+    }).format(n),
+  /** "Dec 24, 2026" / "2026 දෙසැ 24". */
+  date: (value: string | Date) =>
+    asDate(value).toLocaleDateString(INTL_LOCALE.en, {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    }),
+  /** "Thu, Dec 24" / "දෙසැ 24 බ්‍රහස්". */
+  weekdayDate: (value: string | Date) =>
+    asDate(value).toLocaleDateString(INTL_LOCALE.en, {
+      weekday: "short",
+      day: "numeric",
+      month: "short",
+    }),
+  /** "Dec 24" / "දෙසැ 24". */
+  shortDate: (value: string | Date) =>
+    asDate(value).toLocaleDateString(INTL_LOCALE.en, {
+      day: "numeric",
+      month: "short",
+    }),
+  /** "14:30:00" → "2:30 PM" / "14.30". */
+  timeOfDay: (time: string) => {
+    const [h, m] = time.split(":").map(Number);
+    return new Date(2000, 0, 1, h, m).toLocaleTimeString(INTL_LOCALE.en, {
+      hour: "numeric",
+      minute: "2-digit",
+    });
+  },
+  /** An instant's clock time, "02:05 PM" / "14.05". */
+  clock: (value: string | Date) =>
+    asDate(value).toLocaleTimeString(INTL_LOCALE.en, {
+      hour: "2-digit",
+      minute: "2-digit",
+    }),
+};
+
+export type Formatters = typeof english;
+
+const sinhala: Formatters = {
+  number,
+  lkr: (n) => `${n < 0 ? "-" : ""}රු. ${number(Math.abs(Math.round(n)))}`,
+  date: (value) => {
+    const d = asDate(value);
+    return `${d.getFullYear()} ${siShortDate(d)}`;
+  },
+  weekdayDate: (value) => {
+    const d = asDate(value);
+    return `${siShortDate(d)} ${SI_WEEKDAYS[d.getDay()]}`;
+  },
+  shortDate: (value) => siShortDate(asDate(value)),
+  timeOfDay: (time) => {
+    const [h, m] = time.split(":").map(Number);
+    return `${h}.${pad(m)}`;
+  },
+  clock: (value) => {
+    const d = asDate(value);
+    return `${pad(d.getHours())}.${pad(d.getMinutes())}`;
+  },
+};

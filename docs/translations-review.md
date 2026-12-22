@@ -30,7 +30,7 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | Log in | ඇතුළු වන්න | Polite imperative, used for every call to action. |
 | Post a Job | වැඩක් පළ කරන්න |  |
 | LKR amounts | රු. 15,000 | Formatted by Intl for si-LK; English shows LKR 15,000. |
-| dates and times | 2026 දෙසැ 24 · 14.05 | Formatted by Intl for si-LK (24-hour clock); English uses en-LK. |
+| dates and times | 2026 දෙසැ 24 · 14.05 | Written by src/i18n/format.ts, since Chrome has no Sinhala date data (24-hour clock); English uses Intl with en-LK. |
 
 ## meta
 

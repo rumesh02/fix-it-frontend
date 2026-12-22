@@ -55,7 +55,7 @@ export function formatVisit(
 
 /** What one timeline entry says happened. */
 function headline(e: TimelineEntry, { m, f, t }: Pick<I18n, "m" | "f" | "t">) {
-  const who = e.actor.name;
+  const who = e.actor.role === "admin" ? m.profile.roles.admin : e.actor.name;
   const visit =
     e.visitDate && e.visitTime ? formatVisit(e.visitDate, e.visitTime, { m, f }) : "";
   const type = e.type === "work_started" && e.note ? "work_restarted" : e.type;
