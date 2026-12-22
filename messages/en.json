@@ -480,6 +480,8 @@
       "intro": "Log in to see your jobs and messages.",
       "email": "Email address",
       "password": "Password",
+      "incorrect": "Incorrect email or password. Please check them and try again.",
+      "suspended": "This account is suspended. Please contact FixIT.",
       "failed": "We couldn't log you in just now. Please check your connection and try again.",
       "submit": "Log in",
       "sending": "Logging in…",

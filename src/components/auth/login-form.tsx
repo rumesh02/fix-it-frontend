@@ -14,13 +14,24 @@ import {
 } from "@/components/ui/form-field";
 import { ROUTES } from "@/constants/routes";
 import { useI18n } from "@/i18n/client";
+import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { logIn } from "@/services/auth";
 
 type FieldName = "email" | "password";
 type Errors = Partial<Record<FieldName, string>>;
+/** Why logging in failed: a key of the messages under auth.login. */
+type Failure = "incorrect" | "suspended" | "failed";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function failureOf(error: unknown): Failure {
+  if (error instanceof ApiError) {
+    if (error.status === 401) return "incorrect";
+    if (error.status === 403) return "suspended";
+  }
+  return "failed";
+}
 
 export function LoginForm() {
   const { m, L, r } = useI18n();
@@ -28,7 +39,8 @@ export function LoginForm() {
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
+  const [status, setStatus] = useState<"idle" | "sending">("idle");
+  const [failure, setFailure] = useState<Failure | null>(null);
 
   const fieldId = (name: FieldName) => `${id}-${name}`;
   const errorId = (name: FieldName) => `${id}-${name}-error`;
@@ -54,12 +66,14 @@ export function LoginForm() {
       return;
     }
 
+    setFailure(null);
     setStatus("sending");
     try {
       await logIn({ email, password });
       router.push(ROUTES.profile);
-    } catch {
-      setStatus("failed");
+    } catch (error) {
+      setFailure(failureOf(error));
+      setStatus("idle");
     }
   }
 
@@ -128,13 +142,13 @@ export function LoginForm() {
         </Field>
       </div>
 
-      {status === "failed" && (
+      {failure && (
         <p
           role="alert"
           className="mt-6 flex items-start gap-3 rounded-xl bg-red-50 p-4 text-[15px] text-red-800 ring-1 ring-red-200"
         >
           <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-          {m.auth.login.failed}
+          {m.auth.login[failure]}
         </p>
       )}
 

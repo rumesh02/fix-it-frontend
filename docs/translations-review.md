@@ -7,7 +7,7 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 - Tone: natural, polite Sri Lankan Sinhala (කරුණාකර …, … කරන්න), short enough for the same box as the English.
 - `{name}` style placeholders are filled in by the app and must stay in both languages.
 - `one` / `other` keys are plural forms; Sinhala usually needs the same text for both.
-- 1801 texts in 37 groups.
+- 1803 texts in 37 groups.
 
 ## Glossary
 
@@ -430,6 +430,8 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `auth.login.intro` | Log in to see your jobs and messages. | ඔබේ වැඩ සහ පණිවිඩ බැලීමට ඇතුළු වන්න. |
 | `auth.login.email` | Email address | විද්‍යුත් තැපැල් ලිපිනය |
 | `auth.login.password` | Password | මුරපදය |
+| `auth.login.incorrect` | Incorrect email or password. Please check them and try again. | විද්‍යුත් තැපැල් ලිපිනය හෝ මුරපදය වැරදියි. කරුණාකර ඒවා පරීක්ෂා කර නැවත උත්සාහ කරන්න. |
+| `auth.login.suspended` | This account is suspended. Please contact FixIT. | මෙම ගිණුම අත්හිටුවා ඇත. කරුණාකර FixIT අමතන්න. |
 | `auth.login.failed` | We couldn't log you in just now. Please check your connection and try again. | මේ මොහොතේ ඔබව ඇතුළු කරගත නොහැකි විය. කරුණාකර ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න. |
 | `auth.login.submit` | Log in | ඇතුළු වන්න |
 | `auth.login.sending` | Logging in… | ඇතුළු වෙමින්… |
