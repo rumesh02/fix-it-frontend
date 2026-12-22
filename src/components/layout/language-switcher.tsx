@@ -1,20 +1,19 @@
 "use client";
 
-import { LOCALES, LOCALE_COOKIE, type Locale } from "@/i18n/config";
+import {
+  LOCALES,
+  LOCALE_COOKIE,
+  localizeHref,
+  stripLocale,
+  type Locale,
+} from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
-
-/** The same page in another language: /en/jobs/5 → /si/jobs/5. */
-function inLanguage(pathname: string, target: Locale) {
-  const parts = pathname.split("/");
-  parts[1] = target;
-  return parts.join("/");
-}
 
 /**
  * EN | සිං. Fixed width, so it doesn't move when the language changes. Keeps the current page
  * (and its query and anchor) and remembers the choice for links that come without a language.
- * `pathname` is the header's: null while it is unknown (the header's Suspense fallback), when the
+ * `pathname` is the header's, without the language ("/jobs/5"): null while it is unknown (the header's Suspense fallback), when the
  * links point at each language's home page until a click reads the address itself.
  */
 export function LanguageSwitcher({
@@ -28,7 +27,7 @@ export function LanguageSwitcher({
 }) {
   const { locale, m } = useI18n();
   const hrefFor = (target: Locale) =>
-    pathname === null ? `/${target}` : inLanguage(pathname, target);
+    localizeHref(target, pathname ?? "/");
 
   return (
     <div
@@ -55,7 +54,7 @@ export function LanguageSwitcher({
               if (active) return;
               event.preventDefault();
               window.location.assign(
-                inLanguage(window.location.pathname, target) +
+                localizeHref(target, stripLocale(window.location.pathname)) +
                   window.location.search +
                   window.location.hash,
               );
