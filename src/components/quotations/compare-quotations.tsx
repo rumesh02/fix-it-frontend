@@ -449,7 +449,7 @@ function QuotationCard({
             href={workerHref(w.id)}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-lg font-bold text-stone-900 hover:text-brand-700 hover:underline"
+            className="inline-flex items-center gap-1.5 text-lg font-bold wrap-anywhere text-stone-900 hover:text-brand-700 hover:underline [&_svg]:shrink-0"
           >
             {w.name}
             <ExternalLink

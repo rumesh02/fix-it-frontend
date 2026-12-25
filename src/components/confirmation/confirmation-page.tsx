@@ -234,7 +234,7 @@ function ConfirmationView({
 function Step({ who, at }: { who: string; at: string | null }) {
   const { m, t, f } = useI18n();
   return (
-    <li className="flex items-center gap-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
+    <li className="flex min-w-0 items-center gap-3 rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200">
       {at ? (
         <CircleCheck className="size-6 shrink-0 text-emerald-600" aria-hidden />
       ) : (
@@ -636,7 +636,11 @@ function Contacts({ view }: { view: Confirmation }) {
         </SectionCard>
       )}
       {view.you !== "admin" && view.status === "assigned" && (
-        <ButtonLink href={chatHref(view.jobId)} className="w-full">
+        // The one button with a name in it: a long one takes a second line.
+        <ButtonLink
+          href={chatHref(view.jobId)}
+          className="h-auto! min-h-11 w-full py-2 wrap-anywhere whitespace-normal!"
+        >
           <MessagesSquare aria-hidden />
           {L((m) => m.confirm.message, { name: otherName })}
         </ButtonLink>

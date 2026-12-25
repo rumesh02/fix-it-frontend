@@ -26,7 +26,7 @@ export async function AudiencesSection() {
           />
         </Reveal>
 
-        <div className="mt-12 grid gap-5 lg:grid-cols-2">
+        <div className="mt-12 grid grid-cols-1 gap-5 lg:grid-cols-2">
           {/* Customers */}
           <Reveal delay={100} className="h-full">
             <div className="relative isolate flex h-full flex-col overflow-hidden rounded-3xl bg-stone-50 p-7 ring-1 ring-stone-200 sm:p-10">

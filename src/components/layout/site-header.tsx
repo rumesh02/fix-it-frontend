@@ -100,7 +100,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
         <Logo tone={transparent ? "light" : "dark"} />
 
         {/* Desktop navigation */}
-        <nav aria-label={m.nav.mainLabel} className="hidden lg:block">
+        <nav aria-label={m.nav.mainLabel} className="hidden header:block">
           <ul className="flex items-center gap-1">
             {MAIN_NAV.map((item) => {
               const active = isActivePath(pathname, item.href);
@@ -110,7 +110,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "rounded-full px-3.5 py-2 text-[15px] font-medium transition-colors",
+                      "rounded-full px-3 py-2 text-[15px] font-medium transition-colors xl:px-3.5",
                       active
                         ? transparent
                           ? "text-brand-400"
@@ -128,7 +128,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
           </ul>
         </nav>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 header:flex">
           <LanguageSwitcher pathname={pathname} tone={transparent ? "light" : "dark"} />
           {inbox.map((item) => (
             <Link
@@ -154,17 +154,22 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
               {item.count > 0 && <CountBadge count={item.count} />}
             </Link>
           ))}
+          {/* Logged in, there are more icons: "My profile" is one of them until there is room for its name. */}
           <Link
             href={account.href}
+            title={loggedIn ? m.nav.myProfile : undefined}
             className={cn(
               "inline-flex items-center gap-2 rounded-full px-4 py-2 text-[15px] font-semibold transition-colors",
+              loggedIn && "max-xl:size-11 max-xl:justify-center max-xl:px-0",
               transparent
                 ? "text-white hover:bg-white/10"
                 : "text-stone-800 hover:bg-stone-100",
             )}
           >
-            {loggedIn && <UserRound className="size-4.5" aria-hidden />}
-            {L((m) => m.nav[account.key])}
+            {loggedIn && <UserRound className="size-5 xl:size-4.5" aria-hidden />}
+            <span className={cn(loggedIn && "max-xl:sr-only")}>
+              {L((m) => m.nav[account.key])}
+            </span>
           </Link>
           <ButtonLink href={ROUTES.postJob}>
             {L((m) => m.nav.postJob)}
@@ -180,7 +185,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
           aria-controls="mobile-menu"
           aria-label={menuOpen ? m.nav.closeMenu : m.nav.openMenu}
           className={cn(
-            "relative grid size-11 place-items-center rounded-full transition-colors lg:hidden",
+            "relative grid size-11 place-items-center rounded-full transition-colors header:hidden",
             transparent
               ? "text-white hover:bg-white/10"
               : "text-stone-900 hover:bg-stone-100",
@@ -204,7 +209,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
       <div
         id="mobile-menu"
         hidden={!menuOpen}
-        className="border-t border-stone-200 bg-white lg:hidden"
+        className="border-t border-stone-200 bg-white header:hidden"
       >
         <Container className="py-4">
           <nav aria-label={m.nav.mobileLabel}>

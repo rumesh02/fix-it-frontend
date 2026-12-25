@@ -25,6 +25,11 @@
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
 }
 
+@theme {
+  /* From here the header shows its links instead of the menu button: they fit on one line, logged in too. */
+  --breakpoint-header: 72rem;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
