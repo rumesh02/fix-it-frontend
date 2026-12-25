@@ -43,6 +43,7 @@ import {
 } from "@/services/notifications";
 import type { AppNotification, Counts } from "@/types/notification";
 import type { Page } from "@/types/profile";
+import { notificationText } from "./text";
 import { timeAgo } from "./time";
 
 const PAGE_SIZE = 20;
@@ -231,7 +232,7 @@ function NotificationsView({
           <p className="mt-3 text-stone-600">{x.empty}</p>
         </div>
       ) : (
-        <ul className="mt-8 grid gap-3">
+        <ul className="mt-8 grid grid-cols-1 gap-3">
           {items.map((n) => (
             <NotificationRow key={n.id} notification={n} onOpen={open} />
           ))}
@@ -261,7 +262,9 @@ function NotificationRow({
   onOpen: (notification: AppNotification) => void;
 }) {
   const Icon = ICONS[n.type] ?? Bell;
-  const { m, f } = useI18n();
+  const i18n = useI18n();
+  const { m, f } = i18n;
+  const { title, body } = notificationText(n, i18n);
   const content = (
     <>
       <span
@@ -275,15 +278,15 @@ function NotificationRow({
       <span className="min-w-0 flex-1">
         <span
           className={cn(
-            "block text-[15px] text-stone-900",
+            "block break-words text-[15px] text-stone-900",
             n.read ? "font-medium" : "font-bold",
           )}
         >
-          {n.title}
+          {title}
         </span>
-        {n.body && (
-          <span className="mt-0.5 block text-[15px] text-stone-600">
-            {n.body}
+        {body && (
+          <span className="mt-0.5 block break-words text-[15px] text-stone-600">
+            {body}
           </span>
         )}
         <span className="mt-1 block text-sm text-stone-500">

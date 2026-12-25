@@ -7,7 +7,7 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 - Tone: natural, polite Sri Lankan Sinhala (කරුණාකර …, … කරන්න), short enough for the same box as the English.
 - `{name}` style placeholders are filled in by the app and must stay in both languages.
 - `one` / `other` keys are plural forms; Sinhala usually needs the same text for both.
-- 2121 texts in 38 groups.
+- 2211 texts in 38 groups.
 
 ## Glossary
 
@@ -1920,6 +1920,96 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `notifications.empty` | Nothing yet. We'll let you know here when something happens on your jobs. | තවම කිසිවක් නැත. ඔබේ වැඩවල යමක් සිදු වූ විට අපි මෙහි ඔබට දන්වන්නෙමු. |
 | `notifications.older` | Show older | පැරණි ඒවා පෙන්වන්න |
 | `notifications.unread` | Unread | නොකියවූ |
+| `notifications.phrases.new_quotation` | New quotation for “{job}” | “{job}” සඳහා නව මිල ගණනක් |
+| `notifications.phrases.quotation_withdrawn` | {worker} withdrew their quotation | {worker} මිල ගණන ඉල්ලා අස් කර ගත්තා |
+| `notifications.phrases.quotation_not_chosen` | Your quotation for “{job}” wasn't chosen | “{job}” සඳහා ඔබේ මිල ගණන තෝරා නොගත්තා |
+| `notifications.phrases.job_went_elsewhere` | “{job}” went to another professional | “{job}” වෙනත් වෘත්තිකයෙකුට ලැබුණා |
+| `notifications.phrases.job_was_cancelled` | “{job}” was cancelled | “{job}” අවලංගු කරන ලදී |
+| `notifications.phrases.you_were_selected` | You were selected for “{job}” | “{job}” සඳහා ඔබව තෝරා ගත්තා |
+| `notifications.phrases.customer_changed_mind` | The customer changed their mind about “{job}” | පාරිභෝගිකයා “{job}” ගැන තම තීරණය වෙනස් කළා |
+| `notifications.phrases.customer_confirmed` | The customer confirmed “{job}” | පාරිභෝගිකයා “{job}” තහවුරු කළා |
+| `notifications.phrases.worker_confirmed` | {worker} confirmed “{job}” | {worker} “{job}” තහවුරු කළා |
+| `notifications.phrases.worker_cant_take` | {worker} can't take “{job}” | {worker}ට “{job}” භාර ගත නොහැක |
+| `notifications.phrases.worker_cant_take_now` | {worker} can't take “{job}” now | {worker}ට දැන් “{job}” භාර ගත නොහැක |
+| `notifications.phrases.booked_with` | “{job}” is booked with {worker} | “{job}” {worker} සමඟ වෙන් කළා |
+| `notifications.phrases.job_is_yours` | “{job}” is yours | “{job}” ඔබටයි |
+| `notifications.phrases.new_message` | New message from {name} | {name}ගෙන් නව පණිවිඩයක් |
+| `notifications.phrases.visit_set` | {worker} will come on {visit} | {worker} {visit} පැමිණෙනු ඇත |
+| `notifications.phrases.visit_changed` | {worker} changed the visit to {visit} | {worker} පැමිණීම වෙනස් කළා: {visit} |
+| `notifications.phrases.work_started` | {worker} started work on “{job}” | {worker} “{job}” ආරම්භ කළා |
+| `notifications.phrases.changes_started` | {worker} started on the changes to “{job}” | {worker} “{job}” සඳහා ඉල්ලූ වෙනස්කම් ආරම්භ කළා |
+| `notifications.phrases.update_posted` | {worker} posted an update | {worker} යාවත්කාලීනයක් පළ කළා |
+| `notifications.phrases.work_finished` | {worker} finished “{job}” | {worker} “{job}” නිම කළා |
+| `notifications.phrases.work_approved` | {customer} approved your work on “{job}” | {customer} “{job}” සඳහා ඔබ කළ වැඩය අනුමත කළා |
+| `notifications.phrases.changes_requested` | {customer} asked for changes to “{job}” | {customer} “{job}” සඳහා වෙනස්කම් ඉල්ලුවා |
+| `notifications.phrases.marked_complete` | “{job}” is marked complete | “{job}” නිම කළ ලෙස සලකුණු කළා |
+| `notifications.phrases.dispute_opened` | {name} opened a dispute on “{job}” | {name} “{job}” පිළිබඳ පැමිණිල්ලක් ඉදිරිපත් කළා |
+| `notifications.phrases.dispute_added` | {name} added to the dispute | {name} පැමිණිල්ලට එක් කළා |
+| `notifications.phrases.dispute_statement` | New statement in the dispute on “{job}” | “{job}” පිළිබඳ පැමිණිල්ලට නව ප්‍රකාශයක් |
+| `notifications.phrases.dispute_fixit_note` | FixIT added a note to the dispute | FixIT පැමිණිල්ලට සටහනක් එක් කළා |
+| `notifications.phrases.dispute_settled` | FixIT settled the dispute on “{job}” | FixIT “{job}” පිළිබඳ පැමිණිල්ල විසඳුවා |
+| `notifications.phrases.work_rated` | {customer} rated your work {stars} | {customer} ඔබේ වැඩයට {stars}ක් දුන්නා |
+| `notifications.phrases.review_changed` | {customer} updated their review: {stars} | {customer} තම සමාලෝචනය වෙනස් කළා: {stars} |
+| `notifications.phrases.review_replied` | {worker} replied to your review | {worker} ඔබේ සමාලෝචනයට පිළිතුරු දුන්නා |
+| `notifications.phrases.review_hidden` | FixIT hid your review of “{job}” | “{job}” පිළිබඳ ඔබේ සමාලෝචනය FixIT සඟවා ඇත |
+| `notifications.phrases.review_shown` | Your review of “{job}” shows again | “{job}” පිළිබඳ ඔබේ සමාලෝචනය නැවත පෙන්වයි |
+| `notifications.phrases.reply_hidden` | FixIT hid your reply to a review | සමාලෝචනයකට ඔබ දුන් පිළිතුර FixIT සඟවා ඇත |
+| `notifications.phrases.reply_shown` | Your reply to a review shows again | සමාලෝචනයකට ඔබ දුන් පිළිතුර නැවත පෙන්වයි |
+| `notifications.phrases.fixit_cancelled` | FixIT cancelled “{job}” | FixIT “{job}” අවලංගු කළා |
+| `notifications.phrases.account_on_hold` | {name}'s FixIT account is on hold | {name}ගේ FixIT ගිණුම අත්හිටුවා ඇත |
+| `notifications.phrases.account_active` | {name}'s FixIT account is active again | {name}ගේ FixIT ගිණුම නැවත සක්‍රීයයි |
+| `notifications.phrases.your_account_active` | Your account is active again | ඔබේ ගිණුම නැවත සක්‍රීයයි |
+| `notifications.phrases.coordinator_requested` | A customer asked for a coordinator | පාරිභෝගිකයෙක් සම්බන්ධීකාරකයෙකු ඉල්ලුවා |
+| `notifications.phrases.coordinator_needed` | A job needs a new coordinator | වැඩයකට නව සම්බන්ධීකාරකයෙකු අවශ්‍යයි |
+| `notifications.phrases.coordinator_not_needed` | The customer no longer needs a coordinator | පාරිභෝගිකයාට තවදුරටත් සම්බන්ධීකාරකයෙකු අවශ්‍ය නැත |
+| `notifications.phrases.coordinator_started` | A FixIT coordinator is following “{job}” | FixIT සම්බන්ධීකාරකයෙක් “{job}” සම්බන්ධීකරණය කරයි |
+| `notifications.phrases.coordinator_note` | A note from the coordinator of “{job}” | “{job}” හි සම්බන්ධීකාරකගෙන් සටහනක් |
+| `notifications.phrases.you_coordinate` | You were given a job to coordinate | ඔබට සම්බන්ධීකරණය කිරීමට වැඩයක් ලැබුණා |
+| `notifications.phrases.coordination_declined` | FixIT can't coordinate “{job}” | FixIT වෙත “{job}” සම්බන්ධීකරණය කළ නොහැක |
+| `notifications.phrases.coordination_ended` | Coordination of “{job}” has ended | “{job}” සම්බන්ධීකරණය අවසන් |
+| `notifications.phrases.job_booked` | The job is booked | වැඩය වෙන් කළා |
+| `notifications.phrases.job_visit_set` | The visit is set | පැමිණීම සැකසුවා |
+| `notifications.phrases.job_visit_changed` | The visit was changed | පැමිණීම වෙනස් කළා |
+| `notifications.phrases.job_started` | The work started | වැඩය ආරම්භ කළා |
+| `notifications.phrases.job_update_posted` | The worker posted an update | වෘත්තිකයා යාවත්කාලීනයක් පළ කළා |
+| `notifications.phrases.job_submitted` | The worker submitted the finished work | වෘත්තිකයා නිම කළ වැඩය ඉදිරිපත් කළා |
+| `notifications.phrases.job_changes_requested` | The customer asked for changes | පාරිභෝගිකයා වෙනස්කම් ඉල්ලුවා |
+| `notifications.phrases.job_complete` | The job is complete | වැඩය නිම කර ඇත |
+| `notifications.phrases.job_cancelled` | The job was cancelled | වැඩය අවලංගු කරන ලදී |
+| `notifications.phrases.the_job` | “{job}” | “{job}” |
+| `notifications.phrases.for_job` | For “{job}”. | “{job}” සඳහා. |
+| `notifications.phrases.on_job` | On “{job}”. | “{job}” පිළිබඳව. |
+| `notifications.phrases.note` | {note} | {note} |
+| `notifications.phrases.quote` | “{note}” | “{note}” |
+| `notifications.phrases.they_said` | They said: “{note}”. | ඔවුන් කීවේ: “{note}”. |
+| `notifications.phrases.message_text` | {note} · {job} | {note} · {job} |
+| `notifications.phrases.message_files` | {files} · {job} | {files} · {job} |
+| `notifications.phrases.worker_quoted` | {worker} quoted {price}. | {worker} {price}ක මිල ගණනක් එව්වා. |
+| `notifications.phrases.not_chosen_thanks` | The customer decided not to go ahead with it. Thanks for quoting. | පාරිභෝගිකයා එය සමඟ ඉදිරියට නොයාමට තීරණය කළා. මිල ගණන එව්වාට ස්තූතියි. |
+| `notifications.phrases.someone_else_thanks` | Thanks for quoting. The customer chose someone else this time. | මිල ගණන එව්වාට ස්තූතියි. මෙවර පාරිභෝගිකයා වෙනත් අයෙකු තෝරා ගත්තා. |
+| `notifications.phrases.closed_by_customer` | The customer cancelled the job, so your quotation is closed. | පාරිභෝගිකයා වැඩය අවලංගු කළ නිසා ඔබේ මිල ගණන වසා ඇත. |
+| `notifications.phrases.closed_by_fixit` | FixIT cancelled the job, so your quotation is closed. | FixIT වැඩය අවලංගු කළ නිසා ඔබේ මිල ගණන වසා ඇත. |
+| `notifications.phrases.confirm_or_decline` | The customer chose your quotation of {price}. Confirm the job to take it on, or turn it down. | පාරිභෝගිකයා ඔබේ {price}ක මිල ගණන තෝරා ගත්තා. වැඩය භාර ගැනීමට තහවුරු කරන්න, නැතහොත් එය ප්‍රතික්ෂේප කරන්න. |
+| `notifications.phrases.back_in_running` | Your quotation is back in the running, and you can change it again. | පාරිභෝගිකයාට ඔබේ මිල ගණන නැවත තෝරා ගත හැකි අතර, ඔබට එය නැවත වෙනස් කළ හැක. |
+| `notifications.phrases.worker_confirms_next` | Confirm too, and the job is yours. You'll get the address and phone number then. | ඔබත් තහවුරු කළ විට වැඩය ඔබටයි. එවිට ඔබට ලිපිනය සහ දුරකථන අංකය ලැබේ. |
+| `notifications.phrases.customer_confirms_next` | Confirm too, with the job's address, and the job is booked. | වැඩයේ ලිපිනය සමඟ ඔබත් තහවුරු කළ විට වැඩය වෙන් වේ. |
+| `notifications.phrases.choose_another` | You can choose another quotation. | ඔබට වෙනත් මිල ගණනක් තෝරා ගත හැක. |
+| `notifications.phrases.open_again` | Your job is open for quotations again. | ඔබේ වැඩය නැවත මිල ගණන් සඳහා විවෘතයි. |
+| `notifications.phrases.booked_customer` | You've both confirmed. You can now see each other's phone numbers and chat. | ඔබ දෙදෙනාම තහවුරු කළා. දැන් ඔබට එකිනෙකාගේ දුරකථන අංක බලා කතාබහ කළ හැක. |
+| `notifications.phrases.booked_worker` | You and {customer} have both confirmed. The address and phone number are on the job, and you can chat now. | ඔබ සහ {customer} දෙදෙනාම තහවුරු කළා. ලිපිනය සහ දුරකථන අංකය වැඩයේ ඇති අතර, දැන් ඔබට කතාබහ කළ හැක. |
+| `notifications.phrases.follow_progress` | You'll see their updates on the job's progress page. | වැඩයේ ප්‍රගති පිටුවේ ඔබට ඔවුන්ගේ යාවත්කාලීන දැකිය හැක. |
+| `notifications.phrases.check_work` | Check the work, then approve it or ask for changes. | වැඩය පරීක්ෂා කර එය අනුමත කරන්න, නැතහොත් වෙනස්කම් ඉල්ලන්න. |
+| `notifications.phrases.can_rate` | The job is complete. They can now rate your work. | වැඩය නිම කර ඇත. ඔවුන්ට දැන් ඔබේ වැඩය ශ්‍රේණිගත කළ හැක. |
+| `notifications.phrases.marked_can_rate` | {customer} marked the job complete and can now rate your work. | {customer} වැඩය නිම කළ ලෙස සලකුණු කළා. ඔවුන්ට දැන් ඔබේ වැඩය ශ්‍රේණිගත කළ හැක. |
+| `notifications.phrases.new_evidence` | With new evidence. | නව සාක්ෂි සමඟ. |
+| `notifications.phrases.result_complete` | The job is complete. | වැඩය නිම කර ඇත. |
+| `notifications.phrases.result_revise` | The job goes back to {worker} for more work. | තවදුරටත් වැඩ කිරීම සඳහා වැඩය නැවත {worker} වෙත යයි. |
+| `notifications.phrases.result_cancel` | The job is cancelled. | වැඩය අවලංගු කර ඇත. |
+| `notifications.phrases.stays_booked` | The job stays booked for now. FixIT will look at it and tell you what happens next. | දැනට වැඩය වෙන් කර පවතී. FixIT එය සොයා බලා ඊළඟට සිදු වන දේ ඔබට දන්වනු ඇත. |
+| `notifications.phrases.carry_on` | You can carry on with the job. | ඔබට වැඩය දිගටම කරගෙන යා හැක. |
+| `notifications.phrases.use_as_before` | You can use FixIT as before. | ඔබට පෙර පරිදි FixIT භාවිතා කළ හැක. |
+| `notifications.phrases.coordinator_helps` | They'll keep an eye on the job and post notes for you. | ඔවුන් වැඩය දෙස අවධානයෙන් සිටින අතර ඔබ වෙනුවෙන් සටහන් පළ කරයි. |
+| `notifications.phrases.no_coordinator` | “{job}” has no coordinator any more. | “{job}” සඳහා තවදුරටත් සම්බන්ධීකාරකයෙකු නැත. |
 
 ## admin
 

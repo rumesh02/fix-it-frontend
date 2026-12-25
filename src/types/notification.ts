@@ -36,6 +36,9 @@ export type AppNotification = {
     | "coordination_note"
     | "coordination_closed"
     | "coordination_update";
+  /** What it says, to write in the page's language; null for old notifications. */
+  message: NotificationMessage | null;
+  /** The same in English. */
   title: string;
   body: string | null;
   /** A page of this website to open. */
@@ -43,6 +46,25 @@ export type AppNotification = {
   jobId: number | null;
   read: boolean;
   notifiedAt: string;
+};
+
+/** Phrases (keys of `notifications.phrases`) and the values in them. */
+export type NotificationMessage = {
+  title: string;
+  body: string[];
+  values: {
+    job?: string;
+    worker?: string;
+    customer?: string;
+    name?: string;
+    note?: string;
+    /** Whole rupees. */
+    price?: number;
+    /** Sri Lankan date and time, "2026-12-28T09:30". */
+    visit?: string;
+    stars?: number;
+    files?: number;
+  };
 };
 
 /** What is waiting: unread notifications and unread chat messages. */
