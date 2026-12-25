@@ -27,7 +27,7 @@ export async function HowItWorksSection() {
     <section
       id="how-it-works"
       aria-labelledby="how-it-works-heading"
-      className="scroll-mt-20 bg-white py-16 sm:py-20"
+      className="scroll-mt-20 bg-page py-16 sm:py-20"
     >
       <Container>
         <Reveal>
@@ -54,7 +54,7 @@ export async function HowItWorksSection() {
               return (
               <li key={index}>
                 <Reveal delay={index * 120} className="h-full">
-                  <div className="group flex h-full gap-4 rounded-2xl border border-stone-200 bg-stone-50/60 p-5 transition duration-300 hover:border-brand-200 hover:bg-white hover:shadow-xl hover:shadow-stone-900/5 lg:flex-col lg:items-center lg:border-transparent lg:bg-transparent lg:p-4 lg:text-center lg:hover:border-stone-200">
+                  <div className="group flex h-full gap-4 rounded-2xl border border-stone-200 bg-white p-5 transition duration-300 hover:border-brand-200 hover:bg-white hover:shadow-xl hover:shadow-stone-900/5 lg:flex-col lg:items-center lg:border-transparent lg:bg-transparent lg:p-4 lg:text-center lg:hover:border-stone-200">
                     <span className="relative grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-600 text-white shadow-lg ring-6 shadow-brand-600/25 ring-white transition-transform duration-300 group-hover:-rotate-6 lg:rounded-full">
                       <Icon className="size-6" aria-hidden />
                       <span className="absolute -top-1.5 -right-1.5 grid size-6 place-items-center rounded-full bg-stone-900 text-xs font-bold text-white ring-2 ring-white">

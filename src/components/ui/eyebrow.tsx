@@ -21,7 +21,7 @@ export function Eyebrow({
         "inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-semibold [&_svg]:size-4",
         tone === "dark"
           ? "bg-white/10 text-brand-300 ring-1 ring-white/15 backdrop-blur-sm"
-          : "bg-brand-50 text-brand-700 ring-1 ring-brand-100",
+          : "bg-brand-50 text-brand-700 ring-1 ring-brand-200",
         className,
       )}
       {...props}

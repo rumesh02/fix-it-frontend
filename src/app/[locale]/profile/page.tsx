@@ -10,7 +10,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function ProfilePage() {
   return (
-    <section className="flex-1 bg-stone-50 py-10 sm:py-16">
+    <section className="flex-1 bg-band py-10 sm:py-16">
       <Container className="max-w-5xl">
         <ProfileView />
       </Container>

@@ -53,7 +53,7 @@ function NotFound() {
   const x = m.publicWorker;
   return (
     <div className="flex flex-col items-center rounded-3xl bg-white px-6 py-16 text-center ring-1 ring-stone-200">
-      <SearchX className="size-10 text-stone-400" aria-hidden />
+      <SearchX className="size-10 text-stone-500" aria-hidden />
       <h1 className="mt-4 text-2xl font-bold tracking-tight text-stone-900">
         {x.notFound}
       </h1>
@@ -228,7 +228,7 @@ function Profile({ worker }: { worker: PublicWorker }) {
                   return (
                     <div key={day} className="flex justify-between gap-4">
                       <dt className="text-stone-600">{m.labels.weekdays[day]}</dt>
-                      <dd className={h ? "text-stone-900" : "text-stone-400"}>
+                      <dd className={h ? "text-stone-900" : "text-stone-500"}>
                         {h
                           ? t((m) => m.publicWorker.timeRange, {
                               start: f.timeOfDay(h.start),

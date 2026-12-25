@@ -5,7 +5,11 @@
  * Brand palette: warm orange on white.
  * - brand-600 is the main action colour. White text on it passes WCAG AA (4.6:1).
  * - brand-400/500 are for accents, icons and text on dark backgrounds.
- * Neutrals use Tailwind's built-in warm "stone" scale.
+ * Backgrounds: big areas take turns between "page" and the darker "band", so that one ends clearly where the next
+ * begins. Boxes on them are white.
+ * Neutrals are Tailwind's "stone" scale, with its light steps a little warmer and darker: 50 and 100 fill smaller
+ * boxes inside white ones, 200 and 300 are outlines. 500 is dark enough to read on every one of these (4.7:1 on
+ * "band"); 400 is only for text on dark backgrounds. For orange text on "page" or "band" use brand-700.
  */
 @theme {
   --color-brand-50: #fff5ed;
@@ -19,6 +23,15 @@
   --color-brand-800: #873114;
   --color-brand-900: #6e2a13;
   --color-brand-950: #3b1207;
+
+  --color-page: #f4ece3;
+  --color-band: #e8dccf;
+
+  --color-stone-50: #f8f3ed;
+  --color-stone-100: #f0e8df;
+  --color-stone-200: #dccfc1;
+  --color-stone-300: #bfae9c;
+  --color-stone-500: #665e57;
 }
 
 @theme inline {
@@ -32,7 +45,7 @@
 
   body {
     /* A very long word or web address, which people do type, breaks instead of widening the page. */
-    @apply bg-white wrap-break-word text-stone-900 antialiased;
+    @apply bg-page wrap-break-word text-stone-900 antialiased;
   }
 
   :focus-visible {

@@ -157,7 +157,7 @@ export function SearchBox({
       </label>
       <div className="relative min-w-0 flex-1">
         <Search
-          className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-stone-400"
+          className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-stone-500"
           aria-hidden
         />
         <input
@@ -184,8 +184,8 @@ export function SearchBox({
 export function EmptyList({ filtered }: { filtered?: boolean }) {
   const { m } = useI18n();
   return (
-    <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
-      <Inbox className="size-8 text-brand-500" aria-hidden />
+    <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-300 bg-white/60 px-6 py-16 text-center">
+      <Inbox className="size-8 text-brand-600" aria-hidden />
       <p className="mt-4 text-lg font-semibold text-stone-900">
         {filtered ? m.admin.shared.noMatch : m.admin.shared.nothing}
       </p>

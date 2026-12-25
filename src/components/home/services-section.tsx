@@ -30,7 +30,7 @@ export async function ServicesSection() {
   return (
     <section
       aria-labelledby="services-heading"
-      className="bg-stone-50 py-16 sm:py-20"
+      className="bg-band py-16 sm:py-20"
     >
       <Container>
         <Reveal className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">

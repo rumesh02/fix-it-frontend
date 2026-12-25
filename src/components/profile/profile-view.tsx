@@ -60,8 +60,8 @@ function ProfileSkeleton() {
   return (
     <div aria-busy className="space-y-6 motion-safe:animate-pulse">
       <span className="sr-only">{m.profile.loading}</span>
-      <div className="h-52 rounded-3xl bg-stone-200" />
-      <div className="h-56 rounded-3xl bg-stone-100" />
+      <div className="h-52 rounded-3xl bg-white/80" />
+      <div className="h-56 rounded-3xl bg-white/60" />
     </div>
   );
 }

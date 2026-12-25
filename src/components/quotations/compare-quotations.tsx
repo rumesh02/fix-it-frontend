@@ -453,7 +453,7 @@ function QuotationCard({
           >
             {w.name}
             <ExternalLink
-              className="size-4 text-stone-400"
+              className="size-4 text-stone-500"
               aria-label={x.opensProfile}
             />
           </a>
@@ -508,7 +508,7 @@ function QuotationCard({
             onClick={() =>
               act("shortlist", () => setShortlisted(q.id, !q.shortlisted))
             }
-            className="grid size-11 shrink-0 place-items-center rounded-full text-stone-400 ring-1 ring-stone-200 hover:text-amber-500 disabled:opacity-50"
+            className="grid size-11 shrink-0 place-items-center rounded-full text-stone-500 ring-1 ring-stone-200 hover:text-amber-500 disabled:opacity-50"
           >
             <Star
               className={cn(

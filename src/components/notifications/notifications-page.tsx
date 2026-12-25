@@ -230,7 +230,7 @@ function NotificationsView({
 
       {items.length === 0 ? (
         <div className="mt-8 rounded-3xl bg-white p-10 text-center ring-1 ring-stone-200">
-          <Bell className="mx-auto size-8 text-stone-400" aria-hidden />
+          <Bell className="mx-auto size-8 text-stone-500" aria-hidden />
           <p className="mt-3 text-stone-600">{x.empty}</p>
         </div>
       ) : (
@@ -305,7 +305,7 @@ function NotificationRow({
   );
   const className = cn(
     "flex gap-4 rounded-3xl p-5 ring-1 transition",
-    n.read ? "bg-white ring-stone-200" : "bg-brand-50/40 ring-brand-200",
+    n.read ? "bg-white ring-stone-200" : "bg-brand-50 ring-brand-300",
   );
   return (
     <li>

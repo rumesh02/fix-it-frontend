@@ -12,7 +12,7 @@ export async function ClosingSection() {
   return (
     <section
       aria-labelledby="closing-heading"
-      className="bg-white pb-16 sm:pb-24"
+      className="bg-page pb-16 sm:pb-24"
     >
       <Container>
         <Reveal>

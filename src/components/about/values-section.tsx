@@ -18,7 +18,7 @@ export async function ValuesSection() {
   return (
     <section
       aria-labelledby="values-heading"
-      className="bg-stone-50 py-16 sm:py-24"
+      className="bg-band py-16 sm:py-24"
     >
       <Container>
         <Reveal>

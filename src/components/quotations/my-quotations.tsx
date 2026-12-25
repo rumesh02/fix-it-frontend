@@ -102,8 +102,8 @@ function QuotationList({ show }: { show: Show }) {
   const quotations = [...first.content, ...more];
   if (quotations.length === 0) {
     return show === "active" ? (
-      <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
-        <Search className="size-8 text-brand-500" aria-hidden />
+      <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-300 bg-white/60 px-6 py-16 text-center">
+        <Search className="size-8 text-brand-600" aria-hidden />
         <h2 className="mt-4 text-xl font-bold text-stone-900">{m.quotes.my.noneTitle}</h2>
         <p className="mt-2 max-w-sm text-stone-600">{m.quotes.my.noneText}</p>
         <ButtonLink href={ROUTES.findJobs} className="mt-6">

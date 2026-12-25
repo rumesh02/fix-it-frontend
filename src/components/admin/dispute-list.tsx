@@ -70,8 +70,8 @@ export function DisputeList() {
         ))}
       {result.state === "ready" &&
         (result.data.content.length === 0 ? (
-          <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
-            <Inbox className="size-8 text-brand-500" aria-hidden />
+          <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-300 bg-white/60 px-6 py-16 text-center">
+            <Inbox className="size-8 text-brand-600" aria-hidden />
             <p className="mt-4 text-lg font-semibold text-stone-900">
               {status === "open" ? x.noneOpen : x.nothing}
             </p>
@@ -103,7 +103,7 @@ export function DisputeList() {
                       <JobStatusBadge status={d.jobStatus} />
                     </span>
                     <ChevronRight
-                      className="size-5 text-stone-400"
+                      className="size-5 text-stone-500"
                       aria-hidden
                     />
                   </Link>

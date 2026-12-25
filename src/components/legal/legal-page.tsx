@@ -11,7 +11,7 @@ export async function LegalPage({ page }: { page: "privacy" | "terms" }) {
   const x = LEGAL_TEXTS[locale][page];
 
   return (
-    <div className="bg-stone-50 py-12 sm:py-16 lg:py-20">
+    <div className="bg-band py-12 sm:py-16 lg:py-20">
       <Container className="grid gap-10 lg:grid-cols-12 lg:gap-x-16">
         <header className="lg:col-span-12">
           <h1 className="text-4xl leading-[1.08] font-bold tracking-tight text-balance text-stone-900 sm:text-5xl">

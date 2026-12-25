@@ -48,7 +48,7 @@ export default async function ServicePage({
     <>
       <section
         aria-labelledby="service-heading"
-        className="relative isolate overflow-hidden bg-stone-50 pt-12 pb-16 sm:pt-16 sm:pb-24"
+        className="relative isolate overflow-hidden bg-band pt-12 pb-16 sm:pt-16 sm:pb-24"
       >
         {/* Decorative warm glow */}
         <div

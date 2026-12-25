@@ -220,7 +220,7 @@ export function CardSkeleton({ className }: { className?: string }) {
     <div
       aria-hidden
       className={cn(
-        "h-48 rounded-3xl bg-stone-100 motion-safe:animate-pulse",
+        "h-48 rounded-3xl bg-white/60 motion-safe:animate-pulse",
         className,
       )}
     />

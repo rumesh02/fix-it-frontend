@@ -93,7 +93,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
         transparent
           ? "bg-transparent"
           : // Frosted glass: the page shows through, blurred
-            "bg-white/65 shadow-[0_1px_0_0] shadow-stone-900/10 backdrop-blur-xl backdrop-saturate-150",
+            "bg-white/85 shadow-[0_1px_0_0] shadow-stone-900/10 backdrop-blur-xl backdrop-saturate-150",
       )}
     >
       <Container className="flex h-20 items-center justify-between gap-6">
@@ -114,7 +114,7 @@ export function SiteHeaderView({ pathname }: { pathname: string | null }) {
                       active
                         ? transparent
                           ? "text-brand-400"
-                          : "text-brand-600"
+                          : "text-brand-700"
                         : transparent
                           ? "text-white/90 hover:bg-white/10 hover:text-white"
                           : "text-stone-700 hover:bg-stone-100 hover:text-stone-900",

@@ -24,7 +24,7 @@ export default async function ServicesPage() {
   return (
     <section
       aria-labelledby="services-page-heading"
-      className="relative isolate overflow-hidden bg-stone-50 pt-12 pb-16 sm:pt-16 sm:pb-24"
+      className="relative isolate overflow-hidden bg-band pt-12 pb-16 sm:pt-16 sm:pb-24"
     >
       {/* Decorative warm glow behind the heading */}
       <div
@@ -43,7 +43,7 @@ export default async function ServicesPage() {
             className="mt-5 text-4xl leading-[1.08] font-bold tracking-tight text-balance text-stone-900 sm:text-5xl lg:text-6xl"
           >
             {m.servicesPage.title}{" "}
-            <span className="text-brand-600">{m.servicesPage.titleAccent}</span>
+            <span className="text-brand-700">{m.servicesPage.titleAccent}</span>
           </h1>
           <p
             data-fit="servicesPage.intro"

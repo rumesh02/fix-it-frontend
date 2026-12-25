@@ -186,7 +186,7 @@ function UserView({
                       </span>
                       <JobStatusBadge status={job.status} />
                       <ChevronRight
-                        className="size-5 text-stone-400"
+                        className="size-5 text-stone-500"
                         aria-hidden
                       />
                     </Link>

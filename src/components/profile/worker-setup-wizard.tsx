@@ -166,7 +166,7 @@ function validate(step: number, v: Values, m: Messages): Errors {
 /** Loading and error states, in the same frame as other profile pages. */
 function Frame({ children }: { children: ReactNode }) {
   return (
-    <section className="flex-1 bg-stone-50 py-10 sm:py-16">
+    <section className="flex-1 bg-band py-10 sm:py-16">
       <Container className="max-w-6xl">{children}</Container>
     </section>
   );

@@ -13,7 +13,7 @@ export async function AudiencesSection() {
   return (
     <section
       aria-labelledby="audiences-heading"
-      className="bg-white py-16 sm:py-24"
+      className="bg-page py-16 sm:py-24"
     >
       <Container>
         <Reveal>
@@ -29,7 +29,7 @@ export async function AudiencesSection() {
         <div className="mt-12 grid gap-5 lg:grid-cols-2">
           {/* Customers */}
           <Reveal delay={100} className="h-full">
-            <div className="relative isolate flex h-full flex-col overflow-hidden rounded-3xl bg-stone-50 p-7 ring-1 ring-stone-200 sm:p-10">
+            <div className="relative isolate flex h-full flex-col overflow-hidden rounded-3xl bg-white p-7 ring-1 ring-stone-200 sm:p-10">
               <House
                 aria-hidden
                 strokeWidth={1}

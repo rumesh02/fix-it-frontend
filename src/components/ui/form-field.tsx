@@ -3,7 +3,7 @@ import { CircleAlert } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 
 export const inputBase =
-  "w-full rounded-xl border bg-white px-4 text-base text-stone-900 shadow-sm shadow-stone-900/5 transition-colors outline-none placeholder:text-stone-400 focus:ring-4";
+  "w-full rounded-xl border bg-white px-4 text-base text-stone-900 shadow-sm shadow-stone-900/5 transition-colors outline-none placeholder:text-stone-500 focus:ring-4";
 
 export const inputState = (invalid: boolean) =>
   invalid

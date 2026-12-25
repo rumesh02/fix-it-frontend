@@ -66,7 +66,7 @@ export function PhotoField({
               ? "bg-white ring-1 ring-stone-200"
               : control.error
                 ? "border-2 border-dashed border-red-400 bg-red-50/50 text-red-400"
-                : "border-2 border-dashed border-stone-300 bg-stone-50 text-stone-400",
+                : "border-2 border-dashed border-stone-300 bg-stone-50 text-stone-500",
           )}
         >
           {photo ? (

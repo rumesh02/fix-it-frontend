@@ -40,7 +40,7 @@ export async function JourneySection() {
   return (
     <section
       aria-labelledby="journey-heading"
-      className="bg-white py-16 sm:py-24"
+      className="bg-page py-16 sm:py-24"
     >
       <Container>
         <Reveal>
@@ -62,7 +62,7 @@ export async function JourneySection() {
               {/* Phase intro, pinned while its steps scroll past */}
               <Reveal className="lg:col-span-4">
                 <div className="lg:sticky lg:top-28">
-                  <p className="text-sm font-semibold tracking-wide text-brand-600 uppercase">
+                  <p className="text-sm font-semibold tracking-wide text-brand-700 uppercase">
                     {L(
                       (m) => m.howPage.journey.part,
                       (m) => ({
@@ -154,7 +154,7 @@ function StepItem({
           <Icon className="size-5 sm:size-6" aria-hidden />
         </span>
 
-        <div className="rounded-2xl border border-stone-200 bg-stone-50/60 p-5 transition duration-300 hover:border-brand-200 hover:bg-white hover:shadow-xl hover:shadow-stone-900/5 sm:p-6">
+        <div className="rounded-2xl border border-stone-200 bg-white p-5 transition duration-300 hover:border-brand-200 hover:bg-white hover:shadow-xl hover:shadow-stone-900/5 sm:p-6">
           <div className="flex items-start justify-between gap-4">
             <h4
               data-fit="journey.step.title"
@@ -177,11 +177,11 @@ function StepItem({
           </p>
 
           {step.points.length > 0 && (
-            <ul data-fit="journey.step.points" className="mt-4 flex flex-wrap gap-2">
+            <ul data-fit="journey.step.points" className="mt-4 flex flex-wrap content-start items-start gap-2">
               {step.points.map((point, pointIndex) => (
                 <li
                   key={point}
-                  className="rounded-full bg-white px-3 py-1 text-[13px] font-medium text-stone-700 ring-1 ring-stone-200"
+                  className="rounded-full bg-stone-100 px-3 py-1 text-[13px] font-medium text-stone-700 ring-1 ring-stone-200"
                 >
                   {L((m) => m.howPage.journey.phases[phase].steps[index].points[pointIndex])}
                 </li>

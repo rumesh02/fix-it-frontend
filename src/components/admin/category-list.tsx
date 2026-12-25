@@ -57,7 +57,7 @@ function CategoryRows({
                   "grid size-11 shrink-0 place-items-center rounded-xl",
                   active
                     ? "bg-brand-50 text-brand-600"
-                    : "bg-stone-100 text-stone-400",
+                    : "bg-stone-100 text-stone-500",
                 )}
               >
                 <Icon className="size-5" aria-hidden />

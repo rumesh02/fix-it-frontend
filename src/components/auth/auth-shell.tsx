@@ -15,7 +15,7 @@ export function AuthShell({
   children: ReactNode;
 }) {
   return (
-    <section className="relative isolate flex-1 overflow-clip bg-stone-50 py-8 sm:py-14">
+    <section className="relative isolate flex-1 overflow-clip bg-band py-8 sm:py-14">
       {/* Decorative warm glow */}
       <div
         aria-hidden

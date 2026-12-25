@@ -108,7 +108,7 @@ function MessagesLayout({ jobId }: { jobId: string | null }) {
             <div className="grid h-[32rem] place-items-center rounded-3xl bg-white p-8 text-center ring-1 ring-stone-200">
               <div>
                 <MessagesSquare
-                  className="mx-auto size-8 text-stone-400"
+                  className="mx-auto size-8 text-stone-500"
                   aria-hidden
                 />
                 <p className="mt-3 text-stone-600">{m.chat.choose}</p>
@@ -142,7 +142,7 @@ function ConversationList({ activeJobId }: { activeJobId: string | null }) {
   if (chats.length === 0) {
     return (
       <div className="rounded-3xl bg-white p-8 text-center ring-1 ring-stone-200">
-        <MessagesSquare className="mx-auto size-8 text-stone-400" aria-hidden />
+        <MessagesSquare className="mx-auto size-8 text-stone-500" aria-hidden />
         <p className="mt-3 text-stone-600">{m.chat.noChats}</p>
       </div>
     );
@@ -672,7 +672,7 @@ function Composer({
           rows={1}
           maxLength={CHAT_LIMITS.length}
           placeholder={m.chat.placeholder}
-          className="max-h-40 min-h-11 flex-1 resize-none rounded-3xl border border-stone-300 bg-white px-4 py-2.5 text-[15px] text-stone-900 placeholder:text-stone-400 focus:border-brand-500 focus:outline-2 focus:outline-brand-500/30 field-sizing-content"
+          className="max-h-40 min-h-11 flex-1 resize-none rounded-3xl border border-stone-300 bg-white px-4 py-2.5 text-[15px] text-stone-900 placeholder:text-stone-500 focus:border-brand-500 focus:outline-2 focus:outline-brand-500/30 field-sizing-content"
         />
         <button
           type="button"

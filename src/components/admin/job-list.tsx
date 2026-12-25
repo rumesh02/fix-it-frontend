@@ -149,7 +149,7 @@ function JobListView({ firstStatus }: { firstStatus: string }) {
                         <JobStatusBadge status={job.status} />
                       </span>
                       <ChevronRight
-                        className="size-5 shrink-0 text-stone-400"
+                        className="size-5 shrink-0 text-stone-500"
                         aria-hidden
                       />
                     </Link>

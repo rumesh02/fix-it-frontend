@@ -72,7 +72,7 @@ export function ServiceListingCard({
         <ul
           aria-label={t((m) => m.servicesPage.commonJobs, { service: text.name })}
           data-fit="listing.jobs"
-          className="mt-4 flex flex-wrap gap-2"
+          className="mt-4 flex flex-wrap content-start items-start gap-2"
         >
           {text.jobs.map((job, index) => (
             <li

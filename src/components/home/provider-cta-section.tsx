@@ -9,7 +9,7 @@ import { getI18n } from "@/i18n/server";
 export async function ProviderCtaSection() {
   const { m, L } = await getI18n();
   return (
-    <section aria-labelledby="provider-cta-heading" className="bg-white pt-16 sm:pt-20">
+    <section aria-labelledby="provider-cta-heading" className="bg-page pt-16 sm:pt-20">
       <Container>
         <Reveal>
           <div className="relative isolate overflow-hidden rounded-3xl bg-linear-to-br from-brand-600 via-brand-700 to-brand-800 px-6 py-10 text-white shadow-2xl shadow-brand-900/20 sm:px-10 sm:py-12 lg:px-14">

@@ -167,7 +167,7 @@ export function SelectInput({
           className={cn(
             inputBase,
             "h-13 cursor-pointer appearance-none pr-12",
-            value ? "text-stone-900" : "text-stone-400",
+            value ? "text-stone-900" : "text-stone-500",
             inputState(!!error),
           )}
         >

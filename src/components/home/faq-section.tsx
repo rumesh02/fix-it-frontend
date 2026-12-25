@@ -10,7 +10,7 @@ import { getI18n } from "@/i18n/server";
 export async function FaqSection() {
   const { m, L } = await getI18n();
   return (
-    <section aria-labelledby="faq-heading" className="bg-white py-16 sm:py-20">
+    <section aria-labelledby="faq-heading" className="bg-page py-16 sm:py-20">
       <Container className="grid gap-10 lg:grid-cols-12 lg:gap-12">
         <Reveal className="lg:col-span-5">
           <div className="lg:sticky lg:top-28">
@@ -21,7 +21,7 @@ export async function FaqSection() {
               description={m.home.faq.description}
             />
 
-            <div className="mt-8 flex items-start gap-4 rounded-2xl bg-stone-50 p-5 ring-1 ring-stone-200">
+            <div className="mt-8 flex items-start gap-4 rounded-2xl bg-white p-5 ring-1 ring-stone-200">
               <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-brand-600 text-white">
                 <MessageCircle className="size-5" aria-hidden />
               </span>

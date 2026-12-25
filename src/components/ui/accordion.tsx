@@ -38,7 +38,7 @@ export function Accordion({
             className={cn(
               "rounded-2xl border transition-colors duration-300",
               open
-                ? "border-brand-200 bg-brand-50/50"
+                ? "border-brand-300 bg-brand-50"
                 : "border-stone-200 bg-white hover:border-stone-300",
             )}
           >

@@ -20,7 +20,7 @@ const ICONS: LucideIcon[] = [
 export async function TrustBar() {
   const { m } = await getI18n();
   return (
-    <section aria-label={m.home.trust.label} className="border-b border-stone-200 bg-white">
+    <section aria-label={m.home.trust.label} className="border-b border-stone-200 bg-page">
       <Container>
         <ul className="grid auto-rows-fr grid-cols-1 gap-x-8 gap-y-6 py-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-stone-200 lg:py-10">
           {m.home.trust.points.map(({ title, description }, index) => {

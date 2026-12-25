@@ -13,7 +13,7 @@ export async function HowItWorksHero() {
   return (
     <section
       aria-labelledby="how-it-works-page-heading"
-      className="relative isolate overflow-hidden bg-stone-50 pt-12 pb-16 sm:pt-16 sm:pb-24"
+      className="relative isolate overflow-hidden bg-band pt-12 pb-16 sm:pt-16 sm:pb-24"
     >
       {/* Decorative warm glow */}
       <div
@@ -32,7 +32,7 @@ export async function HowItWorksHero() {
             className="mt-5 text-4xl leading-[1.08] font-bold tracking-tight text-balance text-stone-900 sm:text-5xl lg:text-6xl"
           >
             {m.howPage.title}{" "}
-            <span className="block text-brand-600">{m.howPage.titleAccent}</span>
+            <span className="block text-brand-700">{m.howPage.titleAccent}</span>
           </h1>
           <p
             data-fit="howPage.text"

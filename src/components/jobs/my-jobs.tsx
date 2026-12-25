@@ -37,8 +37,8 @@ function JobList({ show }: { show: Show }) {
   const jobs = [...first.content, ...more];
   if (jobs.length === 0) {
     return show === "active" ? (
-      <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
-        <ClipboardList className="size-8 text-brand-500" aria-hidden />
+      <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-300 bg-white/60 px-6 py-16 text-center">
+        <ClipboardList className="size-8 text-brand-600" aria-hidden />
         <h2 className="mt-4 text-xl font-bold text-stone-900">{m.jobs.my.emptyTitle}</h2>
         <p className="mt-2 max-w-sm text-stone-600">{m.jobs.my.emptyText}</p>
         <ButtonLink href={ROUTES.postJob} className="mt-6">

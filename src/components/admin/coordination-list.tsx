@@ -105,7 +105,7 @@ export function CoordinationList() {
                         <JobStatusBadge status={request.jobStatus} />
                       </span>
                       <ChevronRight
-                        className="size-5 shrink-0 text-stone-400"
+                        className="size-5 shrink-0 text-stone-500"
                         aria-hidden
                       />
                     </Link>

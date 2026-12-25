@@ -65,8 +65,8 @@ function Results({
   const jobs = [...first.content, ...more];
   if (jobs.length === 0) {
     return (
-      <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-200 px-6 py-16 text-center">
-        <SearchX className="size-8 text-brand-500" aria-hidden />
+      <div className="flex flex-col items-center rounded-3xl border-2 border-dashed border-stone-300 bg-white/60 px-6 py-16 text-center">
+        <SearchX className="size-8 text-brand-600" aria-hidden />
         <h2 className="mt-4 text-xl font-bold text-stone-900">{m.jobs.find.noneTitle}</h2>
         <p className="mt-2 max-w-sm text-stone-600">
           {filters.forMe ? m.jobs.find.noneMine : m.jobs.find.noneAll}
@@ -198,7 +198,7 @@ function FindJobsView() {
             </label>
             <div className="relative flex-1">
               <Search
-                className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-stone-400"
+                className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-stone-500"
                 aria-hidden
               />
               <input

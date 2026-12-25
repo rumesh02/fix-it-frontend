@@ -161,7 +161,7 @@ export function QuotationFiles({
               <span className="text-sm text-stone-500">
                 {formatSize(doc.sizeBytes, m)}
               </span>
-              <Download className="size-4 text-stone-400" aria-hidden />
+              <Download className="size-4 text-stone-500" aria-hidden />
               {remove(doc, false)}
             </li>
           ))}

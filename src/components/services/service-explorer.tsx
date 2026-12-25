@@ -65,7 +65,7 @@ export function ServiceExplorer({ services, footer }: ServiceExplorerProps) {
         <div className="relative">
           <Search
             aria-hidden
-            className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-stone-400"
+            className="pointer-events-none absolute top-1/2 left-5 size-5 -translate-y-1/2 text-stone-500"
           />
           <input
             ref={inputRef}
@@ -78,7 +78,7 @@ export function ServiceExplorer({ services, footer }: ServiceExplorerProps) {
             }}
             placeholder={m.servicesPage.placeholder}
             autoComplete="off"
-            className="h-14 w-full rounded-full border border-stone-300 bg-white pr-14 pl-13 text-base text-stone-900 shadow-sm shadow-stone-900/5 transition-colors outline-none placeholder:text-stone-400 hover:border-stone-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 sm:h-16 sm:text-lg [&::-webkit-search-cancel-button]:hidden"
+            className="h-14 w-full rounded-full border border-stone-300 bg-white pr-14 pl-13 text-base text-stone-900 shadow-sm shadow-stone-900/5 transition-colors outline-none placeholder:text-stone-500 hover:border-stone-400 focus:border-brand-500 focus:ring-4 focus:ring-brand-500/15 sm:h-16 sm:text-lg [&::-webkit-search-cancel-button]:hidden"
           />
           {query && (
             <button

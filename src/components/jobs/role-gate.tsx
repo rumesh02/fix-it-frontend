@@ -19,7 +19,7 @@ export function JobsFrame({
   wide?: boolean;
 }) {
   return (
-    <section className="flex-1 bg-stone-50 py-10 sm:py-16">
+    <section className="flex-1 bg-band py-10 sm:py-16">
       <Container className={wide ? "max-w-6xl" : "max-w-5xl"}>
         {children}
       </Container>
