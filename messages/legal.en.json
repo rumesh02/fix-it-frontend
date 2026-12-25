@@ -1,0 +1,162 @@
+{
+  "privacy": {
+    "title": "Privacy Policy",
+    "metaDescription": "What FixIT knows about you, who can see it, and what you can ask us to do with it.",
+    "intro": "FixIT connects customers with professionals across Sri Lanka. To do that we need some details about you. This page says which ones, who can see them, and what you can ask us to do with them.",
+    "sections": [
+      {
+        "title": "What we collect",
+        "text": "Only what we need to run FixIT:",
+        "points": [
+          "From everyone: your name, email address, phone number and password. We can't read your password: we only keep a scrambled form of it.",
+          "From customers: your district and landmark, a second contact person if you give one, and what you put in your jobs: descriptions, photos, documents and voice notes. When you confirm a booking, also the exact address of the work.",
+          "From professionals: your photo, addresses, NIC or business registration number and copies, certificates, experience, the work you do, where you work, and pictures of past work.",
+          "What you do on FixIT: quotations, bookings, messages, progress updates, reviews and disputes.",
+          "For security: the internet address of failed logins and of very frequent requests."
+        ]
+      },
+      {
+        "title": "What we use it for",
+        "text": "We use your details to:",
+        "points": [
+          "show your job to professionals who can do it, and their quotations to you",
+          "check who professionals are before we give them the Verified badge",
+          "let both sides of a booking reach each other",
+          "tell you what happens on your jobs, and send emails about your account",
+          "settle disputes, answer your questions, and stop misuse"
+        ]
+      },
+      {
+        "title": "Who can see what",
+        "text": "Most of your details are never public:",
+        "points": [
+          "Anyone can see a verified professional's name, photo, description, work, districts, past work and reviews.",
+          "Professionals see a job's description and general area, not the customer's phone number or exact address. Those are shared only after both sides confirm the booking, and only with the professional who is booked.",
+          "NIC and business registration numbers, their copies and certificates are seen only by FixIT's administrators, to check who a professional is.",
+          "A quotation is seen by the professional who sent it, the customer, and FixIT's administrators. Other professionals can't see it.",
+          "A job's chat is seen only by the customer and the professional who is booked."
+        ]
+      },
+      {
+        "title": "Who else handles it",
+        "text": "We don't sell your details, and we don't share them for advertising. Companies that run our servers, store our files and deliver our emails handle them for us, and only for that. Some of them keep data outside Sri Lanka. We give details to the authorities when the law requires it.",
+        "points": []
+      },
+      {
+        "title": "Cookies",
+        "text": "We use two cookies, and FixIT needs both: one keeps you logged in, and one remembers your language. We have no advertising or tracking cookies.",
+        "points": []
+      },
+      {
+        "title": "How we protect it",
+        "text": "Connections to FixIT are encrypted. Private files are kept apart from public ones and only open through links that stop working after a short time. Administrators' important actions are recorded. No system is perfectly safe: if something happens that puts you at risk, we'll tell you.",
+        "points": []
+      },
+      {
+        "title": "How long we keep it",
+        "text": "We keep your details while you have an account. If you ask us to close it, we delete or anonymise what we don't need any more. We keep records of finished jobs, reviews and disputes for as long as the law asks us to, or while a dispute may still come up.",
+        "points": []
+      },
+      {
+        "title": "What you can ask us",
+        "text": "Sri Lanka's Personal Data Protection Act gives you rights over your personal details. You can correct most of them yourself on your profile. Contact us to:",
+        "points": [
+          "get a copy of what we know about you",
+          "have something corrected or deleted",
+          "close your account",
+          "object to how we use your details"
+        ]
+      },
+      {
+        "title": "Changes to this page",
+        "text": "If we change how we use your details, we'll change this page and its date. If it's an important change, we'll tell you on FixIT first.",
+        "points": []
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of Service",
+    "metaDescription": "The rules for using FixIT, for customers and professionals.",
+    "intro": "These are the rules for using FixIT. By creating an account, you agree to them. Please read them: they say what FixIT does, and what it doesn't.",
+    "sections": [
+      {
+        "title": "What FixIT is",
+        "text": "FixIT is a place where customers post jobs and independent professionals offer to do them. The agreement for the work is between the customer and the professional. FixIT isn't part of it, doesn't employ the professionals, and doesn't do the work.",
+        "points": []
+      },
+      {
+        "title": "Your account",
+        "text": "To use FixIT:",
+        "points": [
+          "you must be at least 18",
+          "the details you give must be true and your own",
+          "keep your password to yourself: you're responsible for what is done with your account",
+          "tell us straight away if somebody else has used it"
+        ]
+      },
+      {
+        "title": "If you're a customer",
+        "text": "When you post a job:",
+        "points": [
+          "describe the work honestly and completely, so professionals can give a fair price",
+          "you choose the professional: we never choose for you, and the cheapest quotation isn't always the best",
+          "once you both confirm, keep to the price, date and scope you agreed",
+          "give safe access to the place, and pay for work done as agreed"
+        ]
+      },
+      {
+        "title": "If you're a professional",
+        "text": "When you offer your work:",
+        "points": [
+          "quote only for work you can do, and that you may do by law",
+          "say clearly what the price includes and what it doesn't",
+          "once you both confirm, turn up on time and do the work safely and well",
+          "use the customer's address and phone number only for that job",
+          "your taxes, insurance and permits are up to you"
+        ]
+      },
+      {
+        "title": "The Verified badge",
+        "text": "Verified means we've checked the identity documents a professional sent us. It isn't a guarantee of their work. Read their reviews and look at their past work before you choose.",
+        "points": []
+      },
+      {
+        "title": "Payments",
+        "text": "Customers pay professionals directly. FixIT doesn't take, hold or refund payments for jobs, and using FixIT is free at the moment.",
+        "points": []
+      },
+      {
+        "title": "If something goes wrong",
+        "text": "Talk to each other first. If that doesn't settle it, open a dispute on the job's page. Both sides can send statements and evidence, and FixIT decides whether the job is complete, needs more work, or is cancelled. That decision is about the job on FixIT. It doesn't take away your right to go to court.",
+        "points": []
+      },
+      {
+        "title": "What isn't allowed",
+        "text": "Don't use FixIT to:",
+        "points": [
+          "break the law, or offer work that does",
+          "post false jobs, quotations or reviews",
+          "insult, threaten or discriminate against people",
+          "share other people's private details",
+          "send advertising, or copy data from the site in bulk",
+          "get around the site's security"
+        ]
+      },
+      {
+        "title": "What we may do",
+        "text": "If somebody breaks these rules, or puts others at risk, we may hide a review, cancel a job, or suspend an account. We'll say why. If you think we got it wrong, contact us.",
+        "points": []
+      },
+      {
+        "title": "What we're responsible for",
+        "text": "We do our best to keep FixIT running and safe, but we can't promise it will always work or have no mistakes. As far as the law allows, we aren't responsible for the work professionals do, for what users say or don't do, or for losses that come from them. Nothing here limits a responsibility the law doesn't let us limit.",
+        "points": []
+      },
+      {
+        "title": "The law, and changes to these rules",
+        "text": "The law of Sri Lanka applies to these terms. We may change them. If a change is important, we'll tell you on FixIT before it starts. If you go on using FixIT after that, you agree to the new terms.",
+        "points": []
+      }
+    ]
+  }
+}

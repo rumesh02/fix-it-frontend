@@ -17,11 +17,15 @@ import { Eyebrow } from "@/components/ui/eyebrow";
 import { Reveal } from "@/components/ui/reveal";
 import { siteConfig } from "@/config/site";
 import { ROUTES } from "@/constants/routes";
+import { publicMetadata } from "@/i18n/metadata";
 import { getI18n } from "@/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getI18n();
-  return { title: m.contact.metaTitle, description: m.contact.metaDescription };
+  return publicMetadata(ROUTES.contact, {
+    title: m.contact.metaTitle,
+    description: m.contact.metaDescription,
+  });
 }
 
 /** Where each help link goes; the texts are in contact.help, in the same order. */

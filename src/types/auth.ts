@@ -11,3 +11,14 @@ export type SessionUser = {
   role: AccountRole;
   phone?: string;
 };
+
+/** The logged-in user's account, from /api/users/me. */
+export type Me = {
+  id: number;
+  name: string;
+  email: string;
+  role: AccountRole;
+  phone?: string;
+  /** Customers only: posting a job needs a confirmed email address. */
+  emailVerified?: boolean;
+};

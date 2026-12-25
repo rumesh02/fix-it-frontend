@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.git/
+.github/
+.qodo/
+docs/
+e2e/
+playwright-report/
+test-results/
+# Settings of one computer must not end up in the image
+.env*
+*.tsbuildinfo
+next-env.d.ts

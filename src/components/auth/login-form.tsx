@@ -16,19 +16,19 @@ import { ROUTES } from "@/constants/routes";
 import { useI18n } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
+import { EMAIL_PATTERN } from "@/lib/email";
 import { logIn } from "@/services/auth";
 
 type FieldName = "email" | "password";
 type Errors = Partial<Record<FieldName, string>>;
 /** Why logging in failed: a key of the messages under auth.login. */
-type Failure = "incorrect" | "suspended" | "failed";
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+type Failure = "incorrect" | "suspended" | "tooMany" | "failed";
 
 function failureOf(error: unknown): Failure {
   if (error instanceof ApiError) {
     if (error.status === 401) return "incorrect";
     if (error.status === 403) return "suspended";
+    if (error.status === 429) return "tooMany";
   }
   return "failed";
 }
@@ -140,6 +140,14 @@ export function LoginForm() {
             )}
           />
         </Field>
+        <p className="text-right">
+          <Link
+            href={ROUTES.forgotPassword}
+            className="rounded-sm text-[15px] font-semibold text-brand-700 hover:underline"
+          >
+            {L((m) => m.auth.login.forgot)}
+          </Link>
+        </p>
       </div>
 
       {failure && (

@@ -1,13 +1,13 @@
 # FixIT translations review
 
 Every text the website shows, in English and Sinhala, generated from `messages/en.json` and
-`messages/si.json`. Edit the JSON files, not this table; regenerate it with
+`messages/si.json` (the privacy policy and terms: `messages/legal.*.json`). Edit the JSON files, not this table; regenerate it with
 `python scripts/i18n-review.py`.
 
 - Tone: natural, polite Sri Lankan Sinhala (කරුණාකර …, … කරන්න), short enough for the same box as the English.
 - `{name}` style placeholders are filled in by the app and must stay in both languages.
 - `one` / `other` keys are plural forms; Sinhala usually needs the same text for both.
-- 2211 texts in 38 groups.
+- 2360 texts in 40 groups.
 
 ## Glossary
 
@@ -441,11 +441,65 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `auth.login.sending` | Logging in… | ඇතුළු වෙමින්… |
 | `auth.login.newHere` | New to FixIT? {link} | FixIT වෙත අලුත්ද? {link} |
 | `auth.login.createAccount` | Create a free account | නොමිලේ ගිණුමක් සාදන්න |
+| `auth.login.tooMany` | Too many wrong passwords. Please wait 15 minutes and try again, or choose a new password. | වැරදි මුරපද වැඩි වාර ගණනක් යෙදුවා. කරුණාකර විනාඩි 15කින් නැවත උත්සාහ කරන්න, නැතහොත් නව මුරපදයක් තෝරන්න. |
+| `auth.login.forgot` | Forgot your password? | මුරපදය අමතකද? |
 | `auth.password.show` | Show | පෙන්වන්න |
 | `auth.password.hide` | Hide | සඟවන්න |
 | `auth.password.showLabel` | Show password | මුරපදය පෙන්වන්න |
 | `auth.password.hideLabel` | Hide password | මුරපදය සඟවන්න |
 | `auth.emailPlaceholder` | name@example.com | name@example.com |
+| `auth.back` | Back to log in | ඇතුළු වීමට ආපසු |
+| `auth.forgot.metaTitle` | Forgot your password? | මුරපදය අමතකද? |
+| `auth.forgot.metaDescription` | Get a link by email to choose a new password for your FixIT account. | ඔබේ FixIT ගිණුමට නව මුරපදයක් තෝරා ගැනීමට විද්‍යුත් තැපෑලෙන් සබැඳියක් ලබා ගන්න. |
+| `auth.forgot.title` | Forgot your password? | මුරපදය අමතකද? |
+| `auth.forgot.intro` | Enter the email address you signed up with. We'll send you a link to choose a new password. | ඔබ ලියාපදිංචි වූ විද්‍යුත් තැපැල් ලිපිනය ඇතුළත් කරන්න. නව මුරපදයක් තෝරා ගැනීමට අපි ඔබට සබැඳියක් යවන්නෙමු. |
+| `auth.forgot.submit` | Send me a link | මට සබැඳියක් එවන්න |
+| `auth.forgot.sending` | Sending… | යවමින්… |
+| `auth.forgot.sentTitle` | Check your email | ඔබේ විද්‍යුත් තැපෑල බලන්න |
+| `auth.forgot.sentText` | If {email} has a FixIT account, we've sent it a link. The link works for 1 hour. | {email} ලිපිනයට FixIT ගිණුමක් ඇත්නම්, අපි එයට සබැඳියක් යවා ඇත. සබැඳිය පැය 1ක් වලංගුයි. |
+| `auth.forgot.sentHint` | Nothing after a few minutes? Look in your spam folder, or check that you typed the right address. | විනාඩි කිහිපයකින් ලැබුණේ නැද්ද? අයාචිත තැපැල් (spam) ෆෝල්ඩරය බලන්න, නැතහොත් ලිපිනය නිවැරදිදැයි පරීක්ෂා කරන්න. |
+| `auth.forgot.again` | Try another address | වෙනත් ලිපිනයක් උත්සාහ කරන්න |
+| `auth.forgot.tooMany` | You've asked for several links already. Please check your email, or try again in an hour. | ඔබ දැනටමත් සබැඳි කිහිපයක් ඉල්ලා ඇත. ඔබේ විද්‍යුත් තැපෑල බලන්න, නැතහොත් පැයකින් නැවත උත්සාහ කරන්න. |
+| `auth.forgot.failed` | We couldn't send the link just now. Please check your connection and try again. | මේ මොහොතේ සබැඳිය යැවිය නොහැකි විය. කරුණාකර ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න. |
+| `auth.reset.metaTitle` | Choose a new password | නව මුරපදයක් තෝරන්න |
+| `auth.reset.title` | Choose a new password | නව මුරපදයක් තෝරන්න |
+| `auth.reset.intro` | You'll be logged out on every device, and log in again with the new password. | සියලු උපාංගවලින් ඔබේ ගිණුම ඉවත් වන අතර, නව මුරපදයෙන් නැවත ඇතුළු විය හැක. |
+| `auth.reset.password` | New password | නව මුරපදය |
+| `auth.reset.hint` | At least {min} characters. | අවම වශයෙන් අකුරු {min}ක්. |
+| `auth.reset.submit` | Save my new password | නව මුරපදය සුරකින්න |
+| `auth.reset.tooLong` | This password is too long. Please choose a shorter one. | මෙම මුරපදය දිග වැඩියි. කරුණාකර කෙටි එකක් තෝරන්න. |
+| `auth.reset.doneTitle` | Your password is changed | ඔබේ මුරපදය වෙනස් කළා |
+| `auth.reset.doneText` | You can log in with your new password now. | දැන් ඔබට නව මුරපදයෙන් ඇතුළු විය හැක. |
+| `auth.reset.overTitle` | This link doesn't work any more | මෙම සබැඳිය තවදුරටත් වලංගු නැත |
+| `auth.reset.overText` | Links work once, for 1 hour. Ask for a new one and we'll send it straight away. | සබැඳියක් පැය 1ක් තුළ එක් වරක් පමණක් භාවිතා කළ හැක. අලුත් එකක් ඉල්ලන්න, අපි එය වහාම යවන්නෙමු. |
+| `auth.reset.newLink` | Get a new link | නව සබැඳියක් ලබා ගන්න |
+| `auth.reset.tooMany` | Too many tries. Please wait an hour and try again. | උත්සාහ කළ වාර ගණන වැඩියි. කරුණාකර පැයකින් නැවත උත්සාහ කරන්න. |
+| `auth.reset.failed` | We couldn't change your password just now. Please check your connection and try again. | මේ මොහොතේ ඔබේ මුරපදය වෙනස් කළ නොහැකි විය. කරුණාකර ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න. |
+| `auth.verify.metaTitle` | Confirm your email address | ඔබේ විද්‍යුත් තැපැල් ලිපිනය තහවුරු කරන්න |
+| `auth.verify.checking` | Confirming your email address… | ඔබේ විද්‍යුත් තැපැල් ලිපිනය තහවුරු කරමින්… |
+| `auth.verify.doneTitle` | Your email address is confirmed | ඔබේ විද්‍යුත් තැපැල් ලිපිනය තහවුරු කළා |
+| `auth.verify.doneText` | Thank you. You can post jobs and receive quotations now. | ස්තූතියි. දැන් ඔබට වැඩ පළ කර මිල ගණන් ලබා ගත හැක. |
+| `auth.verify.postJob` | Post a job | වැඩක් පළ කරන්න |
+| `auth.verify.toProfile` | Go to my profile | මගේ පැතිකඩට යන්න |
+| `auth.verify.overTitle` | This link doesn't work any more | මෙම සබැඳිය තවදුරටත් වලංගු නැත |
+| `auth.verify.overText` | Links work for 2 days, and only the newest one works. Log in, and you can get a new one from your profile. | සබැඳියක් දින 2ක් වලංගු වන අතර, ක්‍රියා කරන්නේ අලුත්ම එක පමණි. ඇතුළු වී ඔබේ පැතිකඩෙන් අලුත් එකක් ලබා ගත හැක. |
+| `auth.verify.failedTitle` | We couldn't confirm your address | ඔබේ ලිපිනය තහවුරු කළ නොහැකි විය |
+| `auth.verify.failedText` | Please check your connection and try again. | කරුණාකර ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න. |
+| `auth.confirmCard.title` | Confirm your email address | ඔබේ විද්‍යුත් තැපැල් ලිපිනය තහවුරු කරන්න |
+| `auth.confirmCard.text` | We've sent a link to {email}. Open it, and you can post jobs. | අපි {email} වෙත සබැඳියක් යවා ඇත. එය විවෘත කළ පසු ඔබට වැඩ පළ කළ හැක. |
+| `auth.confirmCard.hint` | Nothing there? Look in your spam folder, or get a new link. | ලැබුණේ නැද්ද? අයාචිත තැපැල් (spam) ෆෝල්ඩරය බලන්න, නැතහොත් අලුත් සබැඳියක් ලබා ගන්න. |
+| `auth.confirmCard.resend` | Send the link again | සබැඳිය නැවත එවන්න |
+| `auth.confirmCard.sent` | We've sent a new link to {email}. It can take a few minutes to arrive. | අපි {email} වෙත අලුත් සබැඳියක් යැව්වා. එය ලැබීමට විනාඩි කිහිපයක් ගත විය හැක. |
+| `auth.confirmCard.wrong` | Wrong address? | ලිපිනය වැරදිද? |
+| `auth.confirmCard.changeTitle` | Correct your email address | ඔබේ විද්‍යුත් තැපැල් ලිපිනය නිවැරදි කරන්න |
+| `auth.confirmCard.newEmail` | Your email address | ඔබේ විද්‍යුත් තැපැල් ලිපිනය |
+| `auth.confirmCard.password` | Your FixIT password | ඔබේ FixIT මුරපදය |
+| `auth.confirmCard.save` | Save and send the link | සුරකින්න, සබැඳිය එවන්න |
+| `auth.confirmCard.taken` | This email address already has an account. | මෙම විද්‍යුත් තැපැල් ලිපිනයට දැනටමත් ගිණුමක් ඇත. |
+| `auth.confirmCard.wrongPassword` | This isn't your password. Please check it and try again. | මෙය ඔබේ මුරපදය නොවේ. කරුණාකර එය පරීක්ෂා කර නැවත උත්සාහ කරන්න. |
+| `auth.confirmCard.tooMany` | We've already sent you several emails. Please check your spam folder, or try again in an hour. | අපි දැනටමත් ඔබට පණිවිඩ කිහිපයක් යවා ඇත. අයාචිත තැපැල් (spam) ෆෝල්ඩරය බලන්න, නැතහොත් පැයකින් නැවත උත්සාහ කරන්න. |
+| `auth.confirmCard.failed` | We couldn't send the link just now. Please check your connection and try again. | මේ මොහොතේ සබැඳිය යැවිය නොහැකි විය. කරුණාකර ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න. |
+| `auth.confirmCard.gateTitle` | Confirm your email address to post a job | වැඩක් පළ කිරීමට ඔබේ විද්‍යුත් තැපැල් ලිපිනය තහවුරු කරන්න |
 
 ## register
 
@@ -647,6 +701,10 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `register.errors.nicNumber` | Please enter your NIC number. | කරුණාකර ඔබේ NIC අංකය ඇතුළත් කරන්න. |
 | `register.errors.nicInvalid` | Please check your NIC number. It has 12 numbers, or 9 numbers and a V or X. | කරුණාකර ඔබේ NIC අංකය පරීක්ෂා කරන්න. එහි ඉලක්කම් 12ක්, හෝ ඉලක්කම් 9ක් සහ V හෝ X ඇත. |
 | `register.errors.nicFiles` | Please add a copy of your NIC. | කරුණාකර ඔබේ NIC පිටපතක් එක් කරන්න. |
+| `register.errors.emailTaken` | This email address already has an account. Log in instead, or use another address. | මෙම විද්‍යුත් තැපැල් ලිපිනයට දැනටමත් ගිණුමක් ඇත. එයට ඇතුළු වන්න, නැතහොත් වෙනත් ලිපිනයක් යොදන්න. |
+| `register.providerMetaTitle` | Become a Provider | සේවා සපයන්නෙකු වන්න |
+| `register.providerMetaDescription` | Join FixIT as a professional. Create a profile, find jobs near you and send your quotations. | වෘත්තිකයෙකු ලෙස FixIT සමඟ එක් වන්න. පැතිකඩක් සාදා, ඔබ අවට වැඩ සොයා, ඔබේ මිල ගණන් යවන්න. |
+| `register.tooMany` | Too many accounts were created from your connection. Please try again in an hour. | ඔබේ සම්බන්ධතාවෙන් ගිණුම් වැඩි ගණනක් සාදා ඇත. කරුණාකර පැයකින් නැවත උත්සාහ කරන්න. |
 
 ## about
 
@@ -2010,6 +2068,8 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `notifications.phrases.use_as_before` | You can use FixIT as before. | ඔබට පෙර පරිදි FixIT භාවිතා කළ හැක. |
 | `notifications.phrases.coordinator_helps` | They'll keep an eye on the job and post notes for you. | ඔවුන් වැඩය දෙස අවධානයෙන් සිටින අතර ඔබ වෙනුවෙන් සටහන් පළ කරයි. |
 | `notifications.phrases.no_coordinator` | “{job}” has no coordinator any more. | “{job}” සඳහා තවදුරටත් සම්බන්ධීකාරකයෙකු නැත. |
+| `notifications.phrases.new_job` | New job for you: “{job}” | ඔබට ගැළපෙන නව වැඩක්: “{job}” |
+| `notifications.phrases.job_matches_you` | It matches your kind of work and the places you work in. Send a quotation while it's open. | එය ඔබේ වැඩ වර්ගයට සහ ඔබ වැඩ කරන ප්‍රදේශවලට ගැළපේ. එය විවෘතව තිබියදී මිල ගණනක් යවන්න. |
 
 ## admin
 
@@ -2436,3 +2496,102 @@ Every text the website shows, in English and Sinhala, generated from `messages/e
 | `coordination.admin.end` | End the coordination | සම්බන්ධීකරණය අවසන් කරන්න |
 | `coordination.admin.why` | Why? | ඇයි? |
 | `coordination.admin.whyHint` | The customer sees this. | පාරිභෝගිකයාට මෙය පෙනේ. |
+
+## legal
+
+| Key | English | Sinhala |
+| --- | --- | --- |
+| `legal.updated` | Last updated: {date} | අවසන් වරට යාවත්කාලීන කළේ: {date} |
+| `legal.contents` | On this page | මෙම පිටුවේ |
+| `legal.questions` | Questions? | ප්‍රශ්න තිබේද? |
+| `legal.questionsText` | Write to us and we'll answer. | අපට ලියන්න, අපි පිළිතුරු දෙන්නෙමු. |
+| `legal.contact` | Contact us | අපව අමතන්න |
+
+## legalPages
+
+| Key | English | Sinhala |
+| --- | --- | --- |
+| `legalPages.privacy.title` | Privacy Policy | රහස්‍යතා ප්‍රතිපත්තිය |
+| `legalPages.privacy.metaDescription` | What FixIT knows about you, who can see it, and what you can ask us to do with it. | FixIT ඔබ ගැන දන්නා දේ, එය දැකිය හැක්කේ කාටද, සහ ඒ ගැන ඔබට අපෙන් ඉල්ලිය හැකි දේ. |
+| `legalPages.privacy.intro` | FixIT connects customers with professionals across Sri Lanka. To do that we need some details about you. This page says which ones, who can see them, and what you can ask us to do with them. | FixIT ශ්‍රී ලංකාව පුරා පාරිභෝගිකයින් සහ වෘත්තිකයින් සම්බන්ධ කරයි. ඒ සඳහා අපට ඔබ ගැන විස්තර කිහිපයක් අවශ්‍යයි. ඒ මොනවාද, ඒවා දැකිය හැක්කේ කාටද, සහ ඒවා ගැන ඔබට අපෙන් ඉල්ලිය හැකි දේ මෙම පිටුවේ ඇත. |
+| `legalPages.privacy.sections[0].title` | What we collect | අපි එකතු කරන දේ |
+| `legalPages.privacy.sections[0].text` | Only what we need to run FixIT: | FixIT පවත්වාගෙන යාමට අවශ්‍ය දේ පමණි: |
+| `legalPages.privacy.sections[0].points[0]` | From everyone: your name, email address, phone number and password. We can't read your password: we only keep a scrambled form of it. | සියලු දෙනාගෙන්: ඔබේ නම, විද්‍යුත් තැපැල් ලිපිනය, දුරකථන අංකය සහ මුරපදය. ඔබේ මුරපදය අපට කියවිය නොහැක: අපි තබා ගන්නේ එහි කේතනය කළ ස්වරූපයක් පමණි. |
+| `legalPages.privacy.sections[0].points[1]` | From customers: your district and landmark, a second contact person if you give one, and what you put in your jobs: descriptions, photos, documents and voice notes. When you confirm a booking, also the exact address of the work. | පාරිභෝගිකයින්ගෙන්: ඔබේ දිස්ත්‍රික්කය සහ ළඟම සලකුණ, ඔබ ලබා දුන්නේ නම් තවත් සම්බන්ධතා පුද්ගලයෙකු, සහ ඔබේ වැඩවලට ඔබ එක් කරන විස්තර, ඡායාරූප, ලේඛන සහ හඬ සටහන්. වෙන් කිරීමක් තහවුරු කරන විට, වැඩය කරන නිවැරදි ලිපිනයද. |
+| `legalPages.privacy.sections[0].points[2]` | From professionals: your photo, addresses, NIC or business registration number and copies, certificates, experience, the work you do, where you work, and pictures of past work. | වෘත්තිකයින්ගෙන්: ඔබේ ඡායාරූපය, ලිපින, NIC හෝ ව්‍යාපාර ලියාපදිංචි අංකය සහ පිටපත්, සහතික, පළපුරුද්ද, ඔබ කරන වැඩ, වැඩ කරන ප්‍රදේශ, සහ කළ වැඩවල පින්තූර. |
+| `legalPages.privacy.sections[0].points[3]` | What you do on FixIT: quotations, bookings, messages, progress updates, reviews and disputes. | ඔබ FixIT හි කරන දේ: මිල ගණන්, වෙන් කිරීම්, පණිවිඩ, ප්‍රගති යාවත්කාලීන, සමාලෝචන සහ පැමිණිලි. |
+| `legalPages.privacy.sections[0].points[4]` | For security: the internet address of failed logins and of very frequent requests. | ආරක්ෂාව සඳහා: අසාර්ථක ඇතුළු වීම්වල සහ ඉතා නිතර එන ඉල්ලීම්වල අන්තර්ජාල ලිපිනය. |
+| `legalPages.privacy.sections[1].title` | What we use it for | අපි ඒවා භාවිතා කරන්නේ ඇයි |
+| `legalPages.privacy.sections[1].text` | We use your details to: | අපි ඔබේ විස්තර භාවිතා කරන්නේ: |
+| `legalPages.privacy.sections[1].points[0]` | show your job to professionals who can do it, and their quotations to you | ඔබේ වැඩය එය කළ හැකි වෘත්තිකයින්ට සහ ඔවුන්ගේ මිල ගණන් ඔබට පෙන්වීමට |
+| `legalPages.privacy.sections[1].points[1]` | check who professionals are before we give them the Verified badge | තහවුරු කළ ලාංඡනය දීමට පෙර වෘත්තිකයින් කවුදැයි පරීක්ෂා කිරීමට |
+| `legalPages.privacy.sections[1].points[2]` | let both sides of a booking reach each other | වෙන් කිරීමක දෙපාර්ශවයට එකිනෙකා හා සම්බන්ධ වීමට ඉඩ දීමට |
+| `legalPages.privacy.sections[1].points[3]` | tell you what happens on your jobs, and send emails about your account | ඔබේ වැඩවල සිදුවන දේ ඔබට දැන්වීමට, සහ ඔබේ ගිණුම ගැන විද්‍යුත් තැපැල් පණිවිඩ යැවීමට |
+| `legalPages.privacy.sections[1].points[4]` | settle disputes, answer your questions, and stop misuse | පැමිණිලි විසඳීමට, ඔබේ ප්‍රශ්නවලට පිළිතුරු දීමට සහ අයුතු භාවිතය වැළැක්වීමට |
+| `legalPages.privacy.sections[2].title` | Who can see what | කාට කුමක් දැකිය හැකිද |
+| `legalPages.privacy.sections[2].text` | Most of your details are never public: | ඔබේ බොහෝ විස්තර කිසිදා ප්‍රසිද්ධියේ නොපෙන්වයි: |
+| `legalPages.privacy.sections[2].points[0]` | Anyone can see a verified professional's name, photo, description, work, districts, past work and reviews. | තහවුරු කළ වෘත්තිකයෙකුගේ නම, ඡායාරූපය, විස්තරය, වැඩ, දිස්ත්‍රික්ක, කළ වැඩ සහ සමාලෝචන ඕනෑම කෙනෙකුට දැකිය හැක. |
+| `legalPages.privacy.sections[2].points[1]` | Professionals see a job's description and general area, not the customer's phone number or exact address. Those are shared only after both sides confirm the booking, and only with the professional who is booked. | වෘත්තිකයින්ට පෙනෙන්නේ වැඩයේ විස්තරය සහ සාමාන්‍ය ප්‍රදේශයයි, පාරිභෝගිකයාගේ දුරකථන අංකය හෝ නිවැරදි ලිපිනය නොවේ. ඒවා බෙදා ගන්නේ දෙපාර්ශවයම වෙන් කිරීම තහවුරු කළ පසු, වෙන් කළ වෘත්තිකයා සමඟ පමණි. |
+| `legalPages.privacy.sections[2].points[2]` | NIC and business registration numbers, their copies and certificates are seen only by FixIT's administrators, to check who a professional is. | NIC සහ ව්‍යාපාර ලියාපදිංචි අංක, ඒවායේ පිටපත් සහ සහතික දකින්නේ වෘත්තිකයෙකු කවුදැයි පරීක්ෂා කිරීමට FixIT පරිපාලකයින් පමණි. |
+| `legalPages.privacy.sections[2].points[3]` | A quotation is seen by the professional who sent it, the customer, and FixIT's administrators. Other professionals can't see it. | මිල ගණනක් දකින්නේ එය යැවූ වෘත්තිකයා, පාරිභෝගිකයා සහ FixIT පරිපාලකයින් පමණි. අනෙක් වෘත්තිකයින්ට එය දැකිය නොහැක. |
+| `legalPages.privacy.sections[2].points[4]` | A job's chat is seen only by the customer and the professional who is booked. | වැඩයක කතාබහ දකින්නේ පාරිභෝගිකයා සහ වෙන් කළ වෘත්තිකයා පමණි. |
+| `legalPages.privacy.sections[3].title` | Who else handles it | ඒවා හසුරුවන වෙනත් අය |
+| `legalPages.privacy.sections[3].text` | We don't sell your details, and we don't share them for advertising. Companies that run our servers, store our files and deliver our emails handle them for us, and only for that. Some of them keep data outside Sri Lanka. We give details to the authorities when the law requires it. | අපි ඔබේ විස්තර විකුණන්නේ නැත, වෙළඳ දැන්වීම් සඳහා බෙදා ගන්නේද නැත. අපගේ සේවාදායක පවත්වාගෙන යන, ගොනු ගබඩා කරන සහ විද්‍යුත් තැපැල් පණිවිඩ යවන සමාගම් අප වෙනුවෙන් ඒවා හසුරුවන්නේ ඒ සඳහා පමණි. ඒවායින් සමහරක් දත්ත තබා ගන්නේ ශ්‍රී ලංකාවෙන් පිටතය. නීතියෙන් අවශ්‍ය වූ විට අපි බලධාරීන්ට විස්තර ලබා දෙන්නෙමු. |
+| `legalPages.privacy.sections[4].title` | Cookies | කුකීස් |
+| `legalPages.privacy.sections[4].text` | We use two cookies, and FixIT needs both: one keeps you logged in, and one remembers your language. We have no advertising or tracking cookies. | අපි කුකීස් දෙකක් භාවිතා කරන අතර, FixIT ක්‍රියා කිරීමට ඒ දෙකම අවශ්‍යයි: එකක් ඔබව ඇතුළු වූ තත්ත්වයේ තබයි, අනෙක ඔබේ භාෂාව මතක තබා ගනී. වෙළඳ දැන්වීම් හෝ ලුහුබැඳීමේ කුකීස් අපට නැත. |
+| `legalPages.privacy.sections[5].title` | How we protect it | අපි ඒවා ආරක්ෂා කරන ආකාරය |
+| `legalPages.privacy.sections[5].text` | Connections to FixIT are encrypted. Private files are kept apart from public ones and only open through links that stop working after a short time. Administrators' important actions are recorded. No system is perfectly safe: if something happens that puts you at risk, we'll tell you. | FixIT වෙත සම්බන්ධතා කේතනය කර ඇත. පෞද්ගලික ගොනු ප්‍රසිද්ධ ගොනුවලින් වෙන්ව තබා ඇති අතර, ඒවා විවෘත වන්නේ කෙටි කාලයකින් අවලංගු වන සබැඳිවලින් පමණි. පරිපාලකයින්ගේ වැදගත් ක්‍රියා සටහන් වේ. කිසිදු පද්ධතියක් සම්පූර්ණයෙන්ම ආරක්ෂිත නොවේ: ඔබට අවදානමක් වන දෙයක් සිදුවුවහොත්, අපි ඔබට දන්වන්නෙමු. |
+| `legalPages.privacy.sections[6].title` | How long we keep it | අපි ඒවා තබා ගන්නා කාලය |
+| `legalPages.privacy.sections[6].text` | We keep your details while you have an account. If you ask us to close it, we delete or anonymise what we don't need any more. We keep records of finished jobs, reviews and disputes for as long as the law asks us to, or while a dispute may still come up. | ඔබට ගිණුමක් ඇති තාක් අපි ඔබේ විස්තර තබා ගනිමු. එය වසා දැමීමට ඔබ ඉල්ලුවහොත්, තවදුරටත් අවශ්‍ය නැති දේ අපි මකා දමමු, නැතහොත් ඔබව හඳුනාගත නොහැකි කරමු. නිම කළ වැඩ, සමාලෝචන සහ පැමිණිලි පිළිබඳ වාර්තා නීතියෙන් අවශ්‍ය කාලයක්, හෝ පැමිණිල්ලක් ඇති විය හැකි තාක් තබා ගනිමු. |
+| `legalPages.privacy.sections[7].title` | What you can ask us | ඔබට අපෙන් ඉල්ලිය හැකි දේ |
+| `legalPages.privacy.sections[7].text` | Sri Lanka's Personal Data Protection Act gives you rights over your personal details. You can correct most of them yourself on your profile. Contact us to: | ශ්‍රී ලංකාවේ පුද්ගලික දත්ත ආරක්ෂණ පනත ඔබේ පුද්ගලික විස්තර පිළිබඳව ඔබට අයිතිවාසිකම් ලබා දෙයි. ඒවායින් බොහොමයක් ඔබේ පැතිකඩෙන් ඔබටම නිවැරදි කළ හැක. මේවා සඳහා අපව අමතන්න: |
+| `legalPages.privacy.sections[7].points[0]` | get a copy of what we know about you | අපි ඔබ ගැන දන්නා දේවල පිටපතක් ලබා ගැනීමට |
+| `legalPages.privacy.sections[7].points[1]` | have something corrected or deleted | යමක් නිවැරදි කිරීමට හෝ මකා දැමීමට |
+| `legalPages.privacy.sections[7].points[2]` | close your account | ඔබේ ගිණුම වසා දැමීමට |
+| `legalPages.privacy.sections[7].points[3]` | object to how we use your details | අපි ඔබේ විස්තර භාවිතා කරන ආකාරයට විරෝධය පෑමට |
+| `legalPages.privacy.sections[8].title` | Changes to this page | මෙම පිටුවේ වෙනස්කම් |
+| `legalPages.privacy.sections[8].text` | If we change how we use your details, we'll change this page and its date. If it's an important change, we'll tell you on FixIT first. | අපි ඔබේ විස්තර භාවිතා කරන ආකාරය වෙනස් කළහොත්, මෙම පිටුව සහ එහි දිනය වෙනස් කරන්නෙමු. එය වැදගත් වෙනසක් නම්, පළමුව FixIT හරහා ඔබට දන්වන්නෙමු. |
+| `legalPages.terms.title` | Terms of Service | සේවා කොන්දේසි |
+| `legalPages.terms.metaDescription` | The rules for using FixIT, for customers and professionals. | පාරිභෝගිකයින් සහ වෘත්තිකයින් සඳහා FixIT භාවිතා කිරීමේ නීති. |
+| `legalPages.terms.intro` | These are the rules for using FixIT. By creating an account, you agree to them. Please read them: they say what FixIT does, and what it doesn't. | මේ FixIT භාවිතා කිරීමේ නීතියි. ගිණුමක් සෑදීමෙන් ඔබ මේවාට එකඟ වේ. කරුණාකර මේවා කියවන්න: FixIT කරන දේ සහ නොකරන දේ මෙහි ඇත. |
+| `legalPages.terms.sections[0].title` | What FixIT is | FixIT යනු කුමක්ද |
+| `legalPages.terms.sections[0].text` | FixIT is a place where customers post jobs and independent professionals offer to do them. The agreement for the work is between the customer and the professional. FixIT isn't part of it, doesn't employ the professionals, and doesn't do the work. | FixIT යනු පාරිභෝගිකයින් වැඩ පළ කරන, ස්වාධීන වෘත්තිකයින් ඒවා කිරීමට ඉදිරිපත් වන තැනකි. වැඩය සඳහා වන ගිවිසුම පාරිභෝගිකයා සහ වෘත්තිකයා අතර එකකි. FixIT එහි පාර්ශවයක් නොවේ, වෘත්තිකයින් සේවයේ යොදවන්නේද නැත, වැඩය කරන්නේද නැත. |
+| `legalPages.terms.sections[1].title` | Your account | ඔබේ ගිණුම |
+| `legalPages.terms.sections[1].text` | To use FixIT: | FixIT භාවිතා කිරීමට: |
+| `legalPages.terms.sections[1].points[0]` | you must be at least 18 | ඔබට අවම වශයෙන් වයස අවුරුදු 18ක් විය යුතුය |
+| `legalPages.terms.sections[1].points[1]` | the details you give must be true and your own | ඔබ දෙන විස්තර සත්‍ය, ඔබේම ඒවා විය යුතුය |
+| `legalPages.terms.sections[1].points[2]` | keep your password to yourself: you're responsible for what is done with your account | ඔබේ මුරපදය වෙන කිසිවෙකුට නොදෙන්න: ඔබේ ගිණුමෙන් කරන දේට වගකිව යුත්තේ ඔබයි |
+| `legalPages.terms.sections[1].points[3]` | tell us straight away if somebody else has used it | වෙනත් අයෙකු එය භාවිතා කර ඇත්නම් වහාම අපට දන්වන්න |
+| `legalPages.terms.sections[2].title` | If you're a customer | ඔබ පාරිභෝගිකයෙකු නම් |
+| `legalPages.terms.sections[2].text` | When you post a job: | ඔබ වැඩක් පළ කරන විට: |
+| `legalPages.terms.sections[2].points[0]` | describe the work honestly and completely, so professionals can give a fair price | වෘත්තිකයින්ට සාධාරණ මිලක් දීමට හැකි වන සේ, වැඩය අවංකව සහ සම්පූර්ණයෙන් විස්තර කරන්න |
+| `legalPages.terms.sections[2].points[1]` | you choose the professional: we never choose for you, and the cheapest quotation isn't always the best | වෘත්තිකයා තෝරන්නේ ඔබයි: අපි කිසිදා ඔබ වෙනුවෙන් තෝරන්නේ නැත, අඩුම මිල සැමවිටම හොඳම එක නොවේ |
+| `legalPages.terms.sections[2].points[2]` | once you both confirm, keep to the price, date and scope you agreed | දෙදෙනාම තහවුරු කළ පසු, එකඟ වූ මිලට, දිනයට සහ වැඩ ප්‍රමාණයට අනුව කටයුතු කරන්න |
+| `legalPages.terms.sections[2].points[3]` | give safe access to the place, and pay for work done as agreed | ස්ථානයට ආරක්ෂිතව පිවිසීමට ඉඩ දී, කළ වැඩයට එකඟ වූ පරිදි ගෙවන්න |
+| `legalPages.terms.sections[3].title` | If you're a professional | ඔබ වෘත්තිකයෙකු නම් |
+| `legalPages.terms.sections[3].text` | When you offer your work: | ඔබ ඔබේ සේවය ඉදිරිපත් කරන විට: |
+| `legalPages.terms.sections[3].points[0]` | quote only for work you can do, and that you may do by law | මිල ගණන් දෙන්නේ ඔබට කළ හැකි, නීතියෙන් ඔබට කිරීමට අවසර ඇති වැඩවලට පමණි |
+| `legalPages.terms.sections[3].points[1]` | say clearly what the price includes and what it doesn't | මිලට ඇතුළත් දේ සහ නැති දේ පැහැදිලිව කියන්න |
+| `legalPages.terms.sections[3].points[2]` | once you both confirm, turn up on time and do the work safely and well | දෙදෙනාම තහවුරු කළ පසු, වේලාවට පැමිණ, වැඩය ආරක්ෂිතව සහ හොඳින් කරන්න |
+| `legalPages.terms.sections[3].points[3]` | use the customer's address and phone number only for that job | පාරිභෝගිකයාගේ ලිපිනය සහ දුරකථන අංකය භාවිතා කරන්නේ එම වැඩයට පමණි |
+| `legalPages.terms.sections[3].points[4]` | your taxes, insurance and permits are up to you | ඔබේ බදු, රක්ෂණ සහ බලපත්‍ර ඔබේ වගකීමකි |
+| `legalPages.terms.sections[4].title` | The Verified badge | තහවුරු කළ ලාංඡනය |
+| `legalPages.terms.sections[4].text` | Verified means we've checked the identity documents a professional sent us. It isn't a guarantee of their work. Read their reviews and look at their past work before you choose. | තහවුරු කළ යන්නෙන් අදහස් වන්නේ වෘත්තිකයෙකු අපට එවූ හැඳුනුම් ලේඛන අපි පරීක්ෂා කළ බවයි. එය ඔවුන්ගේ වැඩ පිළිබඳ සහතිකයක් නොවේ. තෝරා ගැනීමට පෙර ඔවුන්ගේ සමාලෝචන කියවා, කළ වැඩ බලන්න. |
+| `legalPages.terms.sections[5].title` | Payments | ගෙවීම් |
+| `legalPages.terms.sections[5].text` | Customers pay professionals directly. FixIT doesn't take, hold or refund payments for jobs, and using FixIT is free at the moment. | පාරිභෝගිකයින් වෘත්තිකයින්ට සෘජුවම ගෙවයි. FixIT වැඩ සඳහා මුදල් ලබා ගන්නේ, තබා ගන්නේ හෝ ආපසු ගෙවන්නේ නැත. දැනට FixIT භාවිතා කිරීම නොමිලේ. |
+| `legalPages.terms.sections[6].title` | If something goes wrong | යමක් වැරදුණහොත් |
+| `legalPages.terms.sections[6].text` | Talk to each other first. If that doesn't settle it, open a dispute on the job's page. Both sides can send statements and evidence, and FixIT decides whether the job is complete, needs more work, or is cancelled. That decision is about the job on FixIT. It doesn't take away your right to go to court. | පළමුව එකිනෙකා සමඟ කතා කරන්න. එයින් විසඳෙන්නේ නැත්නම්, වැඩයේ පිටුවෙන් පැමිණිල්ලක් ඉදිරිපත් කරන්න. දෙපාර්ශවයටම ප්‍රකාශ සහ සාක්ෂි එවිය හැකි අතර, වැඩය නිමද, තව වැඩ අවශ්‍යද, නැතහොත් අවලංගුද යන්න FixIT තීරණය කරයි. එම තීරණය FixIT හි ඇති වැඩයට අදාළ එකකි. උසාවියට යාමට ඔබට ඇති අයිතිය එයින් අහිමි නොවේ. |
+| `legalPages.terms.sections[7].title` | What isn't allowed | අවසර නැති දේ |
+| `legalPages.terms.sections[7].text` | Don't use FixIT to: | FixIT මේවාට භාවිතා නොකරන්න: |
+| `legalPages.terms.sections[7].points[0]` | break the law, or offer work that does | නීතිය කඩ කිරීමට, හෝ නීති විරෝධී වැඩ ඉදිරිපත් කිරීමට |
+| `legalPages.terms.sections[7].points[1]` | post false jobs, quotations or reviews | ව්‍යාජ වැඩ, මිල ගණන් හෝ සමාලෝචන පළ කිරීමට |
+| `legalPages.terms.sections[7].points[2]` | insult, threaten or discriminate against people | අයට අපහාස කිරීමට, තර්ජනය කිරීමට හෝ වෙනස්කම් කිරීමට |
+| `legalPages.terms.sections[7].points[3]` | share other people's private details | වෙනත් අයගේ පෞද්ගලික විස්තර බෙදා ගැනීමට |
+| `legalPages.terms.sections[7].points[4]` | send advertising, or copy data from the site in bulk | වෙළඳ දැන්වීම් යැවීමට, හෝ වෙබ් අඩවියේ දත්ත විශාල වශයෙන් පිටපත් කිරීමට |
+| `legalPages.terms.sections[7].points[5]` | get around the site's security | වෙබ් අඩවියේ ආරක්ෂාව මඟහැරීමට |
+| `legalPages.terms.sections[8].title` | What we may do | අපට කළ හැකි දේ |
+| `legalPages.terms.sections[8].text` | If somebody breaks these rules, or puts others at risk, we may hide a review, cancel a job, or suspend an account. We'll say why. If you think we got it wrong, contact us. | යමෙකු මෙම නීති කඩ කළහොත්, හෝ අන් අය අවදානමේ හෙළුවහොත්, අපට සමාලෝචනයක් සැඟවීමට, වැඩක් අවලංගු කිරීමට හෝ ගිණුමක් අත්හිටුවීමට හැක. ඊට හේතුව අපි කියන්නෙමු. අප වැරදි යැයි ඔබ සිතන්නේ නම්, අපව අමතන්න. |
+| `legalPages.terms.sections[9].title` | What we're responsible for | අපගේ වගකීම |
+| `legalPages.terms.sections[9].text` | We do our best to keep FixIT running and safe, but we can't promise it will always work or have no mistakes. As far as the law allows, we aren't responsible for the work professionals do, for what users say or don't do, or for losses that come from them. Nothing here limits a responsibility the law doesn't let us limit. | FixIT ක්‍රියාත්මකව සහ ආරක්ෂිතව තබා ගැනීමට අපි උපරිමයෙන් කටයුතු කරමු. නමුත් එය සැමවිටම ක්‍රියා කරන බවට හෝ එහි වැරදි නැති බවට පොරොන්දු විය නොහැක. නීතියෙන් ඉඩ දෙන තාක් දුරට, වෘත්තිකයින් කරන වැඩ, පරිශීලකයින් කියන හෝ නොකරන දේ, සහ ඒවායින් සිදුවන පාඩු සඳහා අපි වගකියන්නේ නැත. නීතියෙන් සීමා කළ නොහැකි වගකීමක් මෙයින් සීමා නොවේ. |
+| `legalPages.terms.sections[10].title` | The law, and changes to these rules | නීතිය සහ මෙම කොන්දේසිවල වෙනස්කම් |
+| `legalPages.terms.sections[10].text` | The law of Sri Lanka applies to these terms. We may change them. If a change is important, we'll tell you on FixIT before it starts. If you go on using FixIT after that, you agree to the new terms. | මෙම කොන්දේසිවලට අදාළ වන්නේ ශ්‍රී ලංකාවේ නීතියයි. අපට මේවා වෙනස් කළ හැක. වෙනසක් වැදගත් නම්, එය ආරම්භ වීමට පෙර FixIT හරහා ඔබට දන්වන්නෙමු. ඉන්පසුත් ඔබ FixIT භාවිතා කරන්නේ නම්, ඔබ නව කොන්දේසිවලට එකඟ වේ. |

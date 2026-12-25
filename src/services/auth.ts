@@ -1,3 +1,4 @@
+import type { Locale } from "@/i18n/config";
 import { apiRequest } from "@/lib/api";
 import {
   announceSessionChange,
@@ -95,12 +96,18 @@ export async function logIn({
   return payload.user;
 }
 
-/** Creates an account and starts a session. Throws ApiError if it fails (409 if the email is taken). */
-export async function signUp(input: SignUpInput): Promise<SessionUser> {
+/**
+ * Creates an account and starts a session. Throws ApiError if it fails (409 if the email is taken).
+ * Customers get an email, in `language`, with a link to confirm their address.
+ */
+export async function signUp(
+  input: SignUpInput,
+  language: Locale,
+): Promise<SessionUser> {
   const payload = await apiRequest<AuthPayload>("/api/auth/register", {
     method: "POST",
     // No Content-Type: the browser sets multipart/form-data with its boundary.
-    body: toFormData(input),
+    body: toFormData(input, language),
   });
   saveSession(payload);
   announceSessionChange();
@@ -119,7 +126,7 @@ export async function logOut() {
 }
 
 /** The multipart form the API expects: nested fields with dots, lists as repeated fields. */
-function toFormData(input: SignUpInput): FormData {
+function toFormData(input: SignUpInput, language: Locale): FormData {
   const form = new FormData();
   const add = (name: string, value?: string) => {
     if (value) form.append(name, value);
@@ -133,6 +140,7 @@ function toFormData(input: SignUpInput): FormData {
   add("password", input.password);
 
   if (input.role === "customer") {
+    add("language", language);
     add("title", input.title);
     add("firstName", input.firstName);
     add("lastName", input.lastName);

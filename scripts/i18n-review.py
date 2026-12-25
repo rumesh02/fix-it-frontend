@@ -4,6 +4,9 @@ import json, pathlib, sys
 root = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else pathlib.Path(__file__).resolve().parent.parent
 en = json.loads((root / "messages/en.json").read_text(encoding="utf-8"))
 si = json.loads((root / "messages/si.json").read_text(encoding="utf-8"))
+# The privacy policy and terms are in files of their own.
+en["legalPages"] = json.loads((root / "messages/legal.en.json").read_text(encoding="utf-8"))
+si["legalPages"] = json.loads((root / "messages/legal.si.json").read_text(encoding="utf-8"))
 
 
 def flat(node, prefix=""):
@@ -57,7 +60,7 @@ out = [
     "# FixIT translations review",
     "",
     "Every text the website shows, in English and Sinhala, generated from `messages/en.json` and",
-    "`messages/si.json`. Edit the JSON files, not this table; regenerate it with",
+    "`messages/si.json` (the privacy policy and terms: `messages/legal.*.json`). Edit the JSON files, not this table; regenerate it with",
     "`python scripts/i18n-review.py`.",
     "",
     "- Tone: natural, polite Sri Lankan Sinhala (කරුණාකර …, … කරන්න), short enough for the same box as the English.",

@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader, SiteHeaderView } from "@/components/layout/site-header";
+import { env } from "@/config/env";
 import { I18nProvider } from "@/i18n/client";
 import { LOCALES } from "@/i18n/config";
 import { MESSAGES } from "@/i18n/messages";
@@ -42,6 +43,7 @@ export function generateStaticParams() {
 export async function generateMetadata(): Promise<Metadata> {
   const { m } = await getI18n();
   return {
+    metadataBase: new URL(env.siteUrl),
     title: { default: m.meta.siteTitle, template: "%s | FixIT" },
     description: m.meta.siteDescription,
   };

@@ -6,6 +6,7 @@ export const ROUTES = {
   contact: "/contact",
   login: "/login",
   register: "/register",
+  forgotPassword: "/forgot-password",
   profile: "/profile",
   profileEdit: "/profile/edit",
   profileSetup: "/profile/setup",
@@ -28,10 +29,15 @@ export const ROUTES = {
   myQuotations: "/my-quotations",
   messages: "/messages",
   notifications: "/notifications",
-  providerDashboard: "/provider",
+  /** A professional's dashboard is their profile page. */
+  providerDashboard: "/profile",
   privacy: "/privacy",
   terms: "/terms",
 } as const;
+
+/** Post a job, with the kind of work already chosen. */
+export const postJobHref = (service: string) =>
+  `${ROUTES.postJob}?service=${service}`;
 
 export const workerHref = (id: number | string) => `/workers/${id}`;
 export const jobHref = (id: number | string) => `${ROUTES.findJobs}/${id}`;

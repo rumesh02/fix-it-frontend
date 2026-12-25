@@ -2,6 +2,7 @@
 export type AppNotification = {
   id: number;
   type:
+    | "new_job"
     | "quotation_received"
     | "quotation_withdrawn"
     | "quotation_declined"

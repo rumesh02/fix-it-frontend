@@ -5,6 +5,7 @@ import { useState } from "react";
 import {
   BadgeCheck,
   Bell,
+  BriefcaseBusiness,
   CalendarDays,
   CheckCheck,
   CircleX,
@@ -49,6 +50,7 @@ import { timeAgo } from "./time";
 const PAGE_SIZE = 20;
 
 const ICONS: Record<AppNotification["type"], LucideIcon> = {
+  new_job: BriefcaseBusiness,
   quotation_received: MessageSquareQuote,
   quotation_withdrawn: Undo2,
   quotation_declined: CircleX,

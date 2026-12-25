@@ -47,6 +47,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { useI18n } from "@/i18n/client";
+import { ApiError } from "@/lib/api";
 import { cn } from "@/lib/cn";
 import { signUp } from "@/services/auth";
 import type { UserRole } from "@/types/auth";
@@ -90,19 +91,26 @@ const ASIDE_IMAGES = {
  * use FixIT; the steps after that are listed in STEPS. This component runs the
  * steps, and the fields themselves live in ./register.
  */
-export function RegisterWizard() {
-  const { m, L, r } = useI18n();
+export function RegisterWizard({
+  initialRole = null,
+}: {
+  /** Starts on this role's first step; "Back" still leads to choosing the role. */
+  initialRole?: UserRole | null;
+}) {
+  const { m, L, r, locale } = useI18n();
   const id = useId();
   const router = useRouter();
   const formRef = useRef<HTMLFormElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const signedUp = useRef(false);
 
-  const [role, setRole] = useState<UserRole | null>(null);
-  const [stepIndex, setStepIndex] = useState(0);
+  const [role, setRole] = useState<UserRole | null>(initialRole);
+  const [stepIndex, setStepIndex] = useState(initialRole ? 1 : 0);
   const [values, setValues] = useState<Values>(EMPTY_VALUES);
   const [errors, setErrors] = useState<Errors>({});
-  const [status, setStatus] = useState<"idle" | "sending" | "failed">("idle");
+  const [status, setStatus] = useState<
+    "idle" | "sending" | "failed" | "tooMany"
+  >("idle");
 
   const steps = role ? STEPS[role] : (["role"] as Step[]);
   const step = steps[stepIndex];
@@ -116,12 +124,12 @@ export function RegisterWizard() {
     return () => {
       if (!signedUp.current) return;
       signedUp.current = false;
-      setRole(null);
-      setStepIndex(0);
+      setRole(initialRole);
+      setStepIndex(initialRole ? 1 : 0);
       setValues(EMPTY_VALUES);
       setStatus("idle");
     };
-  }, []);
+  }, [initialRole]);
 
   function goToStep(index: number) {
     setErrors({});
@@ -177,12 +185,25 @@ export function RegisterWizard() {
 
     setStatus("sending");
     try {
-      await signUp(toSignUpInput(role, values));
+      await signUp(toSignUpInput(role, values), locale);
       if (values.photo) URL.revokeObjectURL(values.photo.previewUrl);
       signedUp.current = true;
       router.push(ROUTES.profile);
-    } catch {
-      setStatus("failed");
+    } catch (error) {
+      if (error instanceof ApiError && error.fieldErrors.email) {
+        // Back to the step with the email address, which is each role's first.
+        goToStep(1);
+        setErrors({
+          email:
+            error.status === 409
+              ? m.register.errors.emailTaken
+              : m.register.errors.emailInvalid,
+        });
+        return;
+      }
+      setStatus(
+        error instanceof ApiError && error.status === 429 ? "tooMany" : "failed",
+      );
     }
   }
 
@@ -247,13 +268,13 @@ export function RegisterWizard() {
           </>
         )}
 
-        {status === "failed" && (
+        {(status === "failed" || status === "tooMany") && (
           <p
             role="alert"
             className="mt-6 flex items-start gap-3 rounded-xl bg-red-50 p-4 text-[15px] text-red-800 ring-1 ring-red-200"
           >
             <CircleAlert className="mt-0.5 size-5 shrink-0" aria-hidden />
-            {m.register.failed}
+            {m.register[status]}
           </p>
         )}
 

@@ -486,7 +486,9 @@
       "submit": "Log in",
       "sending": "Logging in…",
       "newHere": "New to FixIT? {link}",
-      "createAccount": "Create a free account"
+      "createAccount": "Create a free account",
+      "tooMany": "Too many wrong passwords. Please wait 15 minutes and try again, or choose a new password.",
+      "forgot": "Forgot your password?"
     },
     "password": {
       "show": "Show",
@@ -494,7 +496,67 @@
       "showLabel": "Show password",
       "hideLabel": "Hide password"
     },
-    "emailPlaceholder": "name@example.com"
+    "emailPlaceholder": "name@example.com",
+    "back": "Back to log in",
+    "forgot": {
+      "metaTitle": "Forgot your password?",
+      "metaDescription": "Get a link by email to choose a new password for your FixIT account.",
+      "title": "Forgot your password?",
+      "intro": "Enter the email address you signed up with. We'll send you a link to choose a new password.",
+      "submit": "Send me a link",
+      "sending": "Sending…",
+      "sentTitle": "Check your email",
+      "sentText": "If {email} has a FixIT account, we've sent it a link. The link works for 1 hour.",
+      "sentHint": "Nothing after a few minutes? Look in your spam folder, or check that you typed the right address.",
+      "again": "Try another address",
+      "tooMany": "You've asked for several links already. Please check your email, or try again in an hour.",
+      "failed": "We couldn't send the link just now. Please check your connection and try again."
+    },
+    "reset": {
+      "metaTitle": "Choose a new password",
+      "title": "Choose a new password",
+      "intro": "You'll be logged out on every device, and log in again with the new password.",
+      "password": "New password",
+      "hint": "At least {min} characters.",
+      "submit": "Save my new password",
+      "tooLong": "This password is too long. Please choose a shorter one.",
+      "doneTitle": "Your password is changed",
+      "doneText": "You can log in with your new password now.",
+      "overTitle": "This link doesn't work any more",
+      "overText": "Links work once, for 1 hour. Ask for a new one and we'll send it straight away.",
+      "newLink": "Get a new link",
+      "tooMany": "Too many tries. Please wait an hour and try again.",
+      "failed": "We couldn't change your password just now. Please check your connection and try again."
+    },
+    "verify": {
+      "metaTitle": "Confirm your email address",
+      "checking": "Confirming your email address…",
+      "doneTitle": "Your email address is confirmed",
+      "doneText": "Thank you. You can post jobs and receive quotations now.",
+      "postJob": "Post a job",
+      "toProfile": "Go to my profile",
+      "overTitle": "This link doesn't work any more",
+      "overText": "Links work for 2 days, and only the newest one works. Log in, and you can get a new one from your profile.",
+      "failedTitle": "We couldn't confirm your address",
+      "failedText": "Please check your connection and try again."
+    },
+    "confirmCard": {
+      "title": "Confirm your email address",
+      "text": "We've sent a link to {email}. Open it, and you can post jobs.",
+      "hint": "Nothing there? Look in your spam folder, or get a new link.",
+      "resend": "Send the link again",
+      "sent": "We've sent a new link to {email}. It can take a few minutes to arrive.",
+      "wrong": "Wrong address?",
+      "changeTitle": "Correct your email address",
+      "newEmail": "Your email address",
+      "password": "Your FixIT password",
+      "save": "Save and send the link",
+      "taken": "This email address already has an account.",
+      "wrongPassword": "This isn't your password. Please check it and try again.",
+      "tooMany": "We've already sent you several emails. Please check your spam folder, or try again in an hour.",
+      "failed": "We couldn't send the link just now. Please check your connection and try again.",
+      "gateTitle": "Confirm your email address to post a job"
+    }
   },
   "register": {
     "metaTitle": "Create an account",
@@ -745,8 +807,12 @@
       "brFiles": "Please add a copy of your BR certificate.",
       "nicNumber": "Please enter your NIC number.",
       "nicInvalid": "Please check your NIC number. It has 12 numbers, or 9 numbers and a V or X.",
-      "nicFiles": "Please add a copy of your NIC."
-    }
+      "nicFiles": "Please add a copy of your NIC.",
+      "emailTaken": "This email address already has an account. Log in instead, or use another address."
+    },
+    "providerMetaTitle": "Become a Provider",
+    "providerMetaDescription": "Join FixIT as a professional. Create a profile, find jobs near you and send your quotations.",
+    "tooMany": "Too many accounts were created from your connection. Please try again in an hour."
   },
   "about": {
     "metaTitle": "About Us",
@@ -2326,7 +2392,9 @@
       "carry_on": "You can carry on with the job.",
       "use_as_before": "You can use FixIT as before.",
       "coordinator_helps": "They'll keep an eye on the job and post notes for you.",
-      "no_coordinator": "“{job}” has no coordinator any more."
+      "no_coordinator": "“{job}” has no coordinator any more.",
+      "new_job": "New job for you: “{job}”",
+      "job_matches_you": "It matches your kind of work and the places you work in. Send a quotation while it's open."
     }
   },
   "admin": {
@@ -2792,5 +2860,12 @@
       "why": "Why?",
       "whyHint": "The customer sees this."
     }
+  },
+  "legal": {
+    "updated": "Last updated: {date}",
+    "contents": "On this page",
+    "questions": "Questions?",
+    "questionsText": "Write to us and we'll answer.",
+    "contact": "Contact us"
   }
 }

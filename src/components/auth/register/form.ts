@@ -1,3 +1,4 @@
+import { EMAIL_PATTERN } from "@/lib/email";
 import { fmt } from "@/i18n/format";
 import type { Messages } from "@/i18n/messages";
 import type { SignUpInput } from "@/services/auth";
@@ -154,7 +155,6 @@ export type RegisterForm = {
 /* Validation                                                         */
 /* ------------------------------------------------------------------ */
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 /** Sri Lankan mobile numbers: 07X XXX XXXX, or +947X XXX XXXX. */
 const MOBILE_PATTERN = /^(?:\+94|0)7\d{8}$/;
 /** Any Sri Lankan number, including landlines such as 011 234 5678. */

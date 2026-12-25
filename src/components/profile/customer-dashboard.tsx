@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import { Camera, Pencil, Trash2 } from "lucide-react";
+import { ConfirmEmailCard } from "@/components/auth/confirm-email-card";
 import { CustomerJobsCard } from "@/components/jobs/dashboard-jobs";
 import { Busy, FilePickerButton, FormAlert } from "@/components/forms/controls";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { errorMessage, useApi } from "@/hooks/use-api";
+import { useEmailConfirmed } from "@/hooks/use-email-confirmed";
 import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { districtName, provinceName } from "@/i18n/places";
@@ -34,6 +36,7 @@ export function CustomerDashboard({
   onLogOut: () => void;
 }) {
   const { result, reload, set } = useApi(getCustomerProfile);
+  const email = useEmailConfirmed();
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState<string | null>(null);
   const profile = result.state === "ready" ? result.data : null;
@@ -63,6 +66,9 @@ export function CustomerDashboard({
         onLogOut={onLogOut}
       />
 
+      {email.waiting && email.me && (
+        <ConfirmEmailCard me={email.me} onChange={email.set} />
+      )}
       {result.state === "loading" && <CardSkeleton />}
       {result.state === "failed" && <LoadFailed onRetry={reload} />}
       {profile && (
