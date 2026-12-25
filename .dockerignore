@@ -8,11 +8,8 @@ docs/
 e2e/
 playwright-report/
 test-results/
+playwright.config.ts
 # Settings of one computer must not end up in the image
 .env*
 *.tsbuildinfo
 next-env.d.ts
-e2e
-playwright.config.ts
-playwright-report
-test-results
