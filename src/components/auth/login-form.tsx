@@ -140,10 +140,10 @@ export function LoginForm() {
             )}
           />
         </Field>
-        <p className="text-right">
+        <p className="flex justify-end">
           <Link
             href={ROUTES.forgotPassword}
-            className="rounded-sm text-[15px] font-semibold text-brand-700 hover:underline"
+            className="inline-flex rounded-sm text-[15px] font-semibold text-brand-700 hover:underline"
           >
             {L((m) => m.auth.login.forgot)}
           </Link>

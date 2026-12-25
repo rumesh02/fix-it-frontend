@@ -131,7 +131,7 @@ export function ForgotPasswordForm() {
           </>
         )}
       </Button>
-      <p className="mt-6 text-center">
+      <p className="mt-6 flex justify-center">
         <Link
           href={ROUTES.login}
           className="inline-flex items-center gap-2 rounded-sm font-semibold text-brand-700 hover:underline"

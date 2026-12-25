@@ -27,12 +27,12 @@ const contentSecurityPolicy = [
   ["media-src 'self' blob:", ...files].join(" "),
   "font-src 'self'",
   ["connect-src 'self'", ...api].join(" "),
-  // An administrator looks at PDF documents in a frame.
-  "frame-src blob:",
+  // An administrator looks at PDF documents in a frame. (In development, scripts/i18n-measure.js uses frames too.)
+  `frame-src blob:${dev ? " 'self'" : ""}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
-  "frame-ancestors 'none'",
+  `frame-ancestors ${dev ? "'self'" : "'none'"}`,
 ].join("; ");
 
 const nextConfig: NextConfig = {
@@ -55,7 +55,7 @@ const nextConfig: NextConfig = {
       headers: [
         { key: "Content-Security-Policy", value: contentSecurityPolicy },
         { key: "X-Content-Type-Options", value: "nosniff" },
-        { key: "X-Frame-Options", value: "DENY" },
+        { key: "X-Frame-Options", value: dev ? "SAMEORIGIN" : "DENY" },
         { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
         // The microphone is for voice notes on jobs.
         {
