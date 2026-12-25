@@ -45,6 +45,7 @@ import {
   ProviderWorkStep,
 } from "@/components/auth/register/provider-steps";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { ROUTES } from "@/constants/routes";
 import { useI18n } from "@/i18n/client";
 import { ApiError } from "@/lib/api";
@@ -223,7 +224,7 @@ export function RegisterWizard({
         />
       }
     >
-      <form
+      <Form
         ref={formRef}
         onSubmit={handleSubmit}
         noValidate
@@ -331,7 +332,7 @@ export function RegisterWizard({
             )}
           </>
         )}
-      </form>
+      </Form>
     </AuthShell>
   );
 }

@@ -6,6 +6,7 @@ import { useId, useRef, useState, type FormEvent } from "react";
 import { ArrowRight, CircleAlert, LoaderCircle } from "lucide-react";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import {
   Field,
   describedBy,
@@ -86,7 +87,7 @@ export function LoginForm() {
   const sending = status === "sending";
 
   return (
-    <form
+    <Form
       ref={formRef}
       onSubmit={handleSubmit}
       onInput={clearErrorFor}
@@ -189,6 +190,6 @@ export function LoginForm() {
           ),
         })}
       </p>
-    </form>
+    </Form>
   );
 }

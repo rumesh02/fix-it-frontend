@@ -8,6 +8,7 @@ import { PASSWORD_MIN } from "@/components/auth/register/form";
 import { Busy, FormAlert } from "@/components/forms/controls";
 import { CardSkeleton } from "@/components/profile/parts";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import { Field, describedBy } from "@/components/ui/form-field";
 import { ROUTES } from "@/constants/routes";
 import { forgetLinkSecret, useLinkSecret } from "@/hooks/use-link-secret";
@@ -103,7 +104,7 @@ export function ResetPasswordForm() {
   const saving = status === "saving";
   const tooShort = t((m) => m.auth.reset.hint, { min: PASSWORD_MIN });
   return (
-    <form
+    <Form
       onSubmit={handleSubmit}
       noValidate
       aria-busy={saving}
@@ -148,6 +149,6 @@ export function ResetPasswordForm() {
           L((m) => m.auth.reset.submit)
         )}
       </Button>
-    </form>
+    </Form>
   );
 }

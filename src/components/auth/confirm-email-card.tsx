@@ -5,6 +5,7 @@ import { CircleCheckBig, Mail } from "lucide-react";
 import { PasswordInput } from "@/components/auth/password-input";
 import { Busy, FormAlert } from "@/components/forms/controls";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import {
   Field,
   describedBy,
@@ -185,7 +186,7 @@ function ChangeEmailForm({
     setErrors((e) => ({ ...e, [name]: undefined }));
 
   return (
-    <form
+    <Form
       onSubmit={handleSubmit}
       noValidate
       aria-busy={busy}
@@ -241,6 +242,6 @@ function ChangeEmailForm({
           {L((m) => m.common.cancel)}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }

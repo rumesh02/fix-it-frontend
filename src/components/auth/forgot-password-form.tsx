@@ -5,6 +5,7 @@ import { ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
 import { AuthMessage } from "@/components/auth/auth-message";
 import { Busy, FormAlert } from "@/components/forms/controls";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import {
   Field,
   describedBy,
@@ -80,7 +81,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form
+    <Form
       onSubmit={handleSubmit}
       noValidate
       aria-busy={sending}
@@ -140,6 +141,6 @@ export function ForgotPasswordForm() {
           {L((m) => m.auth.back)}
         </Link>
       </p>
-    </form>
+    </Form>
   );
 }

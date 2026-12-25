@@ -4,6 +4,7 @@ import localFont from "next/font/local";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader, SiteHeaderView } from "@/components/layout/site-header";
+import { EarlySubmitScript } from "@/components/ui/early-submit-script";
 import { env } from "@/config/env";
 import { I18nProvider } from "@/i18n/client";
 import { LOCALES } from "@/i18n/config";
@@ -62,6 +63,7 @@ export default async function RootLayout({
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;translate:none!important;scale:none!important}`}</style>
         </noscript>
+        <EarlySubmitScript />
         <I18nProvider locale={locale} messages={MESSAGES}>
           <a
             href="#main-content"

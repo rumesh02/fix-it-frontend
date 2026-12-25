@@ -3,6 +3,7 @@
 import { useId, useRef, useState, type FormEvent } from "react";
 import { CircleAlert, CircleCheckBig, LoaderCircle, Send } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Form } from "@/components/ui/form";
 import {
   Field,
   FieldError,
@@ -142,7 +143,7 @@ export function ContactForm() {
   const sending = status === "sending";
 
   return (
-    <form
+    <Form
       ref={formRef}
       onSubmit={handleSubmit}
       onInput={clearErrorFor}
@@ -308,7 +309,7 @@ export function ContactForm() {
           )}
         </Button>
       </div>
-    </form>
+    </Form>
   );
 }
 
