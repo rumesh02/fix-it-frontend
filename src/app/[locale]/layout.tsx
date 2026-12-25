@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { Suspense } from "react";
+import { LanguageLinksScript } from "@/components/layout/language-links-script";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader, SiteHeaderView } from "@/components/layout/site-header";
 import { env } from "@/config/env";
@@ -58,6 +59,9 @@ export default async function RootLayout({
       lang={locale}
       className={`${jakarta.variable} ${sinhala.variable} h-full`}
     >
+      <head>
+        <LanguageLinksScript />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;translate:none!important;scale:none!important}`}</style>

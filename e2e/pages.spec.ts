@@ -67,6 +67,20 @@ test("changing the language keeps the page", async ({ page, site, isMobile, m })
   await expect(page.locator("html")).toHaveAttribute("lang", other);
 });
 
+for (const path of ["/jobs/5", "/post-job?service=plumbing#main-content"]) {
+  test(`changing the language of ${path} before its scripts have arrived keeps the page`, async ({ page, site, isMobile }) => {
+    test.skip(isMobile, "a phone's menu opens only with the scripts");
+    await page.route("**/_next/**/*.js*", () => {}); // Still on their way.
+    await page.goto(`/${site}${path}`, { waitUntil: "commit" });
+    const other = site === "en" ? "si" : "en";
+    await page.locator(`a[hreflang="${other}"]`).locator("visible=true").first().click();
+    await expect(page).toHaveURL(`/${other}${path}`);
+    // Links without a language now open in this one.
+    const cookies = await page.context().cookies();
+    expect(cookies.find((cookie) => cookie.name === "fixit-locale")?.value).toBe(other);
+  });
+}
+
 test("the contact form sends a message", async ({ page, site, m }) => {
   await clearLimits();
   await page.goto(`/${site}/contact`);
