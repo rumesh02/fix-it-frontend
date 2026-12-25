@@ -232,7 +232,7 @@ function ProgressView({
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
         {/* First in the page so that on a phone what to do comes before the history. */}
-        <aside className="space-y-6 lg:col-start-2 lg:row-start-1">
+        <aside className="min-w-0 space-y-6 lg:col-start-2 lg:row-start-1">
           {a.canSchedule && <ScheduleCard view={view} onChange={onChange} />}
           {a.canStart && <StartCard view={view} onChange={onChange} />}
           {a.canSubmit && <SubmitCard view={view} onChange={onChange} />}
@@ -272,7 +272,7 @@ function ProgressView({
           {a.canDispute && <DisputeCard view={view} onChange={onChange} />}
         </aside>
 
-        <div className="space-y-6 lg:col-start-1 lg:row-start-1">
+        <div className="min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
           {view.dispute && <DisputeSummary view={view} />}
           {a.canDecide && <DecisionCard view={view} onChange={onChange} />}
           {a.canAddStatement && (

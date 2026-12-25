@@ -67,7 +67,7 @@ export function QuotationRow({
               : t((m) => m.quotes.row.sent, { date: f.date(q.submittedAt) })}
           </p>
         </div>
-        <div className="flex shrink-0 flex-row items-center gap-3 sm:flex-col sm:items-end">
+        <div className="flex shrink-0 flex-row flex-wrap items-center gap-3 sm:flex-col sm:flex-nowrap sm:items-end">
           <p className="text-xl font-bold text-stone-900">
             {f.lkr(q.price)}
           </p>

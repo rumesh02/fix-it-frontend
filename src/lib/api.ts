@@ -1,5 +1,5 @@
 import { env } from "@/config/env";
-import { getAccessToken, refreshSession } from "@/lib/session";
+import { refreshSession, restoredAccessToken } from "@/lib/session";
 
 /** An error answer from the FixIT API. */
 export class ApiError extends Error {
@@ -83,9 +83,9 @@ export function jsonBody(method: string, value: unknown): RequestInit {
   };
 }
 
-function send(path: string, init: RequestInit, auth: boolean) {
+async function send(path: string, init: RequestInit, auth: boolean) {
   const headers = new Headers(init.headers);
-  const token = auth ? getAccessToken() : null;
+  const token = auth ? await restoredAccessToken() : null;
   if (token) headers.set("Authorization", `Bearer ${token}`);
   return fetch(`${env.apiUrl}${path}`, {
     ...init,

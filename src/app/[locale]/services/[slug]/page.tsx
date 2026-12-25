@@ -13,7 +13,7 @@ import { SERVICE_CATEGORIES } from "@/constants/services";
 import { publicMetadata } from "@/i18n/metadata";
 import { getI18n } from "@/i18n/server";
 
-/** Waits for the address, so one that isn't a service answers "404 not found" instead of a page saying so. */
+/** Waits for the address: every service's page is made ahead of time (proxy.ts turns away what isn't a service). */
 export const instant = false;
 
 export function generateStaticParams() {

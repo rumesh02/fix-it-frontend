@@ -88,7 +88,7 @@ function JobAdminView({
       </header>
 
       <div className="grid items-start gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-3">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           <SectionCard title={x.people}>
             <ul className="grid gap-4 sm:grid-cols-2">
               <li>
@@ -151,7 +151,7 @@ function JobAdminView({
           </SectionCard>
         </div>
 
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <CancelCard data={data} onChange={onChange} />
           <SectionCard title={m.admin.shared.history}>
             <AuditEntries items={data.history} />

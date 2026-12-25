@@ -12,3 +12,7 @@ test-results/
 .env*
 *.tsbuildinfo
 next-env.d.ts
+e2e
+playwright.config.ts
+playwright-report
+test-results

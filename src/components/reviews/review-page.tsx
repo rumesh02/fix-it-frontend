@@ -194,7 +194,7 @@ function ReviewView({
       </header>
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {view.canReview || editing ? (
             <ReviewForm
               view={view}
@@ -231,7 +231,7 @@ function ReviewView({
           {view.canReply && <ReplyForm view={view} onChange={onChange} />}
         </div>
 
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           {view.canComplete && <CompleteJob view={view} onChange={onChange} />}
           <PeopleCard view={view} />
         </aside>

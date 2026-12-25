@@ -63,6 +63,12 @@ export function getAccessToken(): string | null {
   return accessToken;
 }
 
+/** The access token, once it's known: a page that just opened first waits for the session to be restored. */
+export async function restoredAccessToken(): Promise<string | null> {
+  if (currentUser === undefined) await refreshSession();
+  return accessToken;
+}
+
 /** Starts a session from a register, login or refresh answer. */
 export function saveSession(payload: AuthPayload) {
   generation++;

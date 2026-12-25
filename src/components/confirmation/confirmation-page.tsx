@@ -187,7 +187,7 @@ function ConfirmationView({
       </header>
 
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_24rem]">
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           <SectionCard
             title={assigned ? x.agreed : x.agreeing}
           >
@@ -211,7 +211,7 @@ function ConfirmationView({
           <WorkerCard view={view} />
         </div>
 
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           {assigned ? (
             <Contacts view={view} />
           ) : view.you === "customer" ? (

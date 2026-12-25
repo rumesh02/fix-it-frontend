@@ -516,7 +516,7 @@ function QuotationForm({
           </div>
         </div>
 
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           <SectionCard title={x.theJob}>
             <p className="text-sm font-semibold text-brand-700">
               {workFieldName(m, job.category)}

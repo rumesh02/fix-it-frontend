@@ -98,10 +98,10 @@ function MessagesLayout({ jobId }: { jobId: string | null }) {
         {m.chat.title}
       </h1>
       <div className="mt-6 grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
-        <div className={cn(jobId && "hidden lg:block")}>
+        <div className={cn("min-w-0", jobId && "hidden lg:block")}>
           <ConversationList activeJobId={jobId} />
         </div>
-        <div className={cn(!jobId && "hidden lg:block")}>
+        <div className={cn("min-w-0", !jobId && "hidden lg:block")}>
           {jobId ? (
             <ThreadLoader key={jobId} jobId={jobId} />
           ) : (

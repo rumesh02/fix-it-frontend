@@ -31,7 +31,8 @@
   }
 
   body {
-    @apply bg-white text-stone-900 antialiased;
+    /* A very long word or web address, which people do type, breaks instead of widening the page. */
+    @apply bg-white wrap-break-word text-stone-900 antialiased;
   }
 
   :focus-visible {

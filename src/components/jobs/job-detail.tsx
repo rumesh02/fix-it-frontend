@@ -341,7 +341,7 @@ function JobView({
           </SectionCard>
         </div>
 
-        <aside className="space-y-6">
+        <aside className="min-w-0 space-y-6">
           {job.mine ? (
             <OwnerPanel job={job} onChange={onChange} />
           ) : (

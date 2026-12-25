@@ -434,7 +434,7 @@ function QuotationCard({
     <li
       id={`quotation-${q.id}`}
       className={cn(
-        "flex scroll-mt-28 flex-col rounded-3xl bg-white p-6 ring-1",
+        "flex min-w-0 scroll-mt-28 flex-col rounded-3xl bg-white p-6 ring-1",
         q.status === "selected" ? "ring-2 ring-emerald-400" : "ring-stone-200",
       )}
     >

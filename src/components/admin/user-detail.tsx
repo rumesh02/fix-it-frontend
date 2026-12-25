@@ -100,7 +100,7 @@ function UserView({
       </div>
 
       <div className="grid items-start gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-3">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           <SectionCard title={x.details}>
             <DetailList
               rows={[
@@ -197,7 +197,7 @@ function UserView({
           )}
         </div>
 
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <AccountAccess user={u} onChange={onChange} />
           <SectionCard title={m.admin.shared.history}>
             <AuditEntries items={u.history} />

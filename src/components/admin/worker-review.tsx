@@ -89,7 +89,7 @@ export function WorkerReview() {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-5">
-        <div className="space-y-6 lg:col-span-3">
+        <div className="min-w-0 space-y-6 lg:col-span-3">
           <SectionCard title={x.identity}>
             <DetailList
               rows={
@@ -146,7 +146,7 @@ export function WorkerReview() {
             />
           </SectionCard>
         </div>
-        <div className="space-y-6 lg:col-span-2">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <DecisionForm worker={w} onDecided={set} />
           <SectionCard title={x.history}>
             {w.history.length === 0 ? (
