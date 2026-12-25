@@ -83,11 +83,11 @@ type WorkerProfileFields = {
   travelAvailable: boolean;
   workType: WorkType | null;
   workingHours: WorkingHours[];
-  timeOff: TimeOff[];
   memberSince: string;
 };
 
 export type WorkerProfile = WorkerProfileFields & {
+  timeOff: TimeOff[];
   email: string;
   phone: string;
   firstName: string | null;
@@ -134,6 +134,8 @@ export type PortfolioDetails = {
 };
 
 export type PublicWorker = WorkerProfileFields & {
+  /** When they are away; why is their own business, and the API doesn't say. */
+  timeOff: Omit<TimeOff, "reason">[];
   verified: true;
   portfolio: PortfolioItem[];
   rating: Rating;
