@@ -1,20 +1,15 @@
 "use client";
 
-import {
-  LOCALES,
-  LOCALE_COOKIE,
-  localizeHref,
-  stripLocale,
-  type Locale,
-} from "@/i18n/config";
+import { LOCALES, localizeHref } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/cn";
 
 /**
- * EN | සිං. Fixed width, so it doesn't move when the language changes. Keeps the current page
- * (and its query and anchor) and remembers the choice for links that come without a language.
- * `pathname` is the header's, without the language ("/jobs/5"): null while it is unknown (the header's Suspense fallback), when the
- * links point at each language's home page until a click reads the address itself.
+ * EN | සිං. Fixed width, so it doesn't move when the language changes. A click keeps the current page
+ * (and its query and anchor) and remembers the choice: LanguageLinksScript does that, for links with
+ * data-language-link.
+ * `pathname` is the header's, without the language ("/jobs/5"): null while it is unknown (the header's Suspense
+ * fallback), when the links point at each language's home page until they are clicked.
  */
 export function LanguageSwitcher({
   pathname,
@@ -26,8 +21,6 @@ export function LanguageSwitcher({
   className?: string;
 }) {
   const { locale, m } = useI18n();
-  const hrefFor = (target: Locale) =>
-    localizeHref(target, pathname ?? "/");
 
   return (
     <div
@@ -44,21 +37,12 @@ export function LanguageSwitcher({
         return (
           <a
             key={target}
-            href={hrefFor(target)}
+            href={localizeHref(target, pathname ?? "/")}
+            data-language-link
             lang={target}
             hrefLang={target}
             aria-current={active ? "true" : undefined}
             title={target === "en" ? m.language.enName : m.language.siName}
-            onClick={(event) => {
-              document.cookie = `${LOCALE_COOKIE}=${target}; path=/; max-age=31536000; samesite=lax`;
-              if (active) return;
-              event.preventDefault();
-              window.location.assign(
-                localizeHref(target, stripLocale(window.location.pathname)) +
-                  window.location.search +
-                  window.location.hash,
-              );
-            }}
             className={cn(
               "grid h-8 w-10 place-items-center rounded-full text-sm font-semibold transition-colors",
               active

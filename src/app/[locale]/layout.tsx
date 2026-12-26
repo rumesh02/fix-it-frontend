@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import { Suspense } from "react";
+import { LanguageLinksScript } from "@/components/layout/language-links-script";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { SiteHeader, SiteHeaderView } from "@/components/layout/site-header";
 import { EarlySubmitScript } from "@/components/ui/early-submit-script";
@@ -62,6 +63,9 @@ export default async function RootLayout({
       className={`${jakarta.variable} ${sinhala.variable} h-full`}
       suppressHydrationWarning
     >
+      <head>
+        <LanguageLinksScript />
+      </head>
       <body className="flex min-h-full flex-col font-sans">
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;translate:none!important;scale:none!important}`}</style>
