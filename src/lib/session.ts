@@ -28,7 +28,7 @@ const CHANGE_EVENT = "fixit:session-change";
 const CHANNEL_NAME = "fixit-session";
 /** Renew the access token this long before it expires. */
 const RENEW_EARLY_MS = 60_000;
-/** A refresh that lost a race with another tab is tried once more after this pause. */
+/** A refresh that lost a race with another tab, or the page before this one, is tried once more after this pause. */
 const RETRY_DELAY_MS = 800;
 /** Left over from the mock login; removed so no old user data stays in the browser. */
 const LEGACY_KEYS = ["fixit.session", "fixit.mock-accounts"];
@@ -115,6 +115,9 @@ async function requestRefresh(retried = false): Promise<SessionUser | null> {
     response = await fetch(`${env.apiUrl}/api/auth/refresh`, {
       method: "POST",
       credentials: "include",
+      // Leaving the page must not cancel this: the API has swapped the cookie by then and refuses the old one, so
+      // the browser has to get the new one even if nobody is waiting for the answer any more.
+      keepalive: true,
     });
   } catch {
     // API unreachable: keep what we have rather than logging the user out.
@@ -130,8 +133,10 @@ async function requestRefresh(retried = false): Promise<SessionUser | null> {
     return body.data.user;
   }
   if (response.status === 401 && !retried) {
-    // Another tab may have just used the same cookie and received a new one: try once more.
+    // Another tab, or the page before this one, may have just used the same cookie and received a new one: try once
+    // more. Unless the user logged in or out meanwhile: then this is settled.
     await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+    if (startedAt !== generation) return currentUser ?? null;
     return requestRefresh(true);
   }
   clearSession();
