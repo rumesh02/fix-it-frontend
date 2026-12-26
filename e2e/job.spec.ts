@@ -131,7 +131,9 @@ test("professionals never see each other's quotations, nor strangers a job's pap
   expect(await status(`/api/quotations/${quotation}/select`, stranger.token, "POST")).toBe(404);
   expect(await status(`/api/jobs/${jobId}/quotations`)).toBe(401);
   expect(await status(`/api/jobs/${jobId}/messages`, ravi.token)).toBe(404);
-  const seen = JSON.stringify((await call(`/api/jobs/${jobId}`, { token: ravi.token })).body);
+  // Without the times: their fractions of a second can happen to contain the price.
+  const seen = JSON.stringify((await call(`/api/jobs/${jobId}`, { token: ravi.token })).body)
+    .replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "");
   expect(seen).not.toContain("6500");
   expect(seen).not.toContain(kamal.email);
 });
