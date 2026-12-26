@@ -55,9 +55,12 @@ export default async function RootLayout({
 }: LayoutProps<"/[locale]">) {
   const { locale, m } = await getI18n();
   return (
+    // Browser extensions add attributes of their own to <html> before React starts; that isn't an error of ours. This
+    // covers <html> itself only: differences anywhere inside it are still reported.
     <html
       lang={locale}
       className={`${jakarta.variable} ${sinhala.variable} h-full`}
+      suppressHydrationWarning
     >
       <body className="flex min-h-full flex-col font-sans">
         <noscript>
