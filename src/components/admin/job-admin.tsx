@@ -175,10 +175,11 @@ function PersonCard({
       className="block h-full rounded-2xl bg-stone-50 p-4 ring-1 ring-stone-200 transition hover:ring-brand-300"
     >
       <span className="block text-sm font-medium text-stone-500">{label}</span>
-      <span className="mt-1 block font-semibold break-words text-stone-900">
+      {/* Anywhere: a long email address must not make the card, and so the page, wider than a phone. */}
+      <span className="mt-1 block font-semibold wrap-anywhere text-stone-900">
         {person.name}
       </span>
-      <span className="block text-sm break-words text-stone-600">
+      <span className="block text-sm wrap-anywhere text-stone-600">
         {person.email}
       </span>
       {person.phone && (
